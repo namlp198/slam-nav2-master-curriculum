@@ -1,0 +1,41 @@
+# SLAM & Nav2 Master Curriculum (tiếng Việt)
+
+Giáo trình 32 tuần về SLAM, định vị, sensor fusion và điều hướng tự hành với ROS 2 Nav2, áp dụng cho **mọi lớp robot di động** (bánh vi sai, skid-steer/xích, Ackermann, omni/mecanum, robot chân).
+
+- Phiên bản: **1.1** · Stack lõi: Ubuntu 22.04, ROS 2 Humble (lộ trình lên Jazzy), C++17, Python 3
+- Tài liệu gốc đầy đủ: [CURRICULUM.md](CURRICULUM.md)
+- Lộ trình theo tuần: [LEARNING-ROADMAP.md](LEARNING-ROADMAP.md)
+
+## Bắt đầu
+
+1. Đọc `CURRICULUM.md` mục 1–3 (tổng quan, Platform Profile, cấu trúc).
+2. Điền [`platform/profile-sheet.md`](platform/profile-sheet.md) và [`platform/profile.yaml`](platform/profile.yaml).
+3. Vào [`00-foundations/`](00-foundations/README.md) và làm theo thứ tự bài học và lab.
+3b. Dựng môi trường thực hành: chạy `env/windows/setup-wsl2.ps1` (Windows/WSL2) hoặc `bash env/linux/bootstrap.sh` (Ubuntu), xem [env/README.md](env/README.md).
+4. Sau mỗi module: nộp bằng chứng (ghi chú, phân tích mã nguồn, thí nghiệm, số đo, bài học lỗi) vào `reports/`, cập nhật sổ mối nguy ở `tracks/t1-safety/`.
+
+## Cấu trúc
+
+| Thư mục | Nội dung |
+|---|---|
+| `00-…07-…` | Một thư mục mỗi module: `README.md` (đề cương), `lessons/` (bài học), `labs/` (lab) và thư mục làm việc |
+| `tracks/` | T1 An toàn, T2 Phần cứng và ngân sách tính toán, T3 Đánh giá, T4 Milestone capstone |
+| `capstone/` | Yêu cầu, kiến trúc, kế hoạch và kết quả kiểm thử nghiệm thu, ma trận truy vết |
+| `platform/` | Platform Profile của robot bạn |
+| `templates/` | Mẫu bài học, lab, phân tích mã nguồn, dự án |
+| `datasets/`, `references/`, `reports/` | Danh mục dữ liệu, tài liệu tham khảo, báo cáo |
+| `tools/` | Script dựng repo từ `CURRICULUM.md` |
+| `env/` | Script dựng môi trường thực hành (WSL2/Ubuntu + ROS 2), xem [env/README.md](env/README.md) |
+
+## Trạng thái nội dung
+
+Repo gồm **8 module**, **55 bài học** và **60 lab**. Hầu hết là khung sinh tự động từ `CURRICULUM.md` (phạm vi chủ đề đã điền sẵn); các tệp còn dòng `Trạng thái: khung` cần được viết chi tiết. Đã viết đầy đủ làm mẫu:
+
+- `00-foundations/lessons/` — toàn bộ 6 bài M00 (0.1–0.6)
+- `00-foundations/labs/LAB-00-01.md`
+
+## Quy ước
+
+- `CURRICULUM.md` là nguồn chuẩn. README của từng module được tách từ đó: chỉnh ở `CURRICULUM.md` rồi chạy `python3 tools/build_repo.py .` từ thư mục gốc để tái tạo README module, track và khung bài học/lab. Script không ghi đè bài học và lab đã viết tay (tệp không còn dòng "khung (cần viết").
+- Mọi báo cáo ghi rõ: chỉ số, phương pháp, dataset, số lần chạy, Platform Profile và phiên bản phần mềm.
+- Đặt tên tệp bằng chữ không dấu, dấu gạch ngang, chữ thường.

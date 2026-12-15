@@ -1,0 +1,28 @@
+# Platform Profile đọc được bằng máy (xem profile-sheet.md)
+schema_version: 1
+name: my_robot
+profile: P-DD            # P-DD | P-SS | P-AK | P-OM | P-LG
+motion_interface:
+  type: cmd_vel          # cmd_vel | vendor_api | can
+  topic: /cmd_vel
+  rate_hz: 20
+  timeout_ms: 300
+limits:
+  max_vx: 0.0            # m/s
+  max_vy: 0.0            # m/s (0 nếu non-holonomic)
+  max_wz: 0.0            # rad/s
+  max_ax: 0.0            # m/s^2
+  min_turn_radius: 0.0   # m (0 nếu quay tại chỗ được)
+  max_slope_deg: 0.0
+  max_step_height_m: 0.0
+footprint: [[0.3, 0.2], [0.3, -0.2], [-0.3, -0.2], [-0.3, 0.2]]
+sensors: []              # liệt kê: tên, loại, frame, extrinsic, rate
+odometry:
+  source: wheel          # wheel | track | leg | lio
+compute:
+  board: ""
+  cpu_cores: 0
+  ram_mb: 0
+safety:
+  hardware_estop: true
+  scanner: false

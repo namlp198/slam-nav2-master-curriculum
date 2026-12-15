@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Bước 1: công cụ build, thư viện toán/C++ dùng cho M00–M02 (Eigen, GoogleTest, Ceres, PCL...), Python khoa học.
+set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+
+info "Bước 1/4: gói nền tảng"
+apt_install ca-certificates curl gnupg lsb-release software-properties-common locales \
+  build-essential cmake ninja-build git pkg-config gdb \
+  libeigen3-dev libgtest-dev libgmock-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev \
+  libceres-dev libpcl-dev libopencv-dev \
+  python3-pip python3-venv python3-numpy python3-scipy python3-matplotlib python3-yaml \
+  graphviz unzip jq htop
+
+# Locale UTF-8 (ROS 2 yêu cầu)
+if ! locale -a | grep -qi "en_US.utf8"; then
+  $SUDO locale-gen en_US en_US.UTF-8
+  $SUDO update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
+fi
+
+# Công cụ đánh giá quỹ đạo ATE/RPE cho track T3 (cài theo người dùng, không đụng Python hệ thống)
+if ! command -v evo_ape >/dev/null 2>&1; then
+  python3 -m pip install --user --upgrade pip >/dev/null 2>&1 || true
+  python3 -m pip install --user evo || warn "Không cài được evo (có thể cài sau: pip3 install --user evo)."
+fi
+ok "Gói nền tảng xong."
