@@ -8,3 +8,4 @@ datasets/**/raw/
 __pycache__/
 .venv/
 .DS_Store
+bags/

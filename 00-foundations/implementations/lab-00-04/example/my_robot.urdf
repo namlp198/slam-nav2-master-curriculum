@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- Ví dụ URDF đã xuất (P-DD): dùng để thử urdf_check.py. Bạn viết xacro riêng cho Platform Profile của mình. -->
+<robot name="my_robot">
+  <link name="base_link"/>
+  <link name="chassis"/>
+  <joint name="base_to_chassis" type="fixed"><parent link="base_link"/><child link="chassis"/><origin xyz="0 0 0.1" rpy="0 0 0"/></joint>
+  <link name="lidar_link"/>
+  <joint name="base_to_lidar" type="fixed"><parent link="base_link"/><child link="lidar_link"/><origin xyz="0.2 0 0.35" rpy="0 0 0"/></joint>
+  <link name="imu_link"/>
+  <joint name="base_to_imu" type="fixed"><parent link="base_link"/><child link="imu_link"/><origin xyz="0 0 0.12" rpy="0 0 0"/></joint>
+  <link name="gnss_link"/>
+  <joint name="base_to_gnss" type="fixed"><parent link="base_link"/><child link="gnss_link"/><origin xyz="-0.15 0 0.5" rpy="0 0 0"/></joint>
+  <link name="camera_link"/>
+  <joint name="base_to_camera" type="fixed"><parent link="base_link"/><child link="camera_link"/><origin xyz="0.25 0 0.2" rpy="0 0 0"/></joint>
+  <link name="camera_optical_frame"/>
+  <joint name="camera_to_optical" type="fixed"><parent link="camera_link"/><child link="camera_optical_frame"/><origin xyz="0 0 0" rpy="-1.5707963 0 -1.5707963"/></joint>
+</robot>

@@ -32,7 +32,7 @@ Giáo trình 32 tuần về SLAM, định vị, sensor fusion và điều hướ
 Repo gồm **8 module**, **55 bài học** và **60 lab**. Hầu hết là khung sinh tự động từ `CURRICULUM.md` (phạm vi chủ đề đã điền sẵn); các tệp còn dòng `Trạng thái: khung` cần được viết chi tiết. Đã viết đầy đủ làm mẫu:
 
 - `00-foundations/lessons/` — toàn bộ 6 bài M00 (0.1–0.6)
-- `00-foundations/labs/LAB-00-01.md`
+- `00-foundations/labs/` — toàn bộ 6 lab M00 (LAB-00-01…06), mã nền và test ở `00-foundations/implementations/`
 
 ## Quy ước
 

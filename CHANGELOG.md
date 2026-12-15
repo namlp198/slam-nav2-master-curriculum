@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 1.1.1 — 2026-12-15
+- M00 hoàn chỉnh: 6 bài học (0.1–0.6) và 6 lab (LAB-00-01…06) kèm mã nền/test (`00-foundations/implementations/`).
+- Thêm `env/`: script dựng môi trường WSL2/Ubuntu + ROS 2 Humble.
+
 ## 1.1 — 2026-12-15
 - Bản tiếng Việt đầu tiên, đa nền tảng (xem CURRICULUM.md, mục 0.1).
 - Dựng cấu trúc repo, khung bài học và lab sinh tự động từ CURRICULUM.md.
