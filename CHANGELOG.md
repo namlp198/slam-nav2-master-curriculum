@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 1.1.6 — 2026-12-16
+- M03: viết đầy đủ 8 bài học (3.1–3.8): kiến trúc server và lifecycle của Nav2, costmap (công thức inflation, footprint, marking/clearing, filter), lập kế hoạch toàn cục (A*, Smac 2D/Hybrid-A*/Lattice, khả thi động học, smoother), điều khiển cục bộ (Pure Pursuit/RPP, DWB, MPPI, Rotation Shim, goal/progress checker), quy trình ghép Nav2 với nền tảng và đánh giá có khoảng tin cậy, behavior tree, Motion Command Adapter (chuyển đổi động học, watchdog, máy trạng thái), an toàn (quãng dừng, Collision Monitor, phục hồi, khởi động lại). Lab M03 vẫn là khung.
+
 ## 1.1.5 — 2026-12-16
 - M02: viết đầy đủ 8 lab (LAB-02-01…08). Thêm `02-lidar-visual-lio/implementations/` (deskew, hiệu chuẩn camera Zhang, ATE/RPE, hiệu chuẩn thời gian và extrinsic LiDAR–IMU, thống kê thời gian chạy, tự lọc và nhiễu loạn nền tảng, phát hiện suy biến từ Hessian) với bộ mô phỏng, test đặc tả và lời giải tham khảo; `env/linux/check-labs.sh` chạy thêm M02. Phần ROS 2/dữ liệu thật (SLAM Toolbox, KISS-ICP, FAST-LIO2, `evo`, driver) chưa được chạy thử.
 

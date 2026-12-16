@@ -37,6 +37,7 @@ Repo gồm **8 module**, **55 bài học** và **60 lab**. Hầu hết là khung
 - `01-estimation-slam-math/labs/` — toàn bộ 7 lab M01 (LAB-01-01…07), mã nền, test và lời giải tham khảo ở `01-estimation-slam-math/implementations/`
 - `02-lidar-visual-lio/lessons/` — toàn bộ 7 bài M02 (2.1–2.7): LiDAR, ảnh hưởng nền tảng, visual SLAM, LiDAR SLAM, LIO, đánh giá, hệ thống tham chiếu
 - `02-lidar-visual-lio/labs/` — toàn bộ 8 lab M02 (LAB-02-01…08); LAB-02-01/02/04…08 có mã nền, test và lời giải tham khảo ở `02-lidar-visual-lio/implementations/` (LAB-02-03 là lab ROS 2)
+- `03-nav2/lessons/` — toàn bộ 8 bài M03 (3.1–3.8): kiến trúc Nav2, costmap, planner toàn cục, controller cục bộ, ghép với nền tảng, behavior tree, Motion Command Adapter, an toàn và phục hồi. Lab M03 vẫn là khung
 
 ## Quy ước
 
