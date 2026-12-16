@@ -35,6 +35,7 @@ Repo gồm **8 module**, **55 bài học** và **60 lab**. Hầu hết là khung
 - `00-foundations/labs/` — toàn bộ 6 lab M00 (LAB-00-01…06), mã nền và test ở `00-foundations/implementations/`
 - `01-estimation-slam-math/lessons/` — toàn bộ 9 bài M01 (1.1–1.9)
 - `01-estimation-slam-math/labs/` — toàn bộ 7 lab M01 (LAB-01-01…07), mã nền, test và lời giải tham khảo ở `01-estimation-slam-math/implementations/`
+- `02-lidar-visual-lio/lessons/` — toàn bộ 7 bài M02 (2.1–2.7): LiDAR, ảnh hưởng nền tảng, visual SLAM, LiDAR SLAM, LIO, đánh giá, hệ thống tham chiếu. Lab M02 vẫn là khung
 
 ## Quy ước
 
