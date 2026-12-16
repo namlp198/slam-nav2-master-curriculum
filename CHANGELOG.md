@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 1.1.9 — 2026-12-16
+- M05: viết đầy đủ 7 bài học (5.1–5.7: chướng ngại động và giới hạn tốc độ từ quãng dừng, biểu diễn địa hình 2.5D, chướng ngại âm và bề mặt khó, nối địa hình với Nav2, khả năng vượt địa hình theo lớp chuyển động, điều hướng ngoài trời và ngân sách trôi, thực thi nhiệm vụ và nhiệm vụ nhận biết pin) và 8 lab (LAB-05-01..08). Mã nền Python (chỉ thư viện chuẩn) kèm test và lời giải tham khảo: theo dõi chướng ngại/TTC/giới hạn tốc độ (23 test), bản đồ độ cao và phân đoạn mặt đất (16), chi phí vượt địa hình theo profile (18), phát hiện chướng ngại âm (15), chính sách suy giảm GNSS đầu-cuối (13), máy trạng thái nhiệm vụ có lưu/khôi phục (20), nhiệm vụ nhận biết pin và docking (15). LAB-05-04 là lab C++/Nav2 không có mã nền. Phần ROS 2/Nav2/cảm biến/robot thật chưa được tác giả chạy thử; giá trị giới hạn địa hình và hệ số pin là ví dụ phải hiệu chuẩn.
+
 ## 1.1.8 — 2026-12-16
 - M04: viết đầy đủ 8 bài học (4.1–4.8: định vị toàn cục/cục bộ và AMCL/NDT, odometry và hiệu chuẩn UMBmark, fusion IMU–odometry với EKF và Mahalanobis, GNSS/RTK và chuyển tọa độ, chính sách chất lượng GNSS và ngân sách trôi, kiến trúc đa cảm biến và giám sát sức khỏe, chuyển giao trong/ngoài nhà và geo-reference, quản lý bản đồ dài hạn) và 9 lab (LAB-04-01..09). Mã nền Python (chỉ thư viện chuẩn) kèm test và lời giải tham khảo: hiệu chuẩn odometry (15 test), EKF phẳng có gating (13), MCL (14), geodesy WGS84/ENU/UTM (24), ước lượng `map→odom` và chính sách nhảy (10), kiểm toán TF (11), chính sách GNSS và ngân sách trôi (11), giám sát sức khỏe (8), chuyển giao trong/ngoài nhà (11). Phần ROS 2/GNSS/robot thật chưa được tác giả chạy thử.
 

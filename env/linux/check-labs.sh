@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy test của hạ tầng lab và lời giải tham khảo M00, M01, M02, M03, M04 (không cần ROS). Dùng để kiểm tra môi trường Python.
+# Chạy test của hạ tầng lab và lời giải tham khảo M00, M01, M02, M03, M04, M05 (không cần ROS). Dùng để kiểm tra môi trường Python.
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 IMPL="$REPO_ROOT/00-foundations/implementations"
@@ -48,4 +48,13 @@ run "LAB-04-06 (lời giải tham khảo)" "$M4/lab-04-06" "$R4/lab-04-06:$M1/co
 run "LAB-04-07 (lời giải tham khảo)" "$M4/lab-04-07" "$R4/lab-04-07:$M1/common" test_gnss_policy.py
 run "LAB-04-08 (lời giải tham khảo)" "$M4/lab-04-08" "$R4/lab-04-08:$M1/common" test_health_monitor.py
 run "LAB-04-09 (lời giải tham khảo)" "$M4/lab-04-09" "$R4/lab-04-09:$M1/common" test_handover.py
+M5="$REPO_ROOT/05-advanced-navigation/implementations"
+R5="$M5/reference"
+run "LAB-05-01 (lời giải tham khảo)" "$M5/lab-05-01" "$R5/lab-05-01" test_tracker.py
+run "LAB-05-02 (lời giải tham khảo)" "$M5/lab-05-02" "$R5/lab-05-02" test_elevation_map.py
+run "LAB-05-03 (lời giải tham khảo)" "$M5/lab-05-03" "$R5/lab-05-03" test_traversability.py
+run "LAB-05-05 (lời giải tham khảo)" "$M5/lab-05-05" "$R5/lab-05-05" test_negative_obstacle.py
+run "LAB-05-06 (lời giải tham khảo)" "$M5/lab-05-06" "$R5/lab-05-06" test_outdoor_e2e.py
+run "LAB-05-07 (lời giải tham khảo)" "$M5/lab-05-07" "$R5/lab-05-07" test_mission_fsm.py
+run "LAB-05-08 (lời giải tham khảo)" "$M5/lab-05-08" "$R5/lab-05-08" test_battery_mission.py
 [[ $FAIL -eq 0 ]] && ok "Mọi kiểm tra lab đạt." || { warn "$FAIL mục lỗi"; exit 1; }
