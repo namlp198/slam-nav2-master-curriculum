@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy test của hạ tầng lab và lời giải tham khảo M00 (không cần ROS). Dùng để kiểm tra môi trường Python.
+# Chạy test của hạ tầng lab và lời giải tham khảo M00, M01 (không cần ROS). Dùng để kiểm tra môi trường Python.
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 IMPL="$REPO_ROOT/00-foundations/implementations"
@@ -12,4 +12,13 @@ run "LAB-00-02 (lời giải tham khảo)" "$IMPL/lab-00-02" "$IMPL/reference/la
 run "LAB-00-03 (lời giải tham khảo)" "$IMPL/lab-00-03" "$IMPL/reference/lab-00-03" test_deadreck.py
 run "LAB-00-04 (urdf_check)"         "$IMPL/lab-00-04" "$IMPL/lab-00-04" test_urdf_check.py
 run "LAB-00-06 (audit_core)"         "$IMPL/lab-00-06" "$IMPL/lab-00-06" test_audit_core.py
+M1="$REPO_ROOT/01-estimation-slam-math/implementations"
+R1="$M1/reference"
+run "LAB-01-01 (lời giải tham khảo)" "$M1/lab-01-01" "$R1/lab-01-01:$M1/common" test_grid.py
+run "LAB-01-02 (lời giải tham khảo)" "$M1/lab-01-02" "$R1/lab-01-02:$M1/common" test_bayes.py
+run "LAB-01-03 (lời giải tham khảo)" "$M1/lab-01-03" "$R1/lab-01-03:$M1/common" test_eskf.py
+run "LAB-01-04 (lời giải tham khảo)" "$M1/lab-01-04" "$R1/lab-01-04:$M1/common" test_icp.py
+run "LAB-01-05 (lời giải tham khảo)" "$M1/lab-01-05" "$R1/lab-01-05:$M1/common" test_posegraph.py
+run "LAB-01-06 (lời giải tham khảo)" "$M1/lab-01-06" "$R1/lab-01-06:$R1/lab-01-05:$M1/common" test_ate.py
+run "LAB-01-07 (lời giải tham khảo)" "$M1/lab-01-07" "$R1/lab-01-07:$M1/common" test_preint.py
 [[ $FAIL -eq 0 ]] && ok "Mọi kiểm tra lab đạt." || { warn "$FAIL mục lỗi"; exit 1; }

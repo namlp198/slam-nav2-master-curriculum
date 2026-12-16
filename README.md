@@ -33,7 +33,8 @@ Repo gồm **8 module**, **55 bài học** và **60 lab**. Hầu hết là khung
 
 - `00-foundations/lessons/` — toàn bộ 6 bài M00 (0.1–0.6)
 - `00-foundations/labs/` — toàn bộ 6 lab M00 (LAB-00-01…06), mã nền và test ở `00-foundations/implementations/`
-- `01-estimation-slam-math/lessons/` — toàn bộ 9 bài M01 (1.1–1.9); các lab LAB-01-01…07 vẫn là khung
+- `01-estimation-slam-math/lessons/` — toàn bộ 9 bài M01 (1.1–1.9)
+- `01-estimation-slam-math/labs/` — toàn bộ 7 lab M01 (LAB-01-01…07), mã nền, test và lời giải tham khảo ở `01-estimation-slam-math/implementations/`
 
 ## Quy ước
 

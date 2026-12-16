@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 1.1.3 — 2026-12-15
+- M01: viết đầy đủ 7 lab (LAB-01-01…07) kèm hạ tầng (bộ mô phỏng, test đặc tả) và lời giải tham khảo bằng thư viện chuẩn ở `01-estimation-slam-math/implementations/`; `env/linux/check-labs.sh` chạy thêm các kiểm tra M01.
+- Bài 1.7: xác nhận bằng số công thức Kabsch 2D.
+
 ## 1.1.2 — 2026-12-15
 - M01: viết đầy đủ 9 bài học (1.1–1.9): bài toán SLAM, lọc Bayes (KF/EKF/ESKF/IEKF/UKF/particle), manifold, factor graph và NLS, IMU và preintegration, pose graph, scan matching, biểu diễn bản đồ, NEES/NIS. Lab M01 vẫn là khung.
 
