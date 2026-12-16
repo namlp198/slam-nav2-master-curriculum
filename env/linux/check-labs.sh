@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy test của hạ tầng lab và lời giải tham khảo M00, M01 (không cần ROS). Dùng để kiểm tra môi trường Python.
+# Chạy test của hạ tầng lab và lời giải tham khảo M00, M01, M02 (không cần ROS). Dùng để kiểm tra môi trường Python.
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 IMPL="$REPO_ROOT/00-foundations/implementations"
@@ -21,4 +21,13 @@ run "LAB-01-04 (lời giải tham khảo)" "$M1/lab-01-04" "$R1/lab-01-04:$M1/co
 run "LAB-01-05 (lời giải tham khảo)" "$M1/lab-01-05" "$R1/lab-01-05:$M1/common" test_posegraph.py
 run "LAB-01-06 (lời giải tham khảo)" "$M1/lab-01-06" "$R1/lab-01-06:$R1/lab-01-05:$M1/common" test_ate.py
 run "LAB-01-07 (lời giải tham khảo)" "$M1/lab-01-07" "$R1/lab-01-07:$M1/common" test_preint.py
+M2="$REPO_ROOT/02-lidar-visual-lio/implementations"
+R2="$M2/reference"
+run "LAB-02-01 (lời giải tham khảo)" "$M2/lab-02-01" "$R2/lab-02-01:$M2/common:$M1/common" test_deskew.py
+run "LAB-02-02 (lời giải tham khảo)" "$M2/lab-02-02" "$R2/lab-02-02:$M2/common:$M1/common" test_calib.py
+run "LAB-02-04 (lời giải tham khảo)" "$M2/lab-02-04" "$R2/lab-02-04:$M2/common:$M1/common" test_traj_eval.py
+run "LAB-02-05 (lời giải tham khảo)" "$M2/lab-02-05" "$R2/lab-02-05:$M2/common:$M1/common" test_li_calib.py
+run "LAB-02-06 (lời giải tham khảo)" "$M2/lab-02-06" "$R2/lab-02-06:$M2/common:$M1/common" test_runtime_stats.py
+run "LAB-02-07 (lời giải tham khảo)" "$M2/lab-02-07" "$R2/lab-02-07:$M2/common:$M1/common" test_selffilter.py
+run "LAB-02-08 (lời giải tham khảo)" "$M2/lab-02-08" "$R2/lab-02-08:$M2/common:$M1/common" test_degeneracy.py
 [[ $FAIL -eq 0 ]] && ok "Mọi kiểm tra lab đạt." || { warn "$FAIL mục lỗi"; exit 1; }

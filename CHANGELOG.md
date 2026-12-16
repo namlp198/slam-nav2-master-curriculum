@@ -1,7 +1,10 @@
 # Nhật ký thay đổi
 
+## 1.1.5 — 2026-12-16
+- M02: viết đầy đủ 8 lab (LAB-02-01…08). Thêm `02-lidar-visual-lio/implementations/` (deskew, hiệu chuẩn camera Zhang, ATE/RPE, hiệu chuẩn thời gian và extrinsic LiDAR–IMU, thống kê thời gian chạy, tự lọc và nhiễu loạn nền tảng, phát hiện suy biến từ Hessian) với bộ mô phỏng, test đặc tả và lời giải tham khảo; `env/linux/check-labs.sh` chạy thêm M02. Phần ROS 2/dữ liệu thật (SLAM Toolbox, KISS-ICP, FAST-LIO2, `evo`, driver) chưa được chạy thử.
+
 ## 1.1.4 — 2026-12-16
-- M02: viết đầy đủ 7 bài học (2.1–2.7): mô hình LiDAR và deskew, ảnh hưởng nền tảng lên cảm biến (vùng mù, pitch/roll, rung, tự lọc), visual SLAM (pinhole/fisheye, hiệu chuẩn, RANSAC, BA, VIO), LiDAR SLAM (LOAM, KISS-ICP, Scan Context), LIO (FAST-LIO2 IEKF, LIO-SAM, hiệu chuẩn extrinsic/thời gian, đồng bộ, suy biến), phương pháp đánh giá (ATE/RPE, căn chỉnh, chất lượng bản đồ, thời gian chạy, `evo`), khung phân tích hệ thống tham chiếu. Lab M02 vẫn là khung.
+- M02: viết đầy đủ 7 bài học (2.1–2.7): mô hình LiDAR và deskew, ảnh hưởng nền tảng lên cảm biến (vùng mù, pitch/roll, rung, tự lọc), visual SLAM (pinhole/fisheye, hiệu chuẩn, RANSAC, BA, VIO), LiDAR SLAM (LOAM, KISS-ICP, Scan Context), LIO (FAST-LIO2 IEKF, LIO-SAM, hiệu chuẩn extrinsic/thời gian, đồng bộ, suy biến), phương pháp đánh giá (ATE/RPE, căn chỉnh, chất lượng bản đồ, thời gian chạy, `evo`), khung phân tích hệ thống tham chiếu. 
 
 ## 1.1.3 — 2026-12-15
 - M01: viết đầy đủ 7 lab (LAB-01-01…07) kèm hạ tầng (bộ mô phỏng, test đặc tả) và lời giải tham khảo bằng thư viện chuẩn ở `01-estimation-slam-math/implementations/`; `env/linux/check-labs.sh` chạy thêm các kiểm tra M01.
