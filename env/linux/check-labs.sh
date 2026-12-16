@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy test của hạ tầng lab và lời giải tham khảo M00, M01, M02, M03 (không cần ROS). Dùng để kiểm tra môi trường Python.
+# Chạy test của hạ tầng lab và lời giải tham khảo M00, M01, M02, M03, M04 (không cần ROS). Dùng để kiểm tra môi trường Python.
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 IMPL="$REPO_ROOT/00-foundations/implementations"
@@ -37,4 +37,15 @@ run "LAB-03-05 (lời giải tham khảo)" "$M3/lab-03-05" "$R3/lab-03-05" test_
 run "LAB-03-06 (lời giải tham khảo)" "$M3/lab-03-06" "$R3/lab-03-06" test_bt.py
 run "LAB-03-07 (lời giải tham khảo)" "$M3/lab-03-07" "$R3/lab-03-07" test_monitor.py
 run "LAB-03-09 (lời giải tham khảo)" "$M3/lab-03-09" "$R3/lab-03-09" test_adapter.py
+M4="$REPO_ROOT/04-localization-fusion/implementations"
+R4="$M4/reference"
+run "LAB-04-01 (lời giải tham khảo)" "$M4/lab-04-01" "$R4/lab-04-01:$M1/common" test_odom_calib.py
+run "LAB-04-02 (lời giải tham khảo)" "$M4/lab-04-02" "$R4/lab-04-02:$M1/common" test_ekf2d.py
+run "LAB-04-03 (lời giải tham khảo)" "$M4/lab-04-03" "$R4/lab-04-03:$M1/common" test_mcl.py
+run "LAB-04-04 (lời giải tham khảo)" "$M4/lab-04-04" "$R4/lab-04-04:$M1/common" test_geodesy.py
+run "LAB-04-05 (lời giải tham khảo)" "$M4/lab-04-05" "$R4/lab-04-05:$M1/common" test_map_odom.py
+run "LAB-04-06 (lời giải tham khảo)" "$M4/lab-04-06" "$R4/lab-04-06:$M1/common" test_tf_audit.py
+run "LAB-04-07 (lời giải tham khảo)" "$M4/lab-04-07" "$R4/lab-04-07:$M1/common" test_gnss_policy.py
+run "LAB-04-08 (lời giải tham khảo)" "$M4/lab-04-08" "$R4/lab-04-08:$M1/common" test_health_monitor.py
+run "LAB-04-09 (lời giải tham khảo)" "$M4/lab-04-09" "$R4/lab-04-09:$M1/common" test_handover.py
 [[ $FAIL -eq 0 ]] && ok "Mọi kiểm tra lab đạt." || { warn "$FAIL mục lỗi"; exit 1; }

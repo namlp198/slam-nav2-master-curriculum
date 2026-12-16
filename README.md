@@ -39,6 +39,7 @@ Repo gồm **8 module**, **55 bài học** và **60 lab**. Hầu hết là khung
 - `02-lidar-visual-lio/labs/` — toàn bộ 8 lab M02 (LAB-02-01…08); LAB-02-01/02/04…08 có mã nền, test và lời giải tham khảo ở `02-lidar-visual-lio/implementations/` (LAB-02-03 là lab ROS 2)
 - `03-nav2/lessons/` — toàn bộ 8 bài M03 (3.1–3.8): kiến trúc Nav2, costmap, planner toàn cục, controller cục bộ, ghép với nền tảng, behavior tree, Motion Command Adapter, an toàn và phục hồi. 
 - `03-nav2/labs/` + `03-nav2/implementations/` — 9 lab M03 (LAB-03-01..09): lab Nav2/ROS 2 (khởi chạy, mô phỏng profile, AMCL, node BT tùy chỉnh) và lab có mã nền Python (costmap, so sánh planner/controller, behavior tree, Collision Monitor, Motion Command Adapter) kèm test và lời giải tham khảo
+- `04-localization-fusion/lessons/` + `labs/` + `implementations/` — toàn bộ 8 bài M04 (4.1–4.8: định vị, odometry, fusion IMU, GNSS/RTK, chính sách chất lượng GNSS, kiến trúc đa cảm biến, chuyển giao trong/ngoài nhà, quản lý bản đồ) và 9 lab (LAB-04-01..09) có mã nền Python, test và lời giải tham khảo; phần ROS 2/GNSS/robot thật chưa được tác giả chạy thử
 
 ## Quy ước
 

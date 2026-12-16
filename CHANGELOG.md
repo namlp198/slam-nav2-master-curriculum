@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 1.1.8 — 2026-12-16
+- M04: viết đầy đủ 8 bài học (4.1–4.8: định vị toàn cục/cục bộ và AMCL/NDT, odometry và hiệu chuẩn UMBmark, fusion IMU–odometry với EKF và Mahalanobis, GNSS/RTK và chuyển tọa độ, chính sách chất lượng GNSS và ngân sách trôi, kiến trúc đa cảm biến và giám sát sức khỏe, chuyển giao trong/ngoài nhà và geo-reference, quản lý bản đồ dài hạn) và 9 lab (LAB-04-01..09). Mã nền Python (chỉ thư viện chuẩn) kèm test và lời giải tham khảo: hiệu chuẩn odometry (15 test), EKF phẳng có gating (13), MCL (14), geodesy WGS84/ENU/UTM (24), ước lượng `map→odom` và chính sách nhảy (10), kiểm toán TF (11), chính sách GNSS và ngân sách trôi (11), giám sát sức khỏe (8), chuyển giao trong/ngoài nhà (11). Phần ROS 2/GNSS/robot thật chưa được tác giả chạy thử.
+
 ## 1.1.7 — 2026-12-16
 - M03: viết đầy đủ 9 lab (LAB-03-01..09). Mã nền Python (chỉ thư viện chuẩn) cho LAB-03-04 (costmap/inflation/footprint, 23 test), LAB-03-05 (bộ đo planner/controller, Wilson, mô phỏng bám đường có trễ, 23 test), LAB-03-06 (động cơ behavior tree và cây Nav2 mặc định, 27 test), LAB-03-07 (Collision Monitor và vùng dừng từ quãng dừng, 23 test), LAB-03-09 (Motion Command Adapter, 33 test), kèm lời giải tham khảo và dòng kiểm tra trong `check-labs.sh`. Các lab 03-01/02/03/08 và phần ROS/Nav2/phần cứng chưa được tác giả chạy thử.
 
