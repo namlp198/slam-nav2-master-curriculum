@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy test của hạ tầng lab và lời giải tham khảo M00, M01, M02 (không cần ROS). Dùng để kiểm tra môi trường Python.
+# Chạy test của hạ tầng lab và lời giải tham khảo M00, M01, M02, M03 (không cần ROS). Dùng để kiểm tra môi trường Python.
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 IMPL="$REPO_ROOT/00-foundations/implementations"
@@ -30,4 +30,11 @@ run "LAB-02-05 (lời giải tham khảo)" "$M2/lab-02-05" "$R2/lab-02-05:$M2/co
 run "LAB-02-06 (lời giải tham khảo)" "$M2/lab-02-06" "$R2/lab-02-06:$M2/common:$M1/common" test_runtime_stats.py
 run "LAB-02-07 (lời giải tham khảo)" "$M2/lab-02-07" "$R2/lab-02-07:$M2/common:$M1/common" test_selffilter.py
 run "LAB-02-08 (lời giải tham khảo)" "$M2/lab-02-08" "$R2/lab-02-08:$M2/common:$M1/common" test_degeneracy.py
+M3="$REPO_ROOT/03-nav2/implementations"
+R3="$M3/reference"
+run "LAB-03-04 (lời giải tham khảo)" "$M3/lab-03-04" "$R3/lab-03-04" test_costmap.py
+run "LAB-03-05 (lời giải tham khảo)" "$M3/lab-03-05" "$R3/lab-03-05" test_nav_metrics.py
+run "LAB-03-06 (lời giải tham khảo)" "$M3/lab-03-06" "$R3/lab-03-06" test_bt.py
+run "LAB-03-07 (lời giải tham khảo)" "$M3/lab-03-07" "$R3/lab-03-07" test_monitor.py
+run "LAB-03-09 (lời giải tham khảo)" "$M3/lab-03-09" "$R3/lab-03-09" test_adapter.py
 [[ $FAIL -eq 0 ]] && ok "Mọi kiểm tra lab đạt." || { warn "$FAIL mục lỗi"; exit 1; }

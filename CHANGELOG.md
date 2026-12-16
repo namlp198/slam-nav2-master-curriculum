@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 1.1.7 — 2026-12-16
+- M03: viết đầy đủ 9 lab (LAB-03-01..09). Mã nền Python (chỉ thư viện chuẩn) cho LAB-03-04 (costmap/inflation/footprint, 23 test), LAB-03-05 (bộ đo planner/controller, Wilson, mô phỏng bám đường có trễ, 23 test), LAB-03-06 (động cơ behavior tree và cây Nav2 mặc định, 27 test), LAB-03-07 (Collision Monitor và vùng dừng từ quãng dừng, 23 test), LAB-03-09 (Motion Command Adapter, 33 test), kèm lời giải tham khảo và dòng kiểm tra trong `check-labs.sh`. Các lab 03-01/02/03/08 và phần ROS/Nav2/phần cứng chưa được tác giả chạy thử.
+
 ## 1.1.6 — 2026-12-16
 - M03: viết đầy đủ 8 bài học (3.1–3.8): kiến trúc server và lifecycle của Nav2, costmap (công thức inflation, footprint, marking/clearing, filter), lập kế hoạch toàn cục (A*, Smac 2D/Hybrid-A*/Lattice, khả thi động học, smoother), điều khiển cục bộ (Pure Pursuit/RPP, DWB, MPPI, Rotation Shim, goal/progress checker), quy trình ghép Nav2 với nền tảng và đánh giá có khoảng tin cậy, behavior tree, Motion Command Adapter (chuyển đổi động học, watchdog, máy trạng thái), an toàn (quãng dừng, Collision Monitor, phục hồi, khởi động lại). Lab M03 vẫn là khung.
 
