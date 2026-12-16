@@ -4,8 +4,9 @@
 class DegradationPolicy:
     """Dùng GNSS chỉ khi RTK; đi mù thì giảm tốc ở 50 % ngân sách trôi và dừng ở `margin` ngân sách."""
 
-    def __init__(self, tau, drift_pct, sigma_fix=0.05, margin=0.9, slow_at=0.5, slow_factor=0.5, float_factor=0.7):
-        self.budget = max(0.0, (tau - sigma_fix) / (drift_pct / 100.0))
+    def __init__(self, tau, drift_pct, sigma_fix=0.05, margin=0.9, slow_at=0.5, slow_factor=0.5, float_factor=0.7,
+                 safety=1.5):
+        self.budget = max(0.0, (tau - sigma_fix) / (safety * drift_pct / 100.0))
         self.margin, self.slow_at = margin, slow_at
         self.slow_factor, self.float_factor = slow_factor, float_factor
         self.d = 0.0

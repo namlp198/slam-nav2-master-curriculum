@@ -1,0 +1,9 @@
+# Danh mục dataset đã dùng (tệp lớn lưu ngoài Git)
+datasets: []
+# - name: ""
+#   url: ""
+#   license: ""
+#   sha256: ""
+#   sensors: []
+#   ground_truth: ""
+#   used_in: []       # ví dụ: [LAB-02-04]

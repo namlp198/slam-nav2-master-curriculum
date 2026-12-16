@@ -26,9 +26,9 @@ STANDALONE = [(0, "rtk_fixed"), (60, "standalone"), (120, "rtk_fixed")]
 class TestBudget(unittest.TestCase):
     def test_budget(self):
         p = oe.DegradationPolicy(tau=0.5, drift_pct=1.0, sigma_fix=0.05)
-        self.assertAlmostEqual(p.budget, 45.0, places=9)
+        self.assertAlmostEqual(p.budget, 30.0, places=9)
         p = oe.DegradationPolicy(tau=0.5, drift_pct=0.5, sigma_fix=0.05)
-        self.assertAlmostEqual(p.budget, 90.0, places=9)
+        self.assertAlmostEqual(p.budget, 60.0, places=9)
 
     def test_zero_budget_when_tau_le_sigma(self):
         self.assertEqual(oe.DegradationPolicy(tau=0.05, drift_pct=1.0, sigma_fix=0.05).budget, 0.0)

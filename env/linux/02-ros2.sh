@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bước 2: ROS 2 (Humble trên 22.04, Jazzy trên 24.04) từ kho apt chính thức.
+# Bước 2: ROS 2 (Jazzy trên 24.04, Humble trên 22.04) từ kho apt chính thức.
 # Biến: ROS_FLAVOR=desktop|base (mặc định desktop; WSLg cần desktop để dùng RViz2/rqt)
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"

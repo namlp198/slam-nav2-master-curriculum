@@ -1,8 +1,9 @@
 # SLAM & Nav2 Master Curriculum (tiếng Việt)
 
-Giáo trình 32 tuần về SLAM, định vị, sensor fusion và điều hướng tự hành với ROS 2 Nav2, áp dụng cho **mọi lớp robot di động** (bánh vi sai, skid-steer/xích, Ackermann, omni/mecanum, robot chân).
+Giáo trình 36 tuần (lộ trình tăng tốc 32 tuần) về SLAM, định vị, sensor fusion và điều hướng tự hành với ROS 2 Nav2, áp dụng cho **mọi lớp robot di động** (bánh vi sai, skid-steer/xích, Ackermann, omni/mecanum, robot chân).
 
-- Phiên bản: **1.1** · Stack lõi: Ubuntu 22.04, ROS 2 Humble (lộ trình lên Jazzy), C++17, Python 3
+- Phiên bản: **1.2** · Stack lõi: Ubuntu 24.04, ROS 2 Jazzy (Humble chỉ khi phần cứng bắt buộc), C++17/20, Python 3
+- Hai chế độ thực thi: **Mode H** (phần cứng đầy đủ) và **Mode S** (mô phỏng + dữ liệu thực địa), xem `CURRICULUM.md` mục 2.4
 - Tài liệu gốc đầy đủ: [CURRICULUM.md](CURRICULUM.md)
 - Lộ trình theo tuần: [LEARNING-ROADMAP.md](LEARNING-ROADMAP.md)
 

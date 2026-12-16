@@ -73,9 +73,23 @@ def trim(block):
     return b
 
 
+HAND_MAINTAINED_DIRS = ("platform", "templates", "datasets", "references", "gnss-policy")
+HAND_MAINTAINED_FILES = ("hazard-log-template.md",)
+
+
+def is_hand_maintained(path: Path) -> bool:
+    rel = path.relative_to(ROOT)
+    if rel.as_posix() in ("README.md", "CHANGELOG.md", "LEARNING-ROADMAP.md", "capstone/requirements/README.md"):
+        return True
+    return path.name in HAND_MAINTAINED_FILES or any(p in HAND_MAINTAINED_DIRS for p in rel.parts)
+
+
 def write(path: Path, content: str):
-    """Ghi tệp. Không ghi đè bài học/lab đã được viết tay (không còn dấu 'khung (cần viết')."""
+    """Ghi tệp. Không ghi đè bài học/lab đã được viết tay (không còn dấu 'khung (cần viết')
+    và không ghi đè các tệp duy trì bằng tay đã tồn tại."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and is_hand_maintained(path):
+        return
     if path.exists() and path.parent.name in ("lessons", "labs"):
         if "khung (cần viết" not in path.read_text(encoding="utf-8"):
             print("Giữ nguyên (đã viết tay):", path)
@@ -154,6 +168,7 @@ LAB_TPL = """# {lab_id} — {title}
 | Mục | Giá trị |
 |---|---|
 | Platform Profile | _P-DD / P-SS / P-AK / P-OM / P-LG_ |
+| Chế độ Thực thi | _Mode H / Mode S_ |
 | Ubuntu / ROS 2 | |
 | Nav2 / Gazebo | |
 | Gói bên thứ ba (repo, nhánh, commit) | |
@@ -210,7 +225,8 @@ for mid, folder in MODULES.items():
     mdir = ROOT / folder
     for d in EXTRA_DIRS[folder]:
         (mdir / d).mkdir(parents=True, exist_ok=True)
-        (mdir / d / ".gitkeep").touch()
+        if not any((mdir / d).iterdir()):
+            (mdir / d / ".gitkeep").touch()
     body = "\n".join(block)
     header = (
         f"<!-- Tệp này được tách từ CURRICULUM.md. Chỉnh nội dung gốc ở CURRICULUM.md -->\n\n"
@@ -444,10 +460,11 @@ Chỉ lưu danh mục và script tải ở đây; tệp lớn lưu ở nơi khá
 """)
 write(ROOT / "references" / "README.md", "# Tài liệu tham khảo\n\nGhi tóm tắt, ghi chú đọc bài báo và liên kết. Xem Mục 11 trong CURRICULUM.md.")
 (ROOT / "reports" / ".gitkeep").touch()
-(ROOT / ".gitignore").write_text(
-    "build/\ninstall/\nlog/\n*.bag\n*.mcap\n*.db3\ndatasets/**/raw/\n__pycache__/\n.venv/\n.DS_Store\n",
-    encoding="utf-8",
-)
+if not (ROOT / ".gitignore").exists():
+    (ROOT / ".gitignore").write_text(
+        "build/\ninstall/\nlog/\n*.bag\n*.mcap\n*.db3\ndatasets/**/raw/\n__pycache__/\n.venv/\n.DS_Store\n",
+        encoding="utf-8",
+    )
 write(ROOT / "CHANGELOG.md", """# Nhật ký thay đổi
 
 ## 1.1 — 2026-12-15

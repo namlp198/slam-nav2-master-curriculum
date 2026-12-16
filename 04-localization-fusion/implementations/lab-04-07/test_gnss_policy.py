@@ -72,8 +72,9 @@ class Policy(unittest.TestCase):
 
 class Budget(unittest.TestCase):
     def test_drift_budget(self):
-        self.assertAlmostEqual(gp.drift_budget(0.5, 0.05, 1.0), 45.0)
-        self.assertAlmostEqual(gp.drift_budget(0.5, 0.05, 0.5), 90.0)
+        self.assertAlmostEqual(gp.drift_budget(0.5, 0.05, 1.0), 30.0)            # γ mặc định 1.5
+        self.assertAlmostEqual(gp.drift_budget(0.5, 0.05, 0.5), 60.0)
+        self.assertAlmostEqual(gp.drift_budget(0.5, 0.05, 1.0, safety=1.0), 45.0)
         self.assertEqual(gp.drift_budget(0.04, 0.05, 1.0), 0.0)
         self.assertAlmostEqual(gp.time_budget(45.0, 0.9), 50.0)
 

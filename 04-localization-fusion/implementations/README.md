@@ -12,7 +12,7 @@ Chỉ dùng **thư viện chuẩn Python** (≥ 3.10); không cần ROS hay nump
 | `lab-04-06/` | LAB-04-06 | `test_tf_audit.py` | `tf_audit.py` |
 | `lab-04-07/` | LAB-04-07 | `sim_outage.py`, `test_gnss_policy.py` | `gnss_policy.py` |
 | `lab-04-08/` | LAB-04-08 | `test_health_monitor.py` | `health_monitor.py` |
-| `lab-04-09/` | LAB-04-09 ☆ | `test_handover.py` | `handover.py` |
+| `lab-04-09/` | LAB-04-09 | `test_handover.py` | `handover.py` |
 | `reference/lab-04-0x/` | Mọi lab | Lời giải tham khảo. **Chỉ xem sau khi bạn đã tự làm và có số đo.** | — |
 
 Cách chạy một lab (ví dụ LAB-04-02), từ thư mục gốc repo:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dựng toàn bộ môi trường thực hành trên Ubuntu 22.04 (ROS 2 Humble) hoặc 24.04 (Jazzy).
+# Dựng toàn bộ môi trường thực hành trên Ubuntu 24.04 (ROS 2 Jazzy, mặc định) hoặc 22.04 (Humble, tương thích ngược).
 # Dùng trong WSL2 (Windows) hoặc Ubuntu gốc/VM.
 #
 #   bash env/linux/bootstrap.sh [--flavor desktop|base] [--sim] [--no-ros] [--workspace DIR] [--domain-id N]
@@ -26,7 +26,7 @@ done
 
 detect_distro
 is_wsl && info "Đang chạy trong WSL." || info "Đang chạy trên Ubuntu gốc/VM."
-[[ "$ROS_DISTRO" == "humble" ]] || warn "Giáo trình lõi dùng Humble; bạn đang dùng $ROS_DISTRO (lộ trình chuyển đổi, xem CURRICULUM.md mục 10)."
+[[ "$ROS_DISTRO" == "jazzy" ]] || warn "Giáo trình mặc định dùng Jazzy; bạn đang dùng $ROS_DISTRO (chỉ nên dùng khi BSP/SDK bắt buộc, xem CURRICULUM.md mục 10.1)."
 
 bash "$DIR/01-base.sh"
 if [[ $NO_ROS -eq 0 ]]; then

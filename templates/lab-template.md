@@ -11,6 +11,7 @@ _Mục tiêu._
 | Mục | Giá trị |
 |---|---|
 | Platform Profile | _P-DD / P-SS / P-AK / P-OM / P-LG_ |
+| Chế độ Thực thi | _Mode H / Mode S_ |
 | Ubuntu / ROS 2 | |
 | Nav2 / Gazebo | |
 | Gói bên thứ ba (repo, nhánh, commit) | |

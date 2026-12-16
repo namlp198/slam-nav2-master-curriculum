@@ -15,7 +15,7 @@ die()  { echo "${C_ERR}[FAIL]${C_OFF} $*" >&2; exit 1; }
 ENV_LINUX_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$ENV_LINUX_DIR/../.." && pwd)"
 
-# Phát hiện bản phân phối: Ubuntu 22.04 -> Humble (lõi của giáo trình), 24.04 -> Jazzy (lộ trình sau)
+# Phát hiện bản phân phối: Ubuntu 24.04 -> Jazzy (mặc định của giáo trình), 22.04 -> Humble (tương thích ngược)
 detect_distro() {
   [[ -r /etc/os-release ]] || die "Không đọc được /etc/os-release"
   # shellcheck disable=SC1091

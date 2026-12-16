@@ -1,11 +1,11 @@
 # Môi trường thực hành (WSL2 / Ubuntu)
 
-Bộ script dựng môi trường để chạy code của các bài học và lab: **Ubuntu 22.04 + ROS 2 Humble** (lõi của giáo trình), kèm Nav2, SLAM Toolbox, robot_localization, ros2_control, rosbag2 (MCAP), Eigen, GoogleTest, Ceres, PCL, OpenCV và `evo` (ATE/RPE). Chạy lại nhiều lần an toàn.
+Bộ script dựng môi trường để chạy code của các bài học và lab: **Ubuntu 24.04 + ROS 2 Jazzy** (mặc định của giáo trình), kèm Nav2, SLAM Toolbox, robot_localization, ros2_control, rosbag2 (MCAP), Eigen, GoogleTest, Ceres, PCL, OpenCV và `evo` (ATE/RPE). Chạy lại nhiều lần an toàn.
 
 ```text
 env/
 ├── windows/
-│   ├── setup-wsl2.ps1     # Windows: cài WSL2 + Ubuntu-22.04, rồi gọi bootstrap trong WSL
+│   ├── setup-wsl2.ps1     # Windows: cài WSL2 + Ubuntu-24.04, rồi gọi bootstrap trong WSL
 │   └── open-wsl.ps1       # mở terminal WSL tại ~/labs
 └── linux/
     ├── bootstrap.sh       # điều phối các bước 1–4 (dùng trực tiếp trên Ubuntu gốc/VM)
@@ -28,21 +28,21 @@ Yêu cầu: Windows 10 build ≥ 19044 (có WSLg để chạy RViz2) hoặc Wind
 powershell -ExecutionPolicy Bypass -File .\env\windows\setup-wsl2.ps1
 ```
 
-2. Nếu chưa có distro `Ubuntu-22.04`, script cài WSL2 + distro rồi dừng. Khởi động lại Windows nếu được yêu cầu, mở **Ubuntu 22.04** từ Start menu để tạo tài khoản Linux, rồi chạy lại lệnh trên. Lần chạy thứ hai sẽ cài ROS 2 và các gói (15–40 phút, hỏi mật khẩu sudo).
+2. Nếu chưa có distro `Ubuntu-24.04`, script cài WSL2 + distro rồi dừng. Khởi động lại Windows nếu được yêu cầu, mở **Ubuntu 24.04** từ Start menu để tạo tài khoản Linux, rồi chạy lại lệnh trên. Lần chạy thứ hai sẽ cài ROS 2 và các gói (15–40 phút, hỏi mật khẩu sudo).
 
 Tùy chọn:
 
 | Tham số | Tác dụng |
 |---|---|
-| `-Distro Ubuntu-24.04` | Dùng distro khác (ROS 2 Jazzy, lộ trình chuyển đổi). Mặc định `Ubuntu-22.04` |
+| `-Distro Ubuntu-22.04` | Dùng distro khác (ROS 2 Humble, chỉ khi BSP/SDK bắt buộc). Mặc định `Ubuntu-24.04` |
 | `-Flavor base` | Không cài RViz2/rqt (nhẹ hơn). Mặc định `desktop` |
 | `-WithSim` | Cài thêm Gazebo + TurtleBot3 (nặng) |
 | `-WriteWslConfig -MemoryGB 12 -Processors 6` | Ghi `%UserProfile%\.wslconfig` (sao lưu bản cũ) và `wsl --shutdown` |
 | `-SkipBootstrap` | Chỉ cài WSL/distro |
 
-> Máy có thể đã có distro `Ubuntu` khác phiên bản (ví dụ 24.04). Script **không đụng** distro đó; nó cài thêm `Ubuntu-22.04` song song. Nhiều distro có thể cùng tồn tại: chọn bằng `wsl -d <tên>`.
+> Máy có thể đã có distro `Ubuntu` khác tên hoặc phiên bản. Script **không đụng** distro đó; nó cài thêm `Ubuntu-24.04` song song. Nhiều distro có thể cùng tồn tại: chọn bằng `wsl -d <tên>`.
 
-Mở terminal thực hành: `wsl -d Ubuntu-22.04` hoặc `.\env\windows\open-wsl.ps1`.
+Mở terminal thực hành: `wsl -d Ubuntu-24.04` hoặc `.\env\windows\open-wsl.ps1`.
 
 ## Cách 2 — Ubuntu gốc / VM / bên trong WSL
 
@@ -95,11 +95,11 @@ Nếu lỗi đồ họa/OpenGL: bỏ chú thích `export LIBGL_ALWAYS_SOFTWARE=1
 | `wsl --install` báo thiếu ảo hóa | Bật Virtualization trong BIOS; bật "Virtual Machine Platform" |
 | `apt` chậm/lỗi mạng trong WSL | Kiểm tra DNS/VPN; thử `sudo apt-get update` thủ công; chạy lại script |
 | `rosdep update` lỗi | Mạng/VPN; chạy lại `rosdep update` sau |
-| `ros2` không tìm thấy | Mở terminal mới (nạp `~/.bashrc`) hoặc `source /opt/ros/humble/setup.bash` |
+| `ros2` không tìm thấy | Mở terminal mới (nạp `~/.bashrc`) hoặc `source /opt/ros/jazzy/setup.bash` |
 | Node không thấy nhau giữa WSL và Windows | `ROS_DOMAIN_ID` khác nhau, hoặc mạng ảo hóa chặn multicast; thử `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` |
 | `verify.sh` báo thiếu `evo_ape` | `export PATH=$HOME/.local/bin:$PATH` hoặc `pip3 install --user evo` |
 | Hết dung lượng đĩa WSL | `wsl --shutdown` rồi thu nhỏ VHDX (`Optimize-VHD`), hoặc xóa `build/` cũ |
 
 ## Ghi chú về phiên bản
 
-Giáo trình ghim **Ubuntu 22.04 + ROS 2 Humble**. Script phát hiện Ubuntu 24.04 và cài **Jazzy** (một số gói tùy chọn có thể không có; script cảnh báo và bỏ qua). Mọi báo cáo lab phải ghi phiên bản OS, ROS 2, Nav2 (xem `CURRICULUM.md` mục 0.2): lấy bằng `lsb_release -a`, `echo $ROS_DISTRO`, `apt-cache policy ros-$ROS_DISTRO-nav2-bringup`.
+Giáo trình mặc định dùng **Ubuntu 24.04 + ROS 2 Jazzy** vì Ubuntu 22.04 / Humble hết hỗ trợ vào tháng 5/2027. Trên Ubuntu 22.04, script vẫn phát hiện và cài **Humble**; chỉ dùng khi BSP/SDK phần cứng bắt buộc (xem [CURRICULUM.md](../CURRICULUM.md) mục 10.1). Phần cài đặt trên Jazzy chưa được tác giả chạy thử trọn vẹn: một số gói tùy chọn có thể không có, script sẽ cảnh báo và bỏ qua.

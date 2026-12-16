@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Dựng môi trường thực hành trên Windows bằng WSL2 + Ubuntu 22.04 + ROS 2 Humble.
+  Dựng môi trường thực hành trên Windows bằng WSL2 + Ubuntu 24.04 + ROS 2 Jazzy.
 
 .DESCRIPTION
   1. Kiểm tra phiên bản Windows và WSL.
@@ -10,7 +10,7 @@
 
   Chạy lại nhiều lần an toàn. Script KHÔNG tự đổi gì ngoài những việc nêu trên.
 
-.PARAMETER Distro        Tên distro WSL. Mặc định Ubuntu-22.04 (khớp ROS 2 Humble của giáo trình).
+.PARAMETER Distro        Tên distro WSL. Mặc định Ubuntu-24.04 (khớp ROS 2 Jazzy của giáo trình).
 .PARAMETER Flavor        desktop (có RViz2/rqt, mặc định) hoặc base.
 .PARAMETER WithSim       Cài thêm Gazebo + TurtleBot3 (nặng).
 .PARAMETER WriteWslConfig  Ghi .wslconfig (giữ bản sao lưu nếu đã có).
@@ -25,7 +25,7 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Distro = 'Ubuntu-22.04',
+  [string]$Distro = 'Ubuntu-24.04',
   [ValidateSet('desktop','base')][string]$Flavor = 'desktop',
   [switch]$WithSim,
   [switch]$WriteWslConfig,

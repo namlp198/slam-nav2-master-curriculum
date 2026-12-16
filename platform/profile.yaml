@@ -2,8 +2,11 @@
 schema_version: 1
 name: my_robot
 profile: P-DD            # P-DD | P-SS | P-AK | P-OM | P-LG
+execution_mode: S        # H (phần cứng đầy đủ) | S (mô phỏng + tập dữ liệu thực địa), xem CURRICULUM.md mục 2.4
+ros_distro: jazzy        # jazzy (mặc định) | humble (chỉ khi BSP/SDK bắt buộc)
 motion_interface:
   type: cmd_vel          # cmd_vel | vendor_api | can
+  msg: TwistStamped      # enable_stamped_cmd_vel: true
   topic: /cmd_vel
   rate_hz: 20
   timeout_ms: 300

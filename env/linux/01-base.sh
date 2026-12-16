@@ -19,7 +19,14 @@ fi
 
 # Công cụ đánh giá quỹ đạo ATE/RPE cho track T3 (cài theo người dùng, không đụng Python hệ thống)
 if ! command -v evo_ape >/dev/null 2>&1; then
-  python3 -m pip install --user --upgrade pip >/dev/null 2>&1 || true
-  python3 -m pip install --user evo || warn "Không cài được evo (có thể cài sau: pip3 install --user evo)."
+  # Ubuntu 24.04 chặn "pip install --user" (PEP 668) nên cài trong một venv riêng rồi liên kết lệnh ra ~/.local/bin
+  if python3 -m venv "$HOME/.venvs/evo" && "$HOME/.venvs/evo/bin/pip" install --quiet evo; then
+    mkdir -p "$HOME/.local/bin"
+    for t in evo evo_ape evo_rpe evo_traj evo_res evo_fig evo_config; do
+      ln -sfn "$HOME/.venvs/evo/bin/$t" "$HOME/.local/bin/$t"
+    done
+  else
+    warn "Không cài được evo (có thể cài sau: python3 -m venv ~/.venvs/evo && ~/.venvs/evo/bin/pip install evo)."
+  fi
 fi
 ok "Gói nền tảng xong."

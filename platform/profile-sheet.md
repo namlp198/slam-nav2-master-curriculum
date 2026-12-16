@@ -7,6 +7,8 @@
 | Tên robot / mã | |
 | Profile chính | _P-DD / P-SS / P-AK / P-OM / P-LG_ |
 | Profile phụ (so sánh) | |
+| Chế độ Thực thi | _Mode H / Mode S_ (CURRICULUM.md mục 2.4) |
+| Phiên bản ROS 2 | _Jazzy / Humble (lý do)_ |
 | Giao diện lệnh chuyển động (topic/API, đơn vị, tần số, timeout) | |
 | Vận tốc tối đa: dọc / ngang / góc | |
 | Gia tốc tối đa | |

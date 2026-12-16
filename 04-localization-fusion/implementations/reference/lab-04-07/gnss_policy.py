@@ -56,10 +56,10 @@ def fusion_policy(state):
     return {G0: (True, 1.0, 1.0), G1: (True, 4.0, 0.5), G2: (False, None, 0.25), G3: (False, None, 0.0)}[state]
 
 
-def drift_budget(lateral_tol, sigma_fix, drift_percent):
-    """Quãng đường tối đa chỉ dùng ước lượng cục bộ: D = (dung sai − σ_fix cuối)/(trôi %/100)."""
+def drift_budget(lateral_tol, sigma_fix, drift_percent, safety=1.5):
+    """Quãng đường tối đa chỉ dùng ước lượng cục bộ: D = (dung sai − σ_fix cuối)/(γ · trôi %/100), γ ≥ 1.5."""
     margin = lateral_tol - sigma_fix
-    return max(0.0, margin / (drift_percent / 100.0))
+    return max(0.0, margin / (safety * drift_percent / 100.0))
 
 
 def time_budget(distance_budget, speed):

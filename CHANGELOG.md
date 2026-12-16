@@ -1,5 +1,18 @@
 # Nhật ký thay đổi
 
+## 1.2 — 2026-12-16
+
+Cập nhật giáo trình theo khung v1.2 (mã lab giữ nguyên).
+
+- `CURRICULUM.md`: nền tảng mặc định **Ubuntu 24.04 + ROS 2 Jazzy**; 36 tuần (tăng tốc 32); **Mode H / Mode S**; dự án P01–P13 gắn với lab; bảng gói ROS 2, địa hình ngữ nghĩa ☆; giá trị tham chiếu cho `<TBD>`; an toàn 10% có điều kiện chặn.
+- Đính chính so với bản thảo v1.2: `TwistStamped` trên Jazzy không mặc định; `rmw_zenoh` Tier-1 và `Route Server` từ Kilted; công thức hình học chướng ngại âm; tầm phát hiện mẫu.
+- `env/`: mặc định Ubuntu 24.04 (Humble vẫn hỗ trợ); `evo` cài trong venv (PEP 668).
+- M03: LAB-03-01/02 và bài 3.5 dùng Gazebo Harmonic; ghi chú `TwistStamped` và BehaviorTree.CPP v4.
+- Ngân sách trôi có hệ số an toàn `γ` (mặc định 1.5): bài 4.5, 5.6, LAB-04-07, LAB-05-06 và mã/test liên quan.
+- LAB-04-09 chuyển thành lab lõi. Cập nhật khung M06/M07, track, capstone, mẫu, hồ sơ nền tảng; thêm `datasets/catalogue.yaml`, `tracks/t2-hardware-compute/compute-budget.md`.
+- `tools/build_repo.py` không còn ghi đè các tệp duy trì bằng tay (README, CHANGELOG, roadmap, `.gitignore`, platform, templates…).
+- Chưa chạy thử: cài đặt `env/` trên Jazzy và các bước ROS 2/Gazebo trong lab.
+
 ## 1.1.9 — 2026-12-16
 - M05: viết đầy đủ 7 bài học (5.1–5.7: chướng ngại động và giới hạn tốc độ từ quãng dừng, biểu diễn địa hình 2.5D, chướng ngại âm và bề mặt khó, nối địa hình với Nav2, khả năng vượt địa hình theo lớp chuyển động, điều hướng ngoài trời và ngân sách trôi, thực thi nhiệm vụ và nhiệm vụ nhận biết pin) và 8 lab (LAB-05-01..08). Mã nền Python (chỉ thư viện chuẩn) kèm test và lời giải tham khảo: theo dõi chướng ngại/TTC/giới hạn tốc độ (23 test), bản đồ độ cao và phân đoạn mặt đất (16), chi phí vượt địa hình theo profile (18), phát hiện chướng ngại âm (15), chính sách suy giảm GNSS đầu-cuối (13), máy trạng thái nhiệm vụ có lưu/khôi phục (20), nhiệm vụ nhận biết pin và docking (15). LAB-05-04 là lab C++/Nav2 không có mã nền. Phần ROS 2/Nav2/cảm biến/robot thật chưa được tác giả chạy thử; giá trị giới hạn địa hình và hệ số pin là ví dụ phải hiệu chuẩn.
 

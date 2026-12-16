@@ -1,68 +1,60 @@
 # Kiến trúc logic capstone
 
-## 7.1 Lựa chọn nền tảng
+## 7.1 Cấu hình Phần cứng Tham chiếu (`Mode H`) & Bản sao Mô phỏng (`Mode S`)
 
-Người học chọn một Platform Profile cho capstone. Các cấu hình tham chiếu:
+| Thành phần | Tham chiếu A: Bánh xe / Bánh xích (`P-DD`, `P-SS`, `P-AK`, `P-OM`) | Tham chiếu B: Robot có chân (`P-LG` Bốn chân) | Bản sao Ảo hóa Tương đương cho `Mode S` |
+|---|---|---|---|
+| **Máy tính Điều hướng Chính** | NVIDIA Jetson Orin NX (16 GB) hoặc x86 Core i7 NUC | Jetson Orin Nano Super / Orin NX (16 GB) | Container Docker giới hạn cứng 6–8 nhân CPU, 8–12 GB RAM (+ GPU nếu có) |
+| **Hệ điều hành & Middleware** | Ubuntu 24.04 + ROS 2 Jazzy *(hoặc 22.04 + Humble nếu bị khóa BSP)* | Tương tự (lưu ý cô lập DDS Domain / RMW với mạng nội bộ của SDK hãng!) | Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic (`ros_gz`) |
+| **LiDAR 3D** | Livox Mid-360, Hesai XT16/JT16, hoặc Ouster OS1-32 | Livox Mid-360 hoặc Ouster OS0/OS1 | Cảm biến GPU Ray LiDAR 3D mô phỏng + phát lại rosbag thực địa đa cảm biến |
+| **Camera Chiều sâu / RGB** | Stereo / RGB-D (VD: OAK-D Pro, ZED X, RealSense D455) | RealSense D435i / D455 hoặc ZED X Mini | Camera RGB-D mô phỏng + chuỗi dữ liệu ngoài trời thực tế |
+| **IMU** | IMU MEMS công nghiệp 6/9 trục (hoặc IMU tích hợp sẵn đồng bộ trong LiDAR) | IMU thân robot + IMU tích hợp của LiDAR | Plugin IMU Gazebo có mô hình nhiễu trắng và trôi bias thực tế |
+| **Odometry Nền tảng** | Encoder bánh xe / xích (+ cảm biến góc lái cho `P-AK`) | Odometry động học - tiếp xúc chân từ SDK hãng | Plugin động học có tiêm nhiễu trượt và sai số tỷ lệ |
+| **Định vị Toàn cầu GNSS/RTK** | RTK hai anten (VD: u-blox F9P/F9H moving baseline) hoặc F9P đơn + NTRIP | Bộ thu RTK đơn/kép gắn cố định xác định rõ cánh tay đòn | Plugin NavSat tùy chỉnh (tiêm nhiễu đa đường / chuyển trạng thái G0–G3) + bag M2DGR/UrbanNav |
+| **Mạch An toàn Độc lập** | Vòng rơ-le E-stop cơ khí + cản va bumper / LiDAR an toàn | E-stop cơ khí / công tắc ngắt sóng RF + dừng giảm chấn bảo vệ của hãng | Bản vẽ sơ đồ mạch phần cứng + kiểm chứng độ trễ watchdog phần mềm & CM |
 
-| Thành phần | Tham chiếu A: bánh / xích | Tham chiếu B: robot chân |
-|---|---|---|
-| Chuyển động | P-DD hoặc P-SS (chấp nhận cả P-AK và P-OM) | P-LG (quadruped) |
-| Máy tính điều hướng chính | Lớp Jetson Orin NX hoặc x86 | Lớp Jetson Orin Nano Super / Orin NX |
-| Hệ điều hành / middleware | Ubuntu 22.04 + ROS 2 Humble (hoặc 24.04 + Jazzy) | như nhau |
-| LiDAR 3D | Livox Mid-360 hoặc tương đương | Livox Mid-360 hoặc tương đương |
-| Camera độ sâu | Tùy chọn (RGB-D hoặc stereo) | Intel RealSense D435i hoặc tương đương |
-| IMU | IMU riêng hoặc IMU tích hợp LiDAR | IMU của robot và/hoặc IMU riêng |
-| Odometry | Encoder bánh/xích | Odometry chân / ước lượng trạng thái của nhà sản xuất |
-| Định vị toàn cục | GNSS/RTK (khuyến nghị hai anten để lấy heading) | GNSS/RTK |
-| Giao diện chuyển động | Bộ điều khiển động cơ / ECU xe qua CAN hoặc serial | API locomotion của nhà sản xuất |
-| An toàn | E-stop phần cứng; bumper hoặc scanner an toàn nếu cần | E-stop phần cứng; dừng bảo vệ của nhà sản xuất |
-| Trực quan hóa | RViz2, Foxglove và Robot Mission Control | như nhau |
+## 7.2 Kiến trúc Logic Toàn Hệ thống
 
-Đây là các cấu hình tham chiếu, không phải danh mục vật tư bắt buộc. Xác nhận ngân sách tính toán (T2) phù hợp với cảm biến và thuật toán đã chọn.
+```mermaid
+flowchart TB
+    subgraph UI["Tầng Người vận hành & Quản lý Đội xe"]
+        RMC["Giao diện Trung tâm Điều hành (Mission Control UI)<br/>(Bản đồ, Tư thế, Huy hiệu G0–G3, Giao Nhiệm vụ, Cảnh báo)"]
+    end
 
-## 7.2 Kiến trúc logic
+    subgraph Onboard["Ngăn xếp Phần mềm Tự hành Trên Xe (ROS 2 Jazzy / Humble)"]
+        API["Cổng Giao tiếp Mission & Telemetry API + Kiểm tra Tiền khởi hành"]
+        MME["Tầng E: Bộ Thực thi Quản lý Nhiệm vụ<br/>(Máy Trạng thái Bền vững, Lặp vòng, Pause/Resume/RTH, Quản lý Pin)"]
+        NAV["Tầng C: Tầng Điều hướng (Nav2)<br/>(Planner, MPPI/RPP Controller, BT, Lớp Địa hình 2.5D, CollisionMonitor)"]
+        MCA["Tầng D: Motion Command Adapter<br/>(Động học Hồ sơ Xe, Kẹp Giới hạn, Chế độ, Phân xử Quyền, Watchdog 150ms)"]
 
-```text
-+------------------------------------------------------+
-|                 Robot Mission Control                |
-|     Bản đồ / Tư thế robot / Nhiệm vụ / Telemetry     |
-+---------------------------+--------------------------+
-                            |
-                  Mission & Telemetry API
-                            |
-+---------------------------v--------------------------+
-|                 Quản lý nhiệm vụ                     |
-| Waypoint / Vòng lặp / Dừng / Tiếp tục / Về home / Pin|
-+---------------------------+--------------------------+
-                            |
-+---------------------------v--------------------------+
-|                 Lớp điều hướng                       |
-|  Nav2 Planner / Controller / Costmap / BT /          |
-|  Lớp địa hình / Collision Monitor                    |
-+---------------------------+--------------------------+
-                            |
-                  Motion Command Adapter
-                            |
-+---------------------------v--------------------------+
-|              Giao diện chuyển động robot             |
-|  Driver động cơ | ECU xe | API locomotion robot chân |
-|  Giới hạn / Chế độ / Watchdog                        |
-+---------------------------+--------------------------+
-                            |
-+---------------------------v--------------------------+
-|                    Phần cứng robot                   |
-|  Động cơ / Bánh / Xích / Chân / Hệ thống an toàn     |
-+------------------------------------------------------+
+        subgraph PercLoc["Tầng A & B: Nhận thức, Lập bản đồ & Định vị"]
+            SENS["Driver Cảm biến, Đồng bộ PTP, Lọc Tự thân & Khử méo"]
+            TERR["Bản đồ Độ cao 2.5D & Bộ Phát hiện Chướng ngại âm"]
+            LOC["Định vị Hai Khung (LIO + EKF Odom/IMU + Bản đồ 3D/2D + Chính sách GNSS G0–G3 & Ngân sách Trôi)"]
+        end
 
-Cảm biến:
-  LiDAR 3D ---------------+
-  Camera / Độ sâu --------+
-  IMU --------------------+--> Cảm nhận / SLAM / Định vị ---> Điều hướng
-  Odometry bánh/xích/chân -+
-  GNSS / RTK -------------+
+        DIAG["Bộ Gom Chẩn đoán & Hộp đen Ghi Sự cố MCAP Tự động"]
+    end
 
-Chuỗi an toàn độc lập:
-  E-stop phần cứng / Cảm biến an toàn ---> Nguồn động cơ / Dừng bảo vệ (bỏ qua ROS)
+    subgraph HW["Phần cứng Robot & Chuỗi An toàn Độc lập"]
+        RMI["Driver Động cơ / ECU Xe / SDK Điều khiển Dáng đi Robot Chân"]
+        ESTOP["Tầng S: E-Stop Phần cứng / Laser An toàn / Rơ-le STO<br/>(Cắt Trực tiếp — Không Đi Qua Hệ Điều Hành & ROS)"]
+        ACT["Cơ cấu Chấp hành: Động cơ Bánh / Xích / Thước lái / Khớp chân & Phanh"]
+    end
+
+    RMC <-->|"API Có Phiên bản (Zenoh / WebSocket / gRPC)"| API
+    API <--> MME
+    MME <--> NAV
+    SENS --> TERR --> NAV
+    SENS --> LOC --> NAV
+    LOC -->|"Sức khỏe Định vị & Ngân sách Trôi"| MME
+    NAV -->|"TwistStamped"| MCA
+    MCA -->|"Lệnh Bản địa"| RMI --> ACT
+    ESTOP ==>|"Ngắt Nguồn Động lực / STO Trực tiếp"| ACT
+    PercLoc -.-> DIAG
+    NAV -.-> DIAG
+    MCA -.-> DIAG
+    DIAG -.-> API
 ```
 
 ## 7.3 Các lớp chức năng
@@ -111,13 +103,8 @@ Chuỗi an toàn độc lập:
 - E-stop phần cứng và cảm biến an toàn hoạt động không cần ROS.
 - Watchdog giữa các lớp.
 
-## 7.4 Quy tắc kiến trúc then chốt: tách ước lượng toàn cục và cục bộ
+## 7.4 Bất biến Kiến trúc Sống còn: Tách rời Tham chiếu Toàn cục khỏi Tính liên tục Cục bộ
 
-Một robot ngoài trời vững chắc không được phụ thuộc hoàn toàn vào RTK Fixed cho mọi chuyển động. Kiến trúc tách:
-
-- **Tham chiếu toàn cục:** vị trí GNSS/RTK, bản đồ đã geo-reference và tuyến toàn cục.
-- **Ước lượng cục bộ liên tục:** odometry nền tảng, IMU và LiDAR/visual odometry.
-- **Cảm nhận chướng ngại cục bộ:** LiDAR và camera.
-- **Thực thi chuyển động:** giao diện chuyển động của robot và bộ điều khiển mức thấp.
-
-Khi chất lượng toàn cục suy giảm, hệ thống áp dụng chính sách chất lượng GNSS (M04, mục 4.5): có thể tiếp tục trong ngân sách trôi, giảm tốc, dừng ở điểm an toàn, hoặc yêu cầu người vận hành can thiệp. Tuyệt đối không được âm thầm coi một vị trí toàn cục không đáng tin là chính xác.
+Một robot tự hành đủ chuẩn ra hiện trường **không bao giờ** được phép phụ thuộc hoàn toàn vào việc luôn có sóng RTK Fixed (`G0`) mới giữ được ổn định điều khiển và tránh va chạm:
+- **Điều khiển Quỹ đạo Cục bộ & Tránh Vật cản** bắt buộc vận hành hoàn toàn trong khung tọa độ trơn, liên tục `odom` được nuôi bởi odometry nền tảng, IMU, LIO và nhận thức vật cản / địa hình 3D trực tiếp.
+- **Định tuyến Toàn cục & Căn chỉnh Bản đồ** cập nhật bất đồng bộ phép biến đổi `map → odom` tuân theo Chính sách Chất lượng GNSS (`G0–G3`) và logic bàn giao bản đồ trong nhà / ngoài trời, được kiểm soát chặt bởi bộ làm mượt bước nhảy và giới hạn cứng của Ngân sách Trôi.
