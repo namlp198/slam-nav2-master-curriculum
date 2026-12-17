@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-02-07 [P] — Kiểm tra lập bản đồ với nhiễu loạn đặc thù nền tảng</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-02-07-p--kiểm-tra-lập-bản-đồ-với-nhiễu-loạn-đặc-thù-nền-tảng">LAB-02-07 [P] — Kiểm tra lập bản đồ với nhiễu loạn đặc thù nền tảng</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/2.2-anh-huong-cua-nen-tang-len-cam-bien.html">2.2</a>, <a href="../lessons/2.1-co-ban-ve-lidar.html">2.1</a>, <a href="../lessons/2.4-lidar-slam.html">2.4</a>, <a href="../lessons/2.5-lidar-inertial-odometry-lio.html">2.5</a>, <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a> · <strong>Thời lượng:</strong> 6–9 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> bước 1–4 (bộ lọc và công thức trong <code>selffilter.py</code>) có mã nền và test, đã chạy với lời giải tham khảo trên dữ liệu <strong>mô phỏng</strong>. Bước 5–9 cần robot thật; <strong>chưa được tác giả chạy thử</strong>. Đây là lab <strong>[P]</strong>: nhiễu loạn thử nghiệm phải đúng với Platform Profile chính của bạn.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Thử tải độ bền của LIO dưới các nhiễu động học đặc thù: phanh gấp &amp; vào cua gắt (<code>P-DD</code>/<code>P-AK</code>), xoay trượt tại chỗ tốc độ cao (<code>P-SS</code>), chuyển dáng đi &amp; chúi nghiêng thân (<code>P-LG</code>), che khuất một phần cảm biến; bật/tắt tính năng deskewing để định lượng mức độ biến dạng bản đồ.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Chứng minh rằng <strong>chuyển động và cách lắp</strong> của nền tảng làm hỏng bản đồ theo những cách dự đoán được, và xây các biện pháp giảm nhẹ: chiếu scan về mặt phẳng trọng lực và loại điểm sàn (vật cản ma khi chúc đầu), tự lọc có lề và hướng, lọc pixel hỗn hợp, và chọn giá đỡ cách ly rung. Rồi <strong>thiết kế và chạy bộ thử nghiệm nhiễu loạn</strong> cho profile của bạn (phanh/quay gấp cho bánh, quay tại chỗ cho skid-steer, đổi dáng đi cho robot chân, bị che một phần, tự chạm) và báo cáo mức suy giảm của bản đồ/odometry.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; <strong>quyết định bộ nhiễu loạn bước 6</strong></em></td>
+</tr>
+<tr>
+<td>OS / Python</td>
+<td>Ubuntu 24.04, Python ≥ 3.10, chỉ thư viện chuẩn (bước 1–4)</td>
+</tr>
+<tr>
+<td>Bước 5–9</td>
+<td>ROS 2 Jazzy, SLAM/LIO của bạn (LAB-02-03/04), <code>laser_filters</code> (hoặc tương đương), <code>rviz2</code></td>
+</tr>
+<tr>
+<td>Cảm biến, cách gắn</td>
+<td><em>chiều cao <code>h</code>, độ nghiêng, FoV bị che, giá đỡ (vật liệu, tần số riêng ước lượng)</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Bước 1–4: không cần phần cứng. Bước 5–9: robot với LiDAR (+IMU), bãi trống an toàn và đường chạy lặp được; vật che (bìa cứng) để mô phỏng bị che; khả năng ghi bag và đánh dấu sự kiện (ví dụ phát một topic marker khi bắt đầu từng nhiễu loạn).</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/curriculum/02-lidar-visual-lio/implementations/lab-02-07<span class="w">      </span><span class="c1"># sim_disturb.py, test_selffilter.py có sẵn</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>../common:../../../01-estimation-slam-math/implementations/common
+python3<span class="w"> </span>test_selffilter.py<span class="w"> </span>-v<span class="w">        </span><span class="c1"># bạn viết selffilter.py trong thư mục này</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_disturb.py</code>:</p>
+<ul>
+<li><code>scan2d_pitched(h, pitch, step_deg)</code> → <code>[(φ, r, là_sàn)]</code>: LiDAR 2D cao <code>h</code> trên sàn phẳng, mặt phẳng quét chúc xuống <code>pitch</code> quanh trục <code>y</code>, hành lang với tường bên <code>y = ±3</code>, tường trước 20 m, tường sau 6 m. Tia theo <code>φ</code> có hướng <code>(cosφ·cosθ, sinφ, −cosφ·sinθ)</code>.</li>
+<li><code>make_edge_scan()</code> → <code>(angles, ranges, chỉ_số_điểm_hỗn_hợp)</code>: mép vật có hai tia &quot;pixel hỗn hợp&quot; ở tầm trung gian.</li>
+</ul>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đặc tả API</strong> (<code>selffilter.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ground_hit_range(h, pitch)</code></td>
+<td><code>h / sin(pitch)</code> (bài 2.2 mục 4.1)</td>
+</tr>
+<tr>
+<td><code>scan_to_gravity_frame(angles, ranges, roll, pitch)</code></td>
+<td>Điểm 3D trong khung trọng lực (z lên, gốc ở cảm biến), <code>R = Ry(pitch)·Rx(roll)</code>; bỏ tia vô hạn/NaN</td>
+</tr>
+<tr>
+<td><code>remove_ground(points_g, h, tol)</code></td>
+<td>Giữ điểm có <code>z &gt; −h + tol</code></td>
+</tr>
+<tr>
+<td><code>box_self_filter(points_b, box, margin)</code></td>
+<td>Loại điểm trong hộp <code>(xmin,xmax,ymin,ymax,zmin,zmax)</code> mở rộng lề; <code>margin</code> là số hoặc <code>(trước, sau, trái, phải)</code></td>
+</tr>
+<tr>
+<td><code>margin_budget(sigma_ext, v_max, latency, tolerance)</code></td>
+<td><code>σ_ext + v·t_trễ + dung sai</code> (bài 2.2 mục 4.6)</td>
+</tr>
+<tr>
+<td><code>shadow_filter(angles, ranges, min_incidence_deg)</code></td>
+<td>Chỉ số tia giữ lại; loại tia có đoạn nối láng giềng gần song song với tia (pixel hỗn hợp)</td>
+</tr>
+<tr>
+<td><code>transmissibility(f_d, f_n)</code></td>
+<td>`1/</td>
+</tr>
+<tr>
+<td><code>choose_natural_freq(f_d, t_max)</code></td>
+<td><code>f_n</code> lớn nhất sao cho <code>T ≤ t_max</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bước 2 — Chạy test</strong> đến khi qua toàn bộ (12 test). Dẫn xuất tay <code>h/sin θ</code> và truyền rung trước khi code.</p>
+<p><strong>Bước 3 — Vật cản ma khi chúc đầu (mô phỏng).</strong></p>
+<ol>
+<li>Với <code>h ∈ {0.15, 0.3, 0.6}</code> m và <code>pitch ∈ {0.5°, 1°, 2°, 3°, 5°}</code>: bảng khoảng cách tới &quot;tường ma&quot; (<code>ground_hit_range</code>) và số tia chạm sàn. Với <code>obstacle_max_range = 5 m</code> (ví dụ costmap), tìm <code>pitch</code> tối thiểu để vật cản ma xuất hiện: <code>asin(h/5)</code>.</li>
+<li><code>scan_to_gravity_frame</code> + <code>remove_ground(tol ∈ {0.02, 0.05, 0.10})</code>: số điểm sàn còn sót, số điểm tường thật bị cắt nhầm. Chọn <code>tol</code> và biện luận (sai số <code>pitch</code> ước lượng từ IMU).</li>
+<li>Sai số <code>pitch</code> của IMU <code>±0.5°</code> ảnh hưởng thế nào (đặt <code>pitch</code> ước lượng khác <code>pitch</code> thật)? Khi nào sàn lọt qua?</li>
+<li>Quan hệ với gia tốc: <code>θ ≈ m a h_g / k_θ</code> (bài 2.2 mục 4.2): với <code>a ∈ {0.5, 1, 2} m/s²</code> và <code>k_θ</code> giả định, bảng góc chúc và tầm tường ma.</li>
+</ol>
+<p><strong>Bước 4 — Tự lọc, pixel hỗn hợp, rung (mô phỏng).</strong></p>
+<ol>
+<li><code>box_self_filter</code>: thân <code>0.6 × 0.4 × 0.3 m</code>, LiDAR ở đỉnh giữa; tính <code>margin_budget</code> với <code>σ_ext = 1 cm</code>, <code>v_max</code> của profile, độ trễ lọc đo được; so lề đối xứng với lề theo hướng (nhỏ ở hướng tiến, lớn ở hướng ít quan trọng). Thử vật thật sát thân (5 cm) và đo số điểm bị lọc nhầm.</li>
+<li><code>shadow_filter</code> với <code>min_incidence ∈ {2°, 5°, 10°, 20°}</code>: số điểm hỗn hợp loại được và tường thật ở góc lướt bị mất. Chọn ngưỡng; nêu giới hạn (tường dọc hành lang nhìn thẳng góc lướt).</li>
+<li>Rung: động cơ/xích sinh <code>f_d</code>; chọn <code>f_n</code> bằng <code>choose_natural_freq</code> cho <code>T ≤ 0.1</code>; bảng <code>T</code> khi <code>f_n</code> lệch ±30 %; so với <code>f_n = 25 Hz</code> khi <code>f_d = 30 Hz</code> (khuếch đại). Quy tắc chọn vật liệu giá đỡ cho profile của bạn.</li>
+</ol>
+<p><strong>Bước 5 — Đo nền tảng thật trước khi thử (cơ sở).</strong> (a) Phổ rung IMU khi động cơ chạy robot đứng yên: ghi 30–60 s IMU (≥ 5× tần số quan tâm); DFT tự viết hoặc <code>numpy.fft</code>/<code>scipy.signal.welch</code>; chỉ ra các đỉnh (bánh, xích, bước chân, động cơ) và <code>f_s &gt; 2 f_d</code> (aliasing). (b) Ảnh LiDAR khi đứng yên: histogram số điểm theo góc để lập bản đồ <strong>vùng mù</strong> và điểm chạm thân; (c) ghi <strong>bản đồ nền</strong> và quỹ đạo nền (một vòng thường, không nhiễu loạn) bằng cấu hình đã ghim; làm chuẩn so sánh.</p>
+<p><strong>Bước 6 — Bộ thử nghiệm nhiễu loạn theo profile</strong> (chọn dòng của profile chính, thêm ít nhất hai dòng chung):</p>
+<table>
+<thead>
+<tr>
+<th>Nhiễu loạn</th>
+<th>Profile</th>
+<th>Cách thực hiện</th>
+<th>Quan sát</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phanh gấp</td>
+<td>Bánh (P-DD, P-AK, P-OM)</td>
+<td>Tăng tốc rồi phanh với gia tốc tăng dần (0.5, 1, 2 m/s²)</td>
+<td><code>pitch</code> từ IMU; vật cản ma trong <code>/scan</code> và costmap; quỹ đạo lệch</td>
+</tr>
+<tr>
+<td>Quay gấp</td>
+<td>Bánh</td>
+<td>Quay tại chỗ/cua gấp với tốc độ góc tăng dần</td>
+<td>Méo scan (chưa deskew so với đã deskew), trôi yaw</td>
+</tr>
+<tr>
+<td>Quay tại chỗ, trượt</td>
+<td>Skid-steer (P-SS)</td>
+<td>Quay tại chỗ 5 vòng mỗi chiều</td>
+<td>Chênh yaw giữa odometry bánh và IMU/SLAM (sai số odometry), bản đồ bị xoay</td>
+</tr>
+<tr>
+<td>Đổi dáng đi</td>
+<td>Chân (P-LG)</td>
+<td>Đi bộ chậm → trot → chạy chậm; đứng lên/ngồi xuống</td>
+<td>Biên độ/tần số roll-pitch thân, méo scan, ổn định LIO</td>
+</tr>
+<tr>
+<td>Bị che một phần</td>
+<td>Mọi profile</td>
+<td>Che 10 %, 30 %, 50 % FoV (vật che cố định)</td>
+<td>Mất đặc trưng, suy biến, cảnh báo</td>
+</tr>
+<tr>
+<td>Tự chạm</td>
+<td>Mọi profile</td>
+<td>Thêm vật nhô vào FoV (cánh tay, dây, chân khi bước)</td>
+<td>Điểm thân vào bản đồ, vật cản ma, drift</td>
+</tr>
+<tr>
+<td>Rung</td>
+<td>Xích/bánh trên địa hình xấu</td>
+<td>Chạy trên bề mặt gồ ghề, có/không giá đỡ cách ly</td>
+<td>PSD IMU, độ dày tường, ATE</td>
+</tr>
+</tbody>
+</table>
+<p>Mỗi thử nghiệm: kịch bản lặp được (đường chạy đánh dấu), ghi bag + marker, <strong>≥ 3 lần</strong>, ghi đầy đủ cấu hình.</p>
+<p><strong>Bước 7 — Đo suy giảm.</strong> Với mỗi nhiễu loạn: so với cơ sở (bước 5c) bằng các chỉ số lặp lại được: ATE/RPE (LAB-02-04), độ dày tường, số điểm &quot;ma&quot; trong bản đồ/costmap trên phút, chênh lệch yaw odometry–IMU, tỉ lệ điểm bị tự lọc, tỉ lệ khung mất theo dõi, CPU. Lập bảng &quot;nhiễu loạn × chỉ số&quot;.</p>
+<p><strong>Bước 8 — Giảm nhẹ và kiểm tra lại.</strong> Áp các biện pháp bước 3–4 và deskew (LAB-02-01) / lọc / giá đỡ / giảm gia tốc: lặp các thử nghiệm bị suy giảm nhiều nhất; báo cáo trước/sau. Nếu biện pháp không đủ, ghi <strong>giới hạn vận hành</strong> (ví dụ gia tốc tối đa, tốc độ quay tối đa) kèm bằng chứng — đầu vào cho M03/M05 (giới hạn controller) và tầng an toàn.</p>
+<p><strong>Bước 9 — Tài liệu hóa.</strong> Cập nhật <strong>cấu hình TF cảm biến→base có tài liệu</strong> (lý do lắp đặt, vùng mù với góc/tầm, lề tự lọc, tần số rung, ngày đo) và <strong>bảng giới hạn vận hành</strong>.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Test qua toàn bộ; bảng mô phỏng khớp công thức bài 2.2 (ví dụ <code>0.3/sin 2° = 8.6 m</code>).</li>
+<li>Bộ thử nghiệm nhiễu loạn có bằng chứng về nhiễu loạn nào gây suy giảm lớn nhất cho profile của bạn, và mức cải thiện nhờ biện pháp giảm nhẹ.</li>
+<li>Bản tài liệu TF, vùng mù, lề tự lọc, giới hạn vận hành.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test <code>test_selffilter.py</code></td>
+<td>Chạy toàn bộ</td>
+<td>12/12 qua</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ground_hit_range</code> mô phỏng so công thức</td>
+<td>Bước 3.1</td>
+<td>sai &lt; 1 cm</td>
+<td></td>
+</tr>
+<tr>
+<td>Điểm sàn còn sót sau chiếu + lọc</td>
+<td>Bước 3.2</td>
+<td>0 (với pitch đúng)</td>
+<td></td>
+</tr>
+<tr>
+<td>Phổ rung IMU, đỉnh chính</td>
+<td>Bước 5a</td>
+<td>báo cáo <code>f_d</code>, so với <code>f_n</code> giá đỡ</td>
+<td></td>
+</tr>
+<tr>
+<td>Vùng mù đã lập bản đồ</td>
+<td>Bước 5b</td>
+<td>góc/tầm ghi trong TF doc</td>
+<td></td>
+</tr>
+<tr>
+<td>Số nhiễu loạn thực hiện</td>
+<td>Bước 6</td>
+<td>≥ 3 (gồm ≥ 1 đặc thù profile), ≥ 3 lần mỗi loại</td>
+<td></td>
+</tr>
+<tr>
+<td>Suy giảm so với cơ sở</td>
+<td>Bước 7</td>
+<td>bảng, kèm khoảng</td>
+<td></td>
+</tr>
+<tr>
+<td>Cải thiện sau giảm nhẹ</td>
+<td>Bước 8</td>
+<td>trước/sau trên cùng thử nghiệm</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Điểm tường thật bị lọc cùng sàn</td>
+<td><code>tol</code> lớn, <code>pitch</code> ước lượng sai</td>
+<td>Giảm <code>tol</code>, lọc IMU thông thấp, đồng bộ IMU–scan</td>
+</tr>
+<tr>
+<td>Dấu <code>pitch</code> ngược</td>
+<td>Quy ước trục (nose-down dương hay âm)</td>
+<td>Thử <code>pitch → −pitch</code> với dữ liệu mô phỏng khớp công thức</td>
+</tr>
+<tr>
+<td>Lề lọc xóa vật sát thân</td>
+<td>Lề quá lớn</td>
+<td>Lề theo hướng; đo khoảng cách vật sát nhỏ nhất cần thấy</td>
+</tr>
+<tr>
+<td>Điểm thân vẫn lọt vào</td>
+<td>TF trễ, lề nhỏ, chân/cánh tay động</td>
+<td>Dùng lọc động theo URDF; tăng lề; kiểm tra độ trễ TF</td>
+</tr>
+<tr>
+<td>Phổ IMU thiếu đỉnh</td>
+<td>Tần số lấy mẫu thấp (aliasing)</td>
+<td>Tăng tốc độ IMU hoặc lọc chống chồng phổ</td>
+</tr>
+<tr>
+<td>Mất theo dõi khi che 30 % FoV</td>
+<td>Thiếu đặc trưng</td>
+<td>Quan sát; thêm cảm biến; ghi giới hạn</td>
+</tr>
+<tr>
+<td>Kết quả mỗi lần chạy khác nhau</td>
+<td>Thử nghiệm không lặp lại được</td>
+<td>Đánh dấu đường; kiểm soát gia tốc; ≥ 3 lần</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>selffilter.py</code> và kết quả <code>python3 test_selffilter.py -v</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Các bảng mô phỏng (bước 3–4).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phổ rung IMU, bản đồ vùng mù, bản đồ/quỹ đạo cơ sở (bước 5).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng &quot;nhiễu loạn × chỉ số&quot;, bộ thử nghiệm lặp lại được (kịch bản, lệnh) và trước/sau giảm nhẹ (bước 6–8).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Cấu hình TF cảm biến→base có tài liệu</strong> (lý do lắp đặt, vùng mù) và <strong>bảng giới hạn vận hành</strong> (M02).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: nhiễu loạn nào bạn sẽ đưa vào CI/hồi quy (T3).</li>
+</ul>
+
+</body>
+</html>

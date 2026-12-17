@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-04-05 — Hợp nhất GNSS với IMU và odometry cục bộ (LIO hoặc nền tảng)</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-04-05--hợp-nhất-gnss-với-imu-và-odometry-cục-bộ-lio-hoặc-nền-tảng">LAB-04-05 — Hợp nhất GNSS với IMU và odometry cục bộ (LIO hoặc nền tảng)</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/4.3-fusion-imu-va-odometry.html">4.3</a>, <a href="../lessons/4.5-chinh-sach-chat-luong-gnss.html">4.5</a>, <a href="../lessons/4.6-kien-truc-dinh-vi-da-cam-bien.html">4.6</a>, <a href="LAB-04-02.html">LAB-04-02</a>, <a href="LAB-04-04.html">LAB-04-04</a> · <strong>Thời lượng:</strong> 8–12 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>map_odom.py</code>, 10 test) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Phần <strong><code>robot_localization</code>/<code>navsat_transform</code> và robot ngoài trời</strong> (bước 5–8) chưa được tác giả chạy thử.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Tích hợp LIO/odometry cục bộ + IMU + GNSS/RTK (kèm góc hướng từ anten kép hoặc véc-tơ chuyển động) thành kiến trúc định vị kép toàn cục / cục bộ hoàn chỉnh <em>(hoàn tất Dự án P08)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Hợp nhất GNSS với ước lượng cục bộ theo <strong>kiến trúc hai tầng</strong>: tầng cục bộ (<code>odom → base_link</code>) liên tục; tầng toàn cục chỉ ước lượng phép bù <code>map → odom</code> từ các cặp (vị trí odom, vị trí ENU của GNSS). Cài ước lượng biến đổi cứng 2D, bộ lọc <code>MapOdomFilter</code> với ba chính sách nhảy (ngay, mượt, khi đứng yên), đo bước nhảy và tính liên tục; rồi so với cách dùng <code>navsat_transform_node</code> + <code>ekf_global</code> trên dữ liệu thật.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>Nguồn cục bộ</td>
+<td><em>bánh+IMU (LAB-04-02) hoặc LIO (M02)</em></td>
+</tr>
+<tr>
+<td>GNSS</td>
+<td><em>RTK, ENU từ LAB-04-04</em></td>
+</tr>
+<tr>
+<td>ROS 2 / <code>robot_localization</code></td>
+<td><em>ghim phiên bản (bước 5–7)</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: Python. Phần thật: robot ngoài trời, GNSS (RTK nếu có), ground truth độc lập, bag đủ dài (≥ vài trăm mét có đoạn rẽ).</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">04</span>-localization-fusion/implementations/lab-04-05<span class="w">   </span><span class="c1"># test_map_odom.py (đặc tả); bạn viết map_odom.py</span>
+python3<span class="w"> </span>test_map_odom.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-04-05/map_odom.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p>Cặp <code>(odom_xy, gnss_xy)</code> theo thời gian (GNSS đã sang ENU, đã sửa cánh tay đòn). Test dùng <code>TRUE = (yaw 0.6 rad, t = (12, −7))</code> và đường cong 40 điểm. Dữ liệu thật: bag có <code>/odometry/filtered</code> (cục bộ), <code>/gps/fix</code>, và ground truth.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Biến đổi cứng 2D.</strong> <code>fit_rigid_2d(src, dst)</code> dạng đóng: trừ trọng tâm; <code>yaw = atan2(Σ s×d, Σ s·d)</code>; <code>t = c_d − R c_s</code>. Kiểm khớp chính xác (không nhiễu) và nhiễu 5 cm (sai yaw &lt; 0.01 rad). <code>apply_transform</code>, <code>baseline</code>, <code>transform_jump</code>.</p>
+<p><strong>Bước 2 — Điều kiện baseline.</strong> Từ chối ước lượng khi baseline &lt; 2 m: yaw không xác định. Thử trên đoạn đi thẳng ngắn để thấy yaw trôi lung tung; ghi ngưỡng bạn chọn cho robot.</p>
+<p><strong>Bước 3 — <code>MapOdomFilter</code>.</strong> Cửa sổ trượt các cặp; <code>target()</code>; <code>step(t, speed)</code>; ba chính sách:</p>
+<ul>
+<li><code>immediate</code>: đặt thẳng mục tiêu.</li>
+<li><code>smooth</code>: giới hạn đổi <code>max_lin_rate</code> (m/s) và <code>max_ang_rate</code> (rad/s): mỗi giây dịch ≤ 0.2 m trong test.</li>
+<li><code>when_stationary</code>: chỉ áp dụng khi <code>speed ≤ ngưỡng</code>.</li>
+</ul>
+<p>Chạy ba chính sách trên kịch bản &quot;GNSS nhảy +3 m&quot; và so: bước nhảy tối đa trên <code>map → odom</code>, thời gian tới hội tụ, ảnh hưởng đến <code>map_pose</code>.</p>
+<p><strong>Bước 4 — Ảnh hưởng đến điều hướng.</strong> Vẽ <code>map_pose</code> của robot trước/sau cú nhảy cho ba chính sách; mô tả tác động lên planner/controller (bài 4.5 mục 4.4). Chọn chính sách cho profile và ghi lý do (ví dụ P-AK dùng <code>smooth</code> vì không dừng được; robot kiểm tra dùng <code>when_stationary</code>).</p>
+<p><strong>Bước 5 — Dữ liệu thật: cục bộ + GNSS.</strong> Cấu hình <code>ekf_local</code> (LAB-04-02) và tính <code>map → odom</code> bằng <code>MapOdomFilter</code> (hoặc <code>ekf_global</code> + <code>navsat_transform_node</code>). Chạy bag; so ba cấu hình: (a) chỉ cục bộ (trôi), (b) cục bộ + GNSS tức thì, (c) cục bộ + GNSS làm mượt. Số đo: RMS và p95 sai số ENU so với ground truth, <strong>độ mượt</strong> của <code>odom → base_link</code> (đạo hàm vận tốc), tính liên tục của <code>map → odom</code>.</p>
+<p><strong>Bước 6 — Gating và chất lượng.</strong> Dùng <code>covariance_from_fix</code> (LAB-04-04) làm trọng số; loại cặp có <code>d²</code> lớn (Mahalanobis, LAB-04-02); đưa chính sách G0–G3 (bài 4.5) vào quyết định nạp cặp. Thử bag có đoạn đa đường/mất fix.</p>
+<p><strong>Bước 7 — Kiểm tra tổng thể kiến trúc.</strong> Dùng công cụ ở LAB-04-06 kiểm sở hữu TF; đảm bảo chỉ một node phát mỗi cạnh; không có GNSS trong <code>ekf_local</code>.</p>
+<p><strong>Bước 8 — Phân tích.</strong> Báo cáo: sai số tuyệt đối (toàn cục), tính liên tục (cục bộ), thời gian hồi phục sau mất GNSS, và sai số lớn nhất ngay sau khi GNSS về, theo từng chính sách.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_map_odom.py</code> → <code>OK</code> (10 test).</li>
+<li>Biểu đồ sai số/độ mượt cho ba chính sách; <code>odom → base_link</code> mượt, <code>map → odom</code> chỉ đổi chậm hoặc khi đứng yên.</li>
+<li>Kết luận có số đo: khác biệt độ chính xác toàn cục và tính liên tục cục bộ (câu hỏi đánh giá M04).</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_map_odom.py</code></td>
+<td>10/10</td>
+<td></td>
+</tr>
+<tr>
+<td>Khớp biến đổi (nhiễu 5 cm)</td>
+<td>Bước 1</td>
+<td>yaw &lt; 0.01 rad, t &lt; 0.1 m</td>
+<td></td>
+</tr>
+<tr>
+<td>Giới hạn tốc độ nhảy (smooth)</td>
+<td>Bước 3</td>
+<td>≤ <code>max_lin_rate·dt</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>when_stationary</code> không đổi khi chạy</td>
+<td>Bước 3</td>
+<td>100 %</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số ENU so với ground truth</td>
+<td>Bước 5</td>
+<td>p95 &lt; dung sai tuyến của bạn</td>
+<td></td>
+</tr>
+<tr>
+<td><code>odom→base_link</code> không nhảy</td>
+<td>Bước 5, 7</td>
+<td>0 bước nhảy &gt; ngưỡng</td>
+<td></td>
+</tr>
+<tr>
+<td>Thời gian hồi phục sau mất GNSS</td>
+<td>Bước 8</td>
+<td>báo cáo</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yaw của <code>map→odom</code> dao động</td>
+<td>Baseline nhỏ; cửa sổ ngắn</td>
+<td>Đặt <code>min_baseline</code>; tăng cửa sổ</td>
+</tr>
+<tr>
+<td><code>map→odom</code> nhảy từng nấc</td>
+<td>Cập nhật mỗi cặp, không làm mượt</td>
+<td><code>smooth</code>/<code>when_stationary</code></td>
+</tr>
+<tr>
+<td>Xoay hệ ENU sai ~ hằng số</td>
+<td>Heading/declination sai khi chuyển ENU</td>
+<td>LAB-04-04 bước 7(c)</td>
+</tr>
+<tr>
+<td>Tốt khi thẳng, tệ khi rẽ</td>
+<td>Cánh tay đòn bỏ qua</td>
+<td>Sửa trước khi lập cặp</td>
+</tr>
+<tr>
+<td>GNSS xấu kéo <code>map→odom</code> lệch</td>
+<td>Không gating/G-policy</td>
+<td>Loại cặp theo <code>d²</code>, G2/G3</td>
+</tr>
+<tr>
+<td>Hai node cùng phát <code>map→odom</code></td>
+<td><code>navsat_transform</code>/AMCL chồng nhau</td>
+<td>LAB-04-06; chọn một chủ</td>
+</tr>
+<tr>
+<td>Ước lượng &quot;đúng&quot; nhưng odom bị trôi</td>
+<td>Cục bộ kém</td>
+<td>LAB-04-01/02</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>map_odom.py</code> qua test (10/10).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Biểu đồ và bảng ba chính sách nhảy trên kịch bản của bạn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cấu hình hợp nhất (YAML/launch) và kết quả bước 5–8.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: chính sách nhảy chọn, baseline, cửa sổ, hiệp phương sai; liên hệ <strong>bảng chính sách GNSS</strong> (LAB-04-07).</li>
+</ul>
+
+</body>
+</html>

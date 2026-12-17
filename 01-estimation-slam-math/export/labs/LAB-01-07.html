@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-01-07 ☆ — IMU preintegration và kiểm chứng với tích phân trực tiếp</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-01-07---imu-preintegration-và-kiểm-chứng-với-tích-phân-trực-tiếp">LAB-01-07 ☆ — IMU preintegration và kiểm chứng với tích phân trực tiếp</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Loại:</strong> Mở rộng ☆ · <strong>Bài liên quan:</strong> <a href="../lessons/1.5-mo-hinh-imu-va-preintegration.html">1.5</a>, <a href="../lessons/1.3-uoc-luong-tren-manifold.html">1.3</a>, <a href="../lessons/1.4-factor-graph-va-binh-phuong-toi-thieu-phi-tuyen.html">1.4</a> · <strong>Thời lượng:</strong> 6–9 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Cài đặt tiền tích phân IMU trên đa tạp có hiệu chỉnh đạo hàm theo bias và kiểm chứng khớp với tích phân từng bước.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Cài đặt preintegration trên manifold (Forster) cho IMU 3D: <code>ΔR, Δv, Δp</code>, các đạo hàm theo bias, covariance lan truyền, hiệu chỉnh bias bậc nhất và residual của factor IMU. Kiểm chứng bằng bốn phép thử độc lập: (1) ví dụ giải tích (nằm yên, quay đều quanh z); (2) <strong>bằng tích phân trực tiếp</strong> từ nhiều trạng thái đầu khác nhau; (3) đạo hàm theo bias bằng sai phân hữu hạn; (4) covariance bằng Monte Carlo.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; IMU và tần số của profile (P-LG: nhiễu lớn do rung)</em></td>
+</tr>
+<tr>
+<td>OS / Python</td>
+<td>Ubuntu 24.04, Python ≥ 3.10; chỉ thư viện chuẩn (<code>mini_linalg</code> cho <code>Exp/Log/Jr</code>); numpy tùy chọn</td>
+</tr>
+<tr>
+<td>Tùy chọn (bước 8)</td>
+<td>GTSAM ≥ 4.1 (<code>PreintegratedImuMeasurements</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Không cần phần cứng.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/curriculum/01-estimation-slam-math/implementations/lab-01-07<span class="w">   </span><span class="c1"># sim_imu.py, test_preint.py có sẵn</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>../common<span class="w">          </span><span class="c1"># mini_linalg: hat, so3_exp, so3_log, so3_right_jacobian, ...</span>
+python3<span class="w"> </span>test_preint.py<span class="w"> </span>-v<span class="w">            </span><span class="c1"># bạn viết preint.py trong thư mục này</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_imu.make_imu(T, dt, bg, ba, sig_g, sig_a, seed)</code>: chuỗi <code>(ω_đo[3], a_đo[3])</code>, chuyển động trơn, <code>a_đo ≈ (1, 0.3, 9.81)</code> (z hướng lên, trọng lực thế giới <code>g = (0, 0, −9.81)</code>), cộng bias và nhiễu trắng rời rạc.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đặc tả API</strong> (<code>preint.py</code>; trạng thái <code>(R, v, p)</code>, <code>R</code> là list-of-lists 3×3):</p>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>preintegrate(imu, dt, bg, ba, sig_g=0, sig_a=0)</code></td>
+<td>Trả đối tượng <code>pre</code>: <code>dR, dv, dp, T</code>, <code>J_R_bg</code>, <code>J_v_bg</code>, <code>J_v_ba</code>, <code>J_p_bg</code>, <code>J_p_ba</code> (3×3 mỗi cái), <code>cov</code> (9×9, thứ tự <code>δφ, δv, δp</code>)</td>
+</tr>
+<tr>
+<td><code>predict(state_i, pre, g)</code></td>
+<td><code>R_j = R_i ΔR</code>, <code>v_j = v_i + gT + R_iΔv</code>, <code>p_j = p_i + v_iT + ½gT² + R_iΔp</code></td>
+</tr>
+<tr>
+<td><code>integrate_direct(state_i, imu, dt, bg, ba, g)</code></td>
+<td>Tích phân từng mẫu từ trạng thái đầu (đối chứng)</td>
+</tr>
+<tr>
+<td><code>correct_bias(pre, bg_new, ba_new)</code></td>
+<td><code>(dR, dv, dp)</code> hiệu chỉnh bậc nhất, không tích phân lại</td>
+</tr>
+<tr>
+<td><code>residual(state_i, state_j, pre, g)</code></td>
+<td><code>[r_ΔR(3), r_Δv(3), r_Δp(3)]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Công thức tại mỗi mẫu (bài 1.5 mục 4.4; <code>a = a_m − b_a</code>, <code>w = (ω_m − b_g)Δt</code>): <code>Δp += Δv Δt + ½ ΔR a Δt²</code>; <code>Δv += ΔR a Δt</code>; <code>ΔR ← ΔR Exp(w)</code>. Đạo hàm bias (dùng giá trị <strong>trước</strong> khi cập nhật): <code>J_R ← Exp(w)ᵀ J_R − J_r(w)Δt</code>; <code>J_v_bg −= ΔR[a]× J_R Δt</code>; <code>J_v_ba −= ΔR Δt</code>; <code>J_p_bg += J_v_bg Δt − ½ΔR[a]× J_R Δt²</code>; <code>J_p_ba += J_v_ba Δt − ½ΔR Δt²</code>. Covariance: <code>Σ ← AΣAᵀ + BΣ_ηBᵀ</code> với <code>A, B</code> ở bài 1.5 mục 4.5.</p>
+<p><strong>Bước 2 — Ví dụ giải tích.</strong> Nằm yên (200 mẫu, <code>dt = 0.005</code>, <code>a = (0,0,9.81)</code>): <code>ΔR = I</code>, <code>Δv = (0,0,9.81)</code>, <code>Δp = (0,0,4.905)</code>, và <code>predict</code> trả đúng trạng thái đầu (trọng lực triệt tiêu). Quay đều quanh z (<code>ω = 1 rad/s</code>, 1 s): <code>ΔR = Rz(1 rad)</code>, <code>Δv = (0,0,9.81)</code>. Chạy <code>python3 test_preint.py Analytic -v</code>.</p>
+<p><strong>Bước 3 — So với tích phân trực tiếp.</strong> Với bias thật khác 0, 3 trạng thái đầu khác nhau: <code>predict</code> và <code>integrate_direct</code> phải trùng ≤ 1e−9. Giải thích điều này chứng minh gì (độc lập trạng thái đầu) và gì <strong>không</strong> chứng minh (độ đúng của mô hình IMU).</p>
+<p><strong>Bước 4 — Đạo hàm theo bias.</strong> So 5 ma trận đạo hàm với sai phân hữu hạn trung tâm (<code>ε = 1e−6</code>). Nếu sai: kiểm thứ tự cập nhật (giá trị trước/sau), dấu, <code>J_r</code> vs <code>J_l</code> (bài 1.3 mục 4.4).</p>
+<p><strong>Bước 5 — Hiệu chỉnh bias.</strong> Đổi bias <code>δb_g ~ 2×10⁻³ rad/s</code>, <code>δb_a ~ 10⁻² m/s²</code> (cỡ thay đổi sau một vòng tối ưu): so <code>correct_bias</code> với tích phân lại. Vẽ sai số theo <code>‖δb‖ ∈ {10⁻⁵ … 10⁻¹}</code> (log-log): xác nhận độ dốc ≈ 2 (sai số bậc hai). Tìm <code>‖δb‖</code> mà sai số hiệu chỉnh vượt 1 cm / 0.1°; đây là ngưỡng để quyết định <strong>tích phân lại</strong> (re-integrate) trong hệ thật.</p>
+<p><strong>Bước 6 — Covariance.</strong> Với nhiễu <code>σ_g = 3×10⁻³</code>, <code>σ_a = 3×10⁻²</code>: chạy 500 lần Monte Carlo, ước lượng phương sai từng thành phần của <code>(δφ, δv, δp)</code> và so với <code>diag(pre.cov)</code> (kỳ vọng sai khác &lt; 25%). Vẽ elip hoặc đồ thị phương sai theo thời gian (tăng theo <code>T</code>); bàn luận: <code>δp</code> tăng nhanh hơn <code>δv</code> vì sao. Thử <code>σ</code> tăng 3 lần (mô phỏng rung P-LG) và quan sát.</p>
+<p><strong>Bước 7 — Factor IMU trong tối ưu (mở rộng).</strong> Dựng bài toán: hai keyframe <code>i, j</code> với trạng thái nhiễu; cực tiểu <code>r(X_i, X_j)ᵀ Σ⁻¹ r</code> theo <code>X_j</code> (hoặc cả hai với tiên nghiệm cho <code>X_i</code>) bằng Gauss–Newton trên manifold (<code>R ⊞ δφ</code>). Kiểm chứng nghiệm trả về trạng thái dự đoán khi không nhiễu.</p>
+<p><strong>Bước 8 — GTSAM đối chiếu (tùy chọn).</strong> Cùng IMU, tạo <code>PreintegratedImuMeasurements</code> với <code>PreintegrationParams.MakeSharedU(9.81)</code>, so <code>deltaRij/deltaVij/deltaPij</code> với của bạn (chú ý quy ước trọng lực và thứ tự <code>(ω, ρ)</code>).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Test qua toàn bộ (7/7).</li>
+<li><code>predict</code> ≡ tích phân trực tiếp; Jacobian khớp; hiệu chỉnh bias sai số bậc hai.</li>
+<li>Covariance giải tích khớp Monte Carlo.</li>
+<li>Ngưỡng <code>‖δb‖</code> để re-integrate có số cụ thể cho IMU của profile bạn.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test <code>test_preint.py</code></td>
+<td>Chạy toàn bộ</td>
+<td>7/7 qua</td>
+<td></td>
+</tr>
+<tr>
+<td><code>predict</code> vs trực tiếp</td>
+<td>3 trạng thái đầu</td>
+<td>≤ 1e−9</td>
+<td></td>
+</tr>
+<tr>
+<td>Jacobian vs sai phân hữu hạn</td>
+<td>5 ma trận</td>
+<td>≤ 2e−5</td>
+<td></td>
+</tr>
+<tr>
+<td>Hiệu chỉnh bias, <code>δb</code> ≈ 2e−3/1e−2</td>
+<td>So với tích phân lại</td>
+<td>≤ 1e−4 và ≥ 20× tốt hơn không hiệu chỉnh</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ dốc log-log sai số hiệu chỉnh</td>
+<td>Bước 5</td>
+<td>≈ 2</td>
+<td></td>
+</tr>
+<tr>
+<td>Phương sai MC / giải tích</td>
+<td>500 lần</td>
+<td>1 ± 0.25 mỗi thành phần</td>
+<td></td>
+</tr>
+<tr>
+<td><code>‖δb‖</code> ngưỡng re-integrate</td>
+<td>Bước 5</td>
+<td>báo cáo</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Δp</code> sai <code>½ΔR a dt²</code></td>
+<td>Cập nhật <code>Δv</code> trước <code>Δp</code></td>
+<td>Cập nhật <code>Δp</code> bằng <code>Δv</code> và <code>ΔR</code> <strong>cũ</strong></td>
+</tr>
+<tr>
+<td><code>ΔR</code> hơi lệch trực giao sau nhiều bước</td>
+<td>Nhân dồn không chuẩn hóa</td>
+<td>Giữ <code>Exp</code> chính xác; chuẩn hóa (SVD) định kỳ</td>
+</tr>
+<tr>
+<td>Jacobian sai chỉ ở <code>J_R_bg</code></td>
+<td>Nhầm <code>Exp(w)</code> với <code>Exp(w)ᵀ</code>, <code>J_r</code> với <code>J_l</code></td>
+<td>Kiểm bằng sai phân hữu hạn của <code>Log(ΔR⁻¹ ΔR')</code></td>
+</tr>
+<tr>
+<td>Trạng thái nằm yên trôi</td>
+<td>Dấu <code>g</code> sai hoặc <code>a_m</code> đã bị trừ trọng lực</td>
+<td><code>a_m</code> nằm yên z-lên là <code>+9.81</code> (bài 1.5 mục 4.1)</td>
+</tr>
+<tr>
+<td>Covariance MC ≠ giải tích</td>
+<td>Nhiễu IMU lấy mẫu ở <code>σ</code> liên tục thay vì rời rạc</td>
+<td>Dùng <code>σ</code> mỗi mẫu (bài 1.5 mục 4.2)</td>
+</tr>
+<tr>
+<td>Kết quả đúng với bias 0 nhưng sai với bias ≠ 0</td>
+<td>Quên trừ bias trong <code>a</code> hoặc <code>w</code></td>
+<td>In <code>a</code>, <code>w</code> sau khi trừ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>preint.py</code> và kết quả <code>python3 test_preint.py -v</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đồ thị log-log (bước 5), bảng phương sai MC vs giải tích (bước 6).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng mục 8.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang trong <code>01-estimation-slam-math/notes/</code>: khi nào hệ của bạn nên re-integrate, và <code>σ</code> IMU bạn sẽ dùng (kèm hệ số thổi phồng).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> (Tùy chọn) đối chiếu GTSAM; bước 7.</li>
+</ul>
+
+</body>
+</html>

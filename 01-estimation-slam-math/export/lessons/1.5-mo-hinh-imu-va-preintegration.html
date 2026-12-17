@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1.5 — Mô hình IMU và preintegration</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-15--mô-hình-imu-và-preintegration">Bài 1.5 — Mô hình IMU và preintegration</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Thời lượng gợi ý:</strong> 7–9 giờ (đọc 2 giờ, dẫn xuất 3 giờ, thí nghiệm Allan/tích phân 2–3 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 1.5 · <strong>Bài trước:</strong> <a href="1.2-loc-bayes.html">1.2</a>, <a href="1.3-uoc-luong-tren-manifold.html">1.3</a>, <a href="1.4-factor-graph-va-binh-phuong-toi-thieu-phi-tuyen.html">1.4</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-01-03.html">LAB-01-03</a>, <a href="../labs/LAB-01-07.html">LAB-01-07 ☆</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>IMU là cảm biến tần số cao (100–1000 Hz) đo vận tốc góc và lực riêng. Nó cho chuyển động <strong>mượt, tức thời và độc lập với môi trường</strong>, bổ sung hoàn hảo cho LiDAR/camera (10–30 Hz, nhạy với môi trường). Nhưng tích phân thô IMU <strong>trôi nhanh</strong>: bias gia tốc nhỏ cũng cho sai số vị trí bậc hai theo thời gian. Do đó IMU gần như luôn được dùng cùng một bộ ước lượng chứa <strong>bias</strong> trong trạng thái (ESKF/IEKF trong LIO, hoặc factor graph trong LIO-SAM/VINS).</p>
+<p>Có hai cách đưa IMU vào bộ ước lượng. (1) Trong bộ lọc: tích phân danh định và lan truyền sai số theo từng mẫu (bài 1.2). (2) Trong factor graph tối ưu: giữa hai keyframe có <strong>hàng trăm</strong> mẫu IMU; nếu đưa từng mẫu vào đồ thị là quá nhiều, còn tích phân lại mỗi khi tối ưu thay đổi tư thế là quá chậm. <strong>Preintegration</strong> gộp mọi mẫu giữa hai keyframe thành <strong>một phép đo tương đối</strong> <code>(ΔR, Δv, Δp)</code> độc lập với tư thế/vận tốc tại keyframe đầu, tính một lần, và hiệu chỉnh nhanh khi bias thay đổi. Bài này xây mô hình IMU, cách đo đặc trưng nhiễu (Allan variance) và dẫn xuất preintegration.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết mô hình đo của con quay và gia tốc kế (bias, nhiễu trắng, random walk) và phương trình động học tương ứng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích đơn vị mật độ nhiễu và chuyển giữa dạng liên tục và rời rạc.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dùng Allan variance để đọc ra hệ số ARW/VRW, bias instability, random walk từ dữ liệu tĩnh (mức khái niệm và thực hành).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất preintegration <code>ΔR, Δv, Δp</code> và công thức dự đoán trạng thái ở keyframe sau.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết residual của factor IMU và nêu cách hiệu chỉnh bậc nhất khi bias đổi.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích các hướng không quan sát được của hệ có IMU (yaw, vị trí) và vai trò của trọng lực.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Kiểm chứng preintegration bằng tích phân trực tiếp (LAB-01-07).</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.2 (quay), 0.3 (nhiễu, covariance), 1.2 (ESKF), 1.3 (Exp/Log, <code>J_r</code>), 1.4 (factor, residual).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học">4. Giải thích toán học</h2>
+<h3 id="41-mô-hình-đo-imu">4.1 Mô hình đo IMU</h3>
+<p>Ký hiệu: <code>R</code> quay từ frame IMU (body) sang world, <code>g</code> vector trọng trường <strong>trong world</strong> (ví dụ <code>g = (0, 0, −9.81)</code> với z lên), <code>a_w</code> gia tốc thật của IMU trong world, <code>ω</code> vận tốc góc thật trong body.</p>
+<pre><code>ω_m = ω + b_g + η_g                   con quay:        bias b_g, nhiễu trắng η_g
+a_m = Rᵀ (a_w − g) + b_a + η_a        gia tốc kế:      đo LỰC RIÊNG: chống lại trọng lực
+ḃ_g = η_{bg},   ḃ_a = η_{ba}          bias là bước ngẫu nhiên (random walk)
+</code></pre>
+<p>Điểm hay nhầm (bài 0.5 mục 4.5): gia tốc kế nằm yên, trục z lên <strong>đọc +9.81</strong> (vì <code>a_w = 0</code>, <code>a_m = −Rᵀg = (0, 0, 9.81)ᵀ</code>). Rơi tự do (<code>a_w = g</code>) đọc 0.</p>
+<p>Động học (liên tục):</p>
+<pre><code>Ṙ = R [ω_m − b_g − η_g]×
+v̇ = R (a_m − b_a − η_a) + g
+ṗ = v
+</code></pre>
+<h3 id="42-nhiễu-mật-độ-đơn-vị-rời-rạc-hóa">4.2 Nhiễu: mật độ, đơn vị, rời rạc hóa</h3>
+<p>Nhiễu trắng được mô tả bằng <strong>mật độ phổ công suất</strong> (đơn vị trên <code>√Hz</code>), không phải độ lệch chuẩn của mẫu:</p>
+<table>
+<thead>
+<tr>
+<th>Đại lượng</th>
+<th>Ký hiệu (liên tục)</th>
+<th>Đơn vị</th>
+<th>Rời rạc hóa (chu kỳ <code>Δt</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nhiễu gyro (ARW)</td>
+<td><code>σ_g</code></td>
+<td>rad/s/√Hz</td>
+<td><code>σ_gd = σ_g / √Δt</code> (rad/s)</td>
+</tr>
+<tr>
+<td>Nhiễu accel (VRW)</td>
+<td><code>σ_a</code></td>
+<td>m/s²/√Hz</td>
+<td><code>σ_ad = σ_a / √Δt</code> (m/s²)</td>
+</tr>
+<tr>
+<td>Random walk bias gyro</td>
+<td><code>σ_bg</code></td>
+<td>rad/s²/√Hz</td>
+<td><code>σ_bgd = σ_bg √Δt</code> (rad/s mỗi bước)</td>
+</tr>
+<tr>
+<td>Random walk bias accel</td>
+<td><code>σ_ba</code></td>
+<td>m/s³/√Hz</td>
+<td><code>σ_bad = σ_ba √Δt</code> (m/s² mỗi bước)</td>
+</tr>
+</tbody>
+</table>
+<p>Datasheet thường cho ARW theo <code>°/√h</code> hoặc <code>°/h</code> (bias instability), VRW theo <code>m/s/√h</code> hoặc <code>μg/√Hz</code>; cần đổi đơn vị. Ví dụ: <code>ARW = 0.2 °/√h</code> ⇒ <code>0.2 · (π/180)/60 = 5.8×10⁻⁵ rad/s/√Hz</code>. Sai đơn vị (đặc biệt nhầm <code>σ</code> mẫu với mật độ) là lỗi phổ biến làm <code>Q</code> sai hàng bậc độ lớn.</p>
+<p>Ảnh hưởng thực tế của bias nhỏ:</p>
+<pre><code>Bias accel b_a = 0.05 m/s²:   sai số vị trí  ½ b_a t²  =  ½ · 0.05 · 10² = 2.5 m sau 10 s
+Bias gyro  b_g = 0.01 rad/s:  sai số hướng    b_g t     =  0.1 rad ≈ 5.7° sau 10 s
+</code></pre>
+<p>Sai số hướng còn kéo theo rò rỉ trọng lực vào gia tốc (<code>g sin θ</code>) và làm vị trí trôi nhanh hơn nữa. Vì vậy bias phải được <strong>ước lượng online</strong>.</p>
+<h3 id="43-allan-variance-khái-niệm-và-thực-hành">4.3 Allan variance (khái niệm và thực hành)</h3>
+<p>Cách chuẩn để đặc trưng nhiễu IMU: ghi dữ liệu tĩnh 2–3 giờ ở nhiệt độ ổn định, rồi tính <strong>phương sai Allan</strong> theo thời gian lấy trung bình <code>τ</code>:</p>
+<pre><code>σ_A²(τ) = ½ ⟨ ( Ω̄_{k+1}(τ) − Ω̄_k(τ) )² ⟩        Ω̄_k(τ): trung bình đo trên khoảng thứ k dài τ
+</code></pre>
+<p>Vẽ <code>log σ_A(τ)</code> theo <code>log τ</code>; các thành phần nhiễu thể hiện bằng độ dốc:</p>
+<table>
+<thead>
+<tr>
+<th>Độ dốc</th>
+<th>Nhiễu</th>
+<th>Đọc hệ số</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>−½</code></td>
+<td>Nhiễu trắng (ARW/VRW)</td>
+<td><code>N = σ_A(τ = 1 s)</code></td>
+</tr>
+<tr>
+<td><code>0</code> (đáy)</td>
+<td>Bias instability</td>
+<td><code>B ≈ min σ_A / 0.664</code></td>
+</tr>
+<tr>
+<td><code>+½</code></td>
+<td>Random walk của bias</td>
+<td><code>K = σ_A(τ = 3 s)</code> (trong vùng dốc <code>+½</code>)</td>
+</tr>
+<tr>
+<td><code>+1</code></td>
+<td>Ramp (trôi do nhiệt, v.v.)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><code>N</code> cho <code>σ_g</code>, <code>σ_a</code> (mật độ nhiễu trắng); <code>K</code> cho <code>σ_bg</code>, <code>σ_ba</code> (random walk). Các giá trị này đưa vào <code>Q</code> của bộ lọc và vào hiệp phương sai của preintegration. <strong>Thực tế:</strong> giá trị Allan là chặn dưới, IMU lắp trên robot (rung, nhiệt, rung từ động cơ) ồn hơn datasheet; người ta thường nhân (thổi phồng) <code>σ</code> lên 2–10 lần và kiểm tra bằng NEES/NIS (bài 1.9). Đây cũng là hoạt động của track T2.</p>
+<h3 id="44-preintegration">4.4 Preintegration</h3>
+<p>Xét hai keyframe <code>i</code> và <code>j</code>, các mẫu IMU <code>k = i … j−1</code> với chu kỳ <code>Δt</code>. Tích phân từ <code>i</code> đến <code>j</code> (trạng thái rời rạc, bias coi là hằng trong khoảng):</p>
+<pre><code>R_j = R_i ∏_{k=i}^{j−1} Exp( (ω_k − b_g − η_gd) Δt )
+v_j = v_i + g Δt_ij + Σ_k R_k (a_k − b_a − η_ad) Δt
+p_j = p_i + Σ_k [ v_k Δt + ½ g Δt² + ½ R_k (a_k − b_a − η_ad) Δt² ]
+</code></pre>
+<p>Mấu chốt (Forster và cộng sự): đưa mọi thứ phụ thuộc <code>R_i, v_i, p_i</code> ra ngoài, định nghĩa các số lượng <strong>tương đối</strong> chỉ phụ thuộc vào mẫu IMU và bias:</p>
+<pre><code>ΔR_ij = ∏_{k=i}^{j−1} Exp( (ω_k − b_g) Δt )
+Δv_ij = Σ_{k=i}^{j−1} ΔR_ik (a_k − b_a) Δt
+Δp_ij = Σ_{k=i}^{j−1} [ Δv_ik Δt + ½ ΔR_ik (a_k − b_a) Δt² ]            (ΔR_ii = I, Δv_ii = 0)
+</code></pre>
+<p>Khi đó trạng thái ở keyframe <code>j</code> được dự đoán từ trạng thái ở <code>i</code>:</p>
+<pre><code>R_j = R_i ΔR_ij
+v_j = v_i + g Δt_ij + R_i Δv_ij
+p_j = p_i + v_i Δt_ij + ½ g Δt_ij² + R_i Δp_ij
+</code></pre>
+<p><code>ΔR, Δv, Δp</code> <strong>không</strong> phụ thuộc <code>R_i, v_i, p_i</code>, nên khi bộ tối ưu thay đổi tư thế ở <code>i</code>, ta <strong>không phải tích phân lại</strong> các mẫu IMU: chỉ dùng công thức trên. Đây là lợi ích chính. Nếu <code>b</code> thay đổi nhỏ <code>δb</code>, hiệu chỉnh bậc nhất (không tích phân lại):</p>
+<pre><code>ΔR_ij(b_g + δb_g) ≈ ΔR_ij(b̄_g) · Exp( (∂ΔR_ij/∂b_g) δb_g )
+Δv_ij(b + δb)     ≈ Δv_ij(b̄) + (∂Δv/∂b_g) δb_g + (∂Δv/∂b_a) δb_a
+Δp_ij(b + δb)     ≈ Δp_ij(b̄) + (∂Δp/∂b_g) δb_g + (∂Δp/∂b_a) δb_a
+</code></pre>
+<p>các đạo hàm được cập nhật đệ quy cùng lúc với <code>ΔR, Δv, Δp</code> khi gom từng mẫu (với <code>∂ΔR/∂b_g = −Σ_k ΔR_{k+1,j}ᵀ J_r((ω_k − b̄_g)Δt) Δt</code>).</p>
+<p><strong>Ví dụ kiểm tra.</strong> IMU nằm yên, thẳng đứng: <code>ω_k = 0</code>, <code>a_k = (0, 0, 9.81)</code>, bias bằng 0, <code>Δt_ij = 1 s</code> (200 mẫu). Khi đó <code>ΔR = I</code>, <code>Δv = (0, 0, 9.81)</code>, <code>Δp = (0, 0, 4.905)</code>. Dự đoán: <code>v_j = v_i + (0, 0, −9.81)(1) + (0, 0, 9.81) = v_i</code>, <code>p_j = p_i + v_i + ½(0, 0, −9.81) + (0, 0, 4.905) = p_i + v_i</code>. Robot nằm yên <strong>không</strong> di chuyển: trọng lực và lực riêng triệt tiêu, đúng kỳ vọng.</p>
+<h3 id="45-nhiễu-của-preintegration-và-residual">4.5 Nhiễu của preintegration và residual</h3>
+<p>Gọi sai số preintegration <code>δη_ij = [δφ_ij, δv_ij, δp_ij]</code> (nhiễu phải trên <code>SO(3)</code>). Lan truyền đệ quy theo từng mẫu:</p>
+<pre><code>δη_{i,k+1} = A_k δη_{ik} + B_k η_k,      η_k = (η_gd, η_ad)
+
+A_k = ⎡ Exp(−(ω_k−b_g)Δt)           0     0 ⎤          B_k = ⎡ J_r((ω_k−b_g)Δt) Δt       0       ⎤
+      ⎢ −ΔR_ik [a_k − b_a]× Δt      I     0 ⎥                ⎢         0            ΔR_ik Δt    ⎥
+      ⎣ −½ ΔR_ik [a_k − b_a]× Δt²   I Δt  I ⎦                ⎣         0           ½ ΔR_ik Δt²  ⎦
+
+Σ_ij = A_k Σ_{i,k} A_kᵀ + B_k Σ_η B_kᵀ    (khởi tạo Σ_ii = 0),   Σ_η = diag(σ_gd² I, σ_ad² I)
+</code></pre>
+<p>Residual của factor IMU (giữa hai trạng thái <code>(R_i, v_i, p_i, b_i)</code> và <code>(R_j, v_j, p_j, b_j)</code>):</p>
+<pre><code>r_ΔR = Log( ΔR_ijᵀ R_iᵀ R_j )
+r_Δv = R_iᵀ ( v_j − v_i − g Δt_ij ) − Δv_ij
+r_Δp = R_iᵀ ( p_j − p_i − v_i Δt_ij − ½ g Δt_ij² ) − Δp_ij
+r_b  = b_j − b_i                 (với covariance  Σ_b = diag(σ_bgd² Δt_ij, σ_bad² Δt_ij))
+</code></pre>
+<p><code>Σ_ij</code> làm ma trận thông tin <code>Ω = Σ_ij⁻¹</code> của factor IMU (bài 1.4); factor bias <code>r_b</code> mô tả bias là random walk giữa hai keyframe.</p>
+<h3 id="46-khả-quan-sát-với-imu">4.6 Khả quan sát với IMU</h3>
+<ul>
+<li><strong>Trọng lực</strong> cho biết roll và pitch tuyệt đối (khi chuyển động không gia tốc), nhưng <strong>không</strong> cho yaw.</li>
+<li><strong>Yaw và vị trí tuyệt đối</strong> không quan sát được chỉ bằng IMU và phép đo tương đối (LiDAR/camera): đây là 4 bậc tự do gauge (3 tịnh tiến + yaw) của hệ visual/LiDAR–inertial. Cần GNSS, la bàn, hoặc bản đồ để neo (M04).</li>
+<li><strong>Bias gyro</strong> quan sát được khi có phép đo hướng độc lập (LiDAR/camera) hoặc khi đứng yên; <strong>bias accel</strong> quan sát được khi có gia tốc thay đổi hướng (kích thích). Robot chạy thẳng đều không cho bias accel rõ ràng, nên khởi tạo phải có đứng yên đầu tiên hoặc chuyển động kích thích (xoay).</li>
+<li><strong>Tỉ lệ (scale)</strong> trong camera đơn: quan sát được nhờ gia tốc kế (có đơn vị mét).</li>
+<li><strong>Hiệu chuẩn LiDAR–IMU</strong> (extrinsic <code>T_IL</code>, độ lệch thời gian) cũng quan sát được khi robot kích thích đủ (M02); sai extrinsic làm sai số hệ thống không biến mất bằng cách tăng nhiễu.</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
+<pre><code> /imu/data (200–400 Hz) ─► [bộ gom] ─► ΔR, Δv, Δp, Σ_ij, ∂/∂b  giữa keyframe i → j  (preintegration)
+                                                │
+ keyframe LiDAR/camera ─► factor tương đối ─────┼─► factor graph / cửa sổ trượt (bài 1.4)
+                                                ▼
+                         trạng thái (R, v, p, b_a, b_g) mỗi keyframe  ─► TF odom→base_link (nội suy bằng IMU để mượt)
+
+ Cách lọc (ESKF/IEKF): dự đoán theo từng mẫu IMU (4.1) ─► cập nhật khi có LiDAR (bài 1.2)
+</code></pre>
+<p>Trong ROS 2: kiểm tra <code>sensor_msgs/Imu</code>, frame <code>imu_link</code>, TF <code>base_link → imu_link</code> (bài 0.5), covariance (đo từ Allan), <code>header.stamp</code> là thời điểm đo, và <strong>đồng bộ thời gian</strong> với LiDAR (độ lệch thời gian mili giây gây sai số hệ thống khi robot quay nhanh).</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a_m = Rᵀ(a_w − g) + b_a + η_a</code></td>
+<td>Gia tốc kế đo lực riêng</td>
+<td>Quên trừ trọng lực, nhầm dấu <code>g</code>, driver đã trừ sẵn</td>
+</tr>
+<tr>
+<td><code>σ_d = σ_c/√Δt</code>, <code>σ_bd = σ_bc √Δt</code></td>
+<td>Rời rạc hóa nhiễu</td>
+<td>Nhầm mật độ với độ lệch chuẩn mẫu</td>
+</tr>
+<tr>
+<td><code>ΔR, Δv, Δp</code> độc lập <code>R_i, v_i, p_i</code></td>
+<td>Preintegration</td>
+<td>Bias thay đổi nhiều (tích phân lại), gia tốc tức thời lớn</td>
+</tr>
+<tr>
+<td>Hiệu chỉnh bias bậc nhất</td>
+<td>Tránh tích phân lại</td>
+<td><code>δb</code> lớn (sau khởi tạo, hoặc khi bias nhảy)</td>
+</tr>
+<tr>
+<td>Bias là random walk</td>
+<td>Mô hình bias</td>
+<td>Bias nhảy theo nhiệt độ/chấn động</td>
+</tr>
+<tr>
+<td>Hiệu chuẩn (extrinsic, thời gian) đúng</td>
+<td>Đo nhất quán với phép đo khác</td>
+<td>Lắp lệch, đồng hồ lệch</td>
+</tr>
+<tr>
+<td>Tốc độ lấy mẫu ≥ động học</td>
+<td>Tích phân hợp lệ</td>
+<td>Rung tần số cao gây aliasing</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Chuyển động êm: IMU chủ yếu cho yaw rate và hướng khi trượt; bias gyro quan trọng khi đứng yên lâu. Ràng buộc &quot;đứng yên&quot; (zero-velocity update) giúp quan sát bias.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>IMU là nguồn yaw chính (bài 0.4). Rung động cơ/xích làm gia tốc kế ồn: lọc cơ học, thổi phồng <code>σ_a</code>.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Tốc độ cao hơn, gia tốc ngang lớn khi vào cua; đầu vào non-holonomic có thể thêm ràng buộc vận tốc ngang bằng 0 (pseudo-measurement).</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Bình thường như P-DD nhưng có <code>vy</code>; trượt con lăn làm odometry kém ⇒ phụ thuộc IMU nhiều hơn.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Rung ở tần số bước (vài Hz–vài chục Hz) và va chạm chân: IMU thân ồn mạnh; cần lọc/giảm rung (vỏ cao su), thổi phồng nhiễu, hoặc dùng IMU đã lọc của nhà sản xuất. Đo Allan <strong>khi robot đang đứng bật motor</strong> để thấy nhiễu thực.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>GTSAM</strong>: <code>PreintegratedImuMeasurements</code>, <code>PreintegrationParams</code>, <code>ImuFactor</code>, <code>CombinedImuFactor</code> (xem <code>updatePreintegratedMeasurements</code>).</li>
+<li><strong>VINS-Mono/Fusion</strong>: <code>integration_base.h</code>, <code>factor/imu_factor.h</code>; <strong>ORB-SLAM3</strong>: <code>ImuTypes.cc</code>.</li>
+<li><strong>FAST-LIO / IKFoM</strong>: tích phân IMU trong bước dự đoán (<code>IMU_Processing.hpp</code>), bù méo chuyển động.</li>
+<li><strong>allan_variance_ros</strong> hoặc <code>kalibr_allan</code> cho Allan variance.</li>
+<li><strong>imu_tools</strong> (<code>imu_filter_madgwick</code>), <strong>robot_localization</strong> (cách dùng <code>imu0_config</code>).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vị trí trôi rất nhanh khi đứng yên</td>
+<td>Quên trừ trọng lực / nhầm dấu <code>g</code>; bias chưa ước lượng</td>
+<td>Đọc <code>a_m</code> khi nằm yên ≈ <code>(0, 0, +9.81)</code>; xem bias ước lượng</td>
+</tr>
+<tr>
+<td>Hướng trôi khi đứng yên</td>
+<td>Bias gyro chưa được ước lượng; nhiệt độ</td>
+<td>Trung bình <code>ω_m</code> khi đứng yên = bias; kiểm tra khởi tạo</td>
+</tr>
+<tr>
+<td>Preintegration không khớp tích phân thẳng</td>
+<td>Sai thứ tự <code>ΔR</code> hoặc quên cập nhật <code>ΔR</code> trong <code>Δv</code>, <code>Δp</code></td>
+<td>LAB-01-07: so sánh trên dữ liệu tổng hợp</td>
+</tr>
+<tr>
+<td>Covariance <code>Σ_ij</code> sai bậc độ lớn</td>
+<td>Nhầm đơn vị mật độ nhiễu</td>
+<td>Tính lại từ Allan; kiểm tra <code>√Δt</code></td>
+</tr>
+<tr>
+<td>Bộ lọc quá tự tin dù IMU tốt</td>
+<td>Không thổi phồng nhiễu cho rung thực tế</td>
+<td>NEES/NIS (bài 1.9), đo Allan khi robot chạy</td>
+</tr>
+<tr>
+<td>LiDAR–IMU &quot;đuổi nhau&quot; khi quay</td>
+<td>Độ lệch thời gian, extrinsic sai</td>
+<td>Tìm độ lệch bằng tương quan <code>ω</code> IMU với <code>ω</code> từ scan matching</td>
+</tr>
+<tr>
+<td>Sai khi mẫu IMU bị mất/lag</td>
+<td>Khoảng <code>Δt</code> không đều</td>
+<td>Dùng <code>Δt</code> thực từ <code>header.stamp</code>; phát hiện khoảng trống</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> IMU đo vận tốc góc và lực riêng, cùng bias là random walk và nhiễu trắng được đặc trưng bằng mật độ (Allan variance). Tích phân thô trôi theo <code>½ b t²</code>, nên bias được đưa vào trạng thái. Preintegration biến hàng trăm mẫu giữa hai keyframe thành một phép đo tương đối <code>(ΔR, Δv, Δp)</code> độc lập tư thế đầu, có covariance <code>Σ_ij</code> và hiệu chỉnh bias bậc nhất, nhờ đó factor IMU rẻ và nhất quán. IMU cho roll/pitch nhờ trọng lực nhưng không cho yaw và vị trí tuyệt đối.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Đổi <code>ARW = 0.3 °/√h</code> sang rad/s/√Hz. Với <code>Δt = 5 ms</code> (200 Hz), <code>σ_gd</code> rời rạc là bao nhiêu?</li>
+<li>Bias accel <code>0.02 m/s²</code> và bias gyro <code>0.005 rad/s</code> gây sai số vị trí và hướng bao nhiêu sau 20 s nếu không bù?</li>
+<li>Từ đồ thị Allan có đoạn dốc <code>−½</code> (với <code>σ_A(1 s) = 2×10⁻³ m/s²</code>), đáy ở <code>5×10⁻⁴</code>, rồi dốc <code>+½</code>: đọc <code>N</code>, <code>B</code>. Mỗi cái dùng vào đâu?</li>
+<li>Dẫn xuất <code>Δp_ij</code> từ tích phân <code>p_j = p_i + v_i Δt_ij + ½gΔt_ij² + ...</code> và kiểm tra bằng ví dụ nằm yên ở 4.4.</li>
+<li>Cho IMU quay đều quanh z với <code>ω = 1 rad/s</code> trong 1 s, <code>a_k = (0, 0, 9.81)</code> (bias 0). Tính <code>ΔR</code> và <code>Δv</code> (gợi ý: <code>a_k</code> không đổi trong body nhưng <code>ΔR_ik</code> xoay quanh z, <code>z</code> là trục quay nên <code>ΔR_ik (0, 0, 9.81)ᵀ = (0, 0, 9.81)ᵀ</code>).</li>
+<li>Viết residual factor IMU cho hai keyframe và đếm số biến, số chiều residual (9 + 6 cho bias).</li>
+<li>Vì sao hệ LiDAR-inertial không quan sát được yaw tuyệt đối? Nêu hai cách neo yaw cho robot ngoài trời.</li>
+<li>Mô tả cách phát hiện độ lệch thời gian LiDAR–IMU bằng dữ liệu của robot đang quay.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>01-estimation-slam-math/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Forster, Carlone, Dellaert, Scaramuzza — <em>On-Manifold Preintegration for Real-Time Visual-Inertial Odometry</em> (T-RO 2017).</li>
+<li>Solà — <em>Quaternion kinematics for the error-state Kalman filter</em>.</li>
+<li>IEEE Std 952 và 647 (phương pháp Allan variance); El-Sheimy et al. — <em>Analysis and Modeling of Inertial Sensors Using Allan Variance</em>.</li>
+<li>Qin et al. — <em>VINS-Mono</em>; Shan et al. — <em>LIO-SAM</em>.</li>
+</ul>
+
+</body>
+</html>

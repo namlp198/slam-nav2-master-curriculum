@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 2.3 — Visual SLAM</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-23--visual-slam">Bài 2.3 — Visual SLAM</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 3 giờ, dẫn xuất 2 giờ, LAB-02-02 3–5 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 2.3 · <strong>Bài trước:</strong> <a href="../../../01-estimation-slam-math/export/lessons/1.3-uoc-luong-tren-manifold.html">1.3</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.4-factor-graph-va-binh-phuong-toi-thieu-phi-tuyen.html">1.4</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.5-mo-hinh-imu-va-preintegration.html">1.5</a>, <a href="../../../00-foundations/export/lessons/0.1-dai-so-tuyen-tinh.html">0.1</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-02-02.html">LAB-02-02</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Camera nhẹ, rẻ, giàu thông tin (màu, kết cấu, ngữ nghĩa) nhưng <strong>không đo khoảng cách trực tiếp</strong>: một ảnh chỉ cho tia nhìn, không cho độ sâu. Visual SLAM khôi phục tư thế camera và cấu trúc 3D từ chuỗi ảnh bằng cách <strong>khớp điểm giống nhau giữa các ảnh</strong> rồi giải bài toán hình học, thực chất là bài toán bình phương tối thiểu phi tuyến trên factor graph quen thuộc ở bài 1.4, với phép đo là <strong>tọa độ pixel</strong> thay vì tầm.</p>
+<p>Bài này dạy mô hình camera và hiệu chuẩn, đường ống đặc trưng–ghép–RANSAC–hình học, so sánh visual odometry dựa đặc trưng và trực tiếp, các nguồn của ambiguity tỉ lệ, ba cách có được độ sâu (stereo, RGB-D, IMU), khái niệm visual-inertial, và các giới hạn của camera/độ sâu chủ động ngoài trời. Đây cũng là nền cho LAB-02-02 (hiệu chuẩn camera).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết mô hình pinhole <code>u = K·π(X)</code> và các mô hình méo (Brown–Conrady, fisheye); tính chiếu điểm 3D và chiếu ngược pixel thành tia.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích hiệu chuẩn intrinsic (phương pháp Zhang), extrinsic (camera–thân, camera–IMU) và đọc <strong>sai số tái chiếu</strong> như một chỉ số chất lượng có giới hạn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả đường ống đặc trưng: phát hiện, mô tả, ghép (ratio test), RANSAC với ma trận cơ bản/thiết yếu; tính số vòng RANSAC.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất ràng buộc epipolar, hình học hai khung nhìn và triangulation; hiểu bundle adjustment.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh visual odometry dựa đặc trưng và trực tiếp (photometric).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích mơ hồ tỉ lệ của camera đơn và ba cách khử (stereo, RGB-D, IMU); tính sai số độ sâu stereo.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả khái niệm visual-inertial odometry (VIO) và vai trò của preintegration (bài 1.5).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nêu giới hạn của stereo/RGB-D chủ động ngoài trời và rolling shutter.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.1 (SVD, bình phương tối thiểu), 0.2 (SE(3)), 1.3 (manifold, Jacobian), 1.4 (Gauss–Newton, bundle adjustment như factor graph, robust kernel), 1.5 (IMU, preintegration).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-mô-hình-camera-pinhole">4.1 Mô hình camera pinhole</h3>
+<p>Điểm 3D <code>X = (X, Y, Z)ᵀ</code> trong hệ camera (trục <code>z</code> ra trước, <code>x</code> phải, <code>y</code> xuống, theo quy ước quang học; <strong>khác</strong> với <code>x</code> tới trước của ROS: xem <code>optical_frame</code>, REP 103). Chiếu chuẩn hóa <code>x' = X/Z</code>, <code>y' = Y/Z</code>; pixel:</p>
+<pre><code>u = fx · x&#x27; + cx          K = [ fx  0  cx ]
+v = fy · y&#x27; + cy              [ 0  fy  cy ]       fx, fy tính bằng pixel;  (cx, cy) điểm chính
+                              [ 0   0   1 ]
+</code></pre>
+<p>Ví dụ <code>fx = fy = 600</code>, <code>(cx, cy) = (320, 240)</code>, <code>X = (0.5, 0.2, 2.0)</code>: <code>x' = 0.25</code>, <code>y' = 0.1</code> ⇒ <code>u = 470</code>, <code>v = 300</code>. Với camera có tư thế <code>T_CW</code> (từ thế giới sang camera): <code>X_C = R_CW X_W + t_CW</code>, rồi chiếu.</p>
+<p>Tia ngược từ pixel: <code>d = K⁻¹ (u, v, 1)ᵀ</code>; mọi điểm <code>λ d, λ &gt; 0</code> chiếu vào cùng pixel, nguồn gốc của mơ hồ độ sâu.</p>
+<p><strong>Méo ống kính (Brown–Conrady, &quot;radial-tangential&quot;).</strong> Trên tọa độ chuẩn hóa <code>(x, y)</code> với <code>r² = x² + y²</code>:</p>
+<pre><code>x_d = x (1 + k₁r² + k₂r⁴ + k₃r⁶) + 2p₁xy + p₂(r² + 2x²)
+y_d = y (1 + k₁r² + k₂r⁴ + k₃r⁶) + p₁(r² + 2y²) + 2p₂xy
+u = fx x_d + cx,   v = fy y_d + cy
+</code></pre>
+<p>Chỉ áp dụng cho FoV vừa phải (≲ 100°). Bỏ méo (undistort) cần giải ngược lặp (không có nghiệm đóng).</p>
+<p><strong>Fisheye.</strong> FoV 140–220° không thể chiếu qua <code>tan θ</code> (<code>θ</code> là góc tới trục quang): pinhole cho <code>r = f tan θ → ∞</code> khi <code>θ → 90°</code>. Ví dụ <code>θ = 80°</code>: pinhole <code>r = 5.67 f</code>, mô hình equidistant <code>r = f θ = 1.40 f</code>. Mô hình Kannala–Brandt: <code>r = f (θ + k₁θ³ + k₂θ⁵ + k₃θ⁷ + k₄θ⁹)</code> với <code>θ = atan2(√(X²+Y²), Z)</code>; mô hình đa dụng khác: Double Sphere, Unified. Chọn đúng mô hình của thư viện bạn dùng (OpenCV <code>fisheye</code>, Kalibr <code>equidistant</code>, ORB-SLAM3 <code>KannalaBrandt8</code>); dùng sai mô hình cho sai số cấu trúc không loại bỏ được bằng dữ liệu nhiều hơn.</p>
+<p><strong>Rolling shutter.</strong> Nhiều cảm biến đọc từng hàng trong thời gian <code>t_r</code> (ví dụ 20–30 ms); khi camera chuyển động hoặc quay, ảnh bị cắt xiên. Hệ quả giống méo scan LiDAR (bài 2.1): sai số điểm <code>≈ ω·f·t_r</code> pixel cho quay. Global shutter tránh được; với rolling shutter cần mô hình hoặc giảm tốc độ. Chọn global shutter cho robot di chuyển nhanh.</p>
+<h3 id="42-hiệu-chuẩn-intrinsic-zhang">4.2 Hiệu chuẩn intrinsic (Zhang)</h3>
+<p>Chụp một bảng phẳng (checkerboard, AprilGrid, ChArUco) ở nhiều tư thế. Với bảng phẳng <code>Z = 0</code>, quan hệ giữa điểm bảng <code>(X, Y)</code> và pixel là một <strong>phép đồng nhất phẳng (homography)</strong> <code>H = K [r₁ r₂ t]</code> (<code>r₁, r₂</code> là hai cột đầu của <code>R</code>). Hai ràng buộc trực giao mỗi ảnh:</p>
+<pre><code>h₁ᵀ K⁻ᵀ K⁻¹ h₂ = 0,        h₁ᵀ K⁻ᵀ K⁻¹ h₁ = h₂ᵀ K⁻ᵀ K⁻¹ h₂
+</code></pre>
+<p>Với ≥ 3 ảnh có tư thế khác nhau tuyến tính hóa được <code>K</code> (nghiệm khởi tạo), sau đó <strong>tinh chỉnh bằng bình phương tối thiểu phi tuyến</strong> trên tất cả tham số (intrinsic, méo, tư thế bảng):</p>
+<pre><code>min  Σ_{ảnh i} Σ_{góc j} ‖ u_ij − π( K, k, T_i, X_j ) ‖²
+</code></pre>
+<p><strong>Sai số tái chiếu</strong> (RMS reprojection error) là căn trung bình của các phần dư pixel. Cách đọc:</p>
+<ul>
+<li>RMS thấp (thường &lt; 0.3–0.5 px cho ống kính tốt, tùy cảm biến) là <strong>cần nhưng chưa đủ</strong>: nếu mọi ảnh ở cùng khoảng cách và hướng, intrinsic có thể phù hợp tốt mà vẫn sai ngoài vùng đã quan sát (overfitting; tiêu cự và khoảng cách bảng bị tương quan).</li>
+<li>Cần <strong>phủ khắp ảnh</strong> (kể cả góc), <strong>nghiêng bảng</strong> ±30–45°, nhiều khoảng cách, ảnh nét.</li>
+<li>Kiểm chứng bằng ảnh <strong>không dùng khi hiệu chuẩn</strong> (held-out): tính lại sai số tái chiếu; so sánh phân bố phần dư theo vị trí ảnh (phần dư có cấu trúc, ví dụ lớn ở rìa ⇒ mô hình méo chưa đủ).</li>
+<li>Lưu cả <strong>độ không chắc chắn</strong> của tham số (từ <code>(JᵀJ)⁻¹</code>, bài 1.4).</li>
+</ul>
+<p><strong>Extrinsic camera–thân/IMU.</strong> Camera–IMU: dùng Kalibr (chuỗi chuyển động kích thích đủ 3 trục quay và tịnh tiến, bảng AprilGrid) cho <code>T_C_I</code> và lệch thời gian <code>t_d</code>. Camera–LiDAR: tối ưu độ khớp cạnh/mặt hoặc thông tin phản xạ. Quy tắc giống bài 2.1: lệch thời gian ảnh–IMU <code>δt</code> cho sai số điểm ảnh <code>≈ f ω δt</code> pixel (quay) hoặc <code>f v δt / Z</code> (tịnh tiến); <code>f = 600</code>, <code>ω = 0.5 rad/s</code>, <code>δt = 30 ms</code> ⇒ <code>9 px</code>, lớn hơn nhiều so với ngưỡng tái chiếu 0.5 px.</p>
+<h3 id="43-đặc-trưng-phát-hiện-mô-tả-ghép">4.3 Đặc trưng: phát hiện, mô tả, ghép</h3>
+<ol>
+<li><strong>Phát hiện</strong> điểm nổi bật lặp lại được: Harris/Shi–Tomasi (góc), FAST (nhanh), ORB (FAST + hướng + pyramid), SIFT/SURF (bất biến tỉ lệ, chậm), SuperPoint (học).</li>
+<li><strong>Mô tả</strong> bằng vector đặc trưng: BRIEF/ORB (nhị phân 256 bit, so sánh bằng khoảng cách Hamming, rất nhanh), SIFT (128 float, khoảng cách L2). Hiện nay còn có mô tả/ghép học (SuperPoint + LightGlue/SuperGlue), tốn GPU nhưng vững hơn khi đổi ánh sáng.</li>
+<li><strong>Ghép</strong>: so sánh mô tả giữa hai ảnh. Kiểm tra tỉ số Lowe (<code>d₁/d₂ &lt; 0.7–0.8</code>, <code>d₁</code> và <code>d₂</code> là khoảng cách đến hàng xóm gần nhất và nhì), hoặc ghép chéo hai chiều (mutual).</li>
+<li><strong>Loại ngoại lai bằng RANSAC</strong> với mô hình hình học (4.4).</li>
+</ol>
+<p><strong>RANSAC.</strong> Mỗi vòng lấy mẫu <code>s</code> cặp, ước lượng mô hình, đếm số cặp thỏa ngưỡng (inlier). Với tỉ lệ inlier <code>w</code> và độ tin cậy <code>p</code>, số vòng cần:</p>
+<pre><code>N = ln(1 − p) / ln(1 − w^s)
+</code></pre>
+<p>Ví dụ <code>p = 0.99</code>: thuật toán 8 điểm (<code>s = 8</code>), <code>w = 0.5</code> ⇒ <code>N = ln 0.01 / ln(1 − 0.5⁸) ≈ 1177</code>; thuật toán 5 điểm (<code>s = 5</code>) với <code>w = 0.5</code> ⇒ <code>N ≈ 145</code>; <code>w = 0.7</code>, <code>s = 5</code> ⇒ <code>N ≈ 25</code>. Mẫu tối thiểu nhỏ hơn giảm mạnh số vòng, nên thuật toán 5 điểm (Nistér) cho ma trận thiết yếu được ưa dùng khi đã biết <code>K</code>.</p>
+<h3 id="44-hình-học-hai-khung-nhìn">4.4 Hình học hai khung nhìn</h3>
+<p>Hai camera có tư thế tương đối <code>(R, t)</code>. Với điểm 3D chiếu vào tia đơn vị <code>x₁, x₂</code> (tọa độ chuẩn hóa), ràng buộc epipolar:</p>
+<pre><code>x₂ᵀ E x₁ = 0,        E = [t]× R           (ma trận thiết yếu, E có hạng 2)
+x₂ᵀ F x₁ = 0 (pixel), F = K⁻ᵀ E K⁻¹       (ma trận cơ bản)
+</code></pre>
+<p>Dẫn xuất: ba vector <code>x₂</code>, <code>t</code>, <code>R x₁</code> đồng phẳng (cùng nằm trong mặt phẳng epipolar) ⇒ tích hỗn tạp bằng 0: <code>x₂ · (t × R x₁) = 0</code>. Phân rã <code>E = U diag(1,1,0) Vᵀ</code> cho bốn nghiệm <code>(R, t)</code>; chọn nghiệm có điểm triangulate <strong>nằm trước cả hai camera</strong> (cheirality). <strong><code>t</code> chỉ xác định đến một hệ số tỉ lệ</strong> (đó là gốc của mơ hồ tỉ lệ đơn mắt).</p>
+<p>Hai trường hợp suy biến cần biết: (a) <strong>thuần quay</strong> (<code>t = 0</code>): <code>E = 0</code>, không có parallax nên không triangulate được; dùng homography; (b) <strong>cảnh phẳng</strong> (<code>E</code> không xác định duy nhất): dùng homography <code>H</code> thay vì <code>E</code> (ORB-SLAM chọn mô hình bằng điểm số).</p>
+<p><strong>Triangulation:</strong> cho <code>T₁, T₂</code> và pixel <code>u₁, u₂</code>, giải <code>A X = 0</code> (DLT) hoặc tối thiểu sai số tái chiếu; chất lượng phụ thuộc <strong>tỉ lệ đường cơ sở/độ sâu</strong> (parallax). Parallax nhỏ ⇒ độ sâu rất không chắc. <strong>PnP</strong>: biết điểm 3D (đã triangulate) và pixel ⇒ tư thế camera mới (P3P/EPnP + RANSAC, sau đó tinh chỉnh bình phương tối thiểu).</p>
+<h3 id="45-bundle-adjustment">4.5 Bundle adjustment</h3>
+<p>Cực tiểu sai số tái chiếu trên mọi khung <code>i</code> và điểm <code>j</code> nhìn thấy:</p>
+<pre><code>min_{T_i, X_j}  Σ_{(i,j)} ρ( ‖ u_ij − π(K, T_i X_j) ‖²_Σ )
+</code></pre>
+<p>Đây là factor graph (bài 1.4) với hai loại biến (tư thế <code>T_i ∈ SE(3)</code>, điểm <code>X_j ∈ ℝ³</code>) và phần dư pixel 2 chiều; <code>ρ</code> là kernel robust (Huber/Cauchy) loại ngoại lai còn sót. Ma trận Hessian có <strong>cấu trúc thưa</strong> (mỗi quan sát chỉ nối một tư thế với một điểm): khử Schur loại điểm (số điểm ≫ số khung) cho hệ rút gọn kích thước <code>6·số_khung</code>; LM thường dùng (bài 1.4). <strong>Gauge freedom:</strong> tối ưu chỉ xác định đến một phép biến đổi (7 bậc tự do cho đơn mắt: SE(3) + tỉ lệ; 6 cho stereo/RGB-D/VIO có tỉ lệ): phải cố định (neo) khung đầu và tỉ lệ.</p>
+<h3 id="46-visual-odometry-gián-tiếp-so-với-trực-tiếp">4.6 Visual odometry: gián tiếp so với trực tiếp</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Dựa đặc trưng (gián tiếp)</strong></th>
+<th><strong>Trực tiếp (photometric)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cực tiểu</td>
+<td>Sai số <strong>tái chiếu</strong> hình học <code>‖u − π(·)‖</code></td>
+<td>Sai số <strong>quang</strong> <code>I₂(π(T π⁻¹(u, d))) − I₁(u)</code></td>
+</tr>
+<tr>
+<td>Điểm dùng</td>
+<td>Góc/đặc trưng đã phát hiện</td>
+<td>Mọi pixel có gradient (bán dày đặc) hoặc cả ảnh (dày đặc)</td>
+</tr>
+<tr>
+<td>Giả định</td>
+<td>Đặc trưng lặp lại được, ghép đúng</td>
+<td><strong>Độ sáng không đổi</strong> (photometric consistency)</td>
+</tr>
+<tr>
+<td>Mạnh</td>
+<td>Vững với đổi sáng nhẹ, nhảy khung lớn (ghép rộng)</td>
+<td>Dùng thông tin khắp ảnh, tốt ở vùng ít góc; chính xác sub-pixel</td>
+</tr>
+<tr>
+<td>Yếu</td>
+<td>Mất ở vùng ít kết cấu; chi phí ghép/RANSAC</td>
+<td>Nhạy đổi phơi sáng, rolling shutter, chuyển động lớn (cần hiệu chuẩn photometric)</td>
+</tr>
+<tr>
+<td>Ví dụ</td>
+<td>ORB-SLAM2/3, PTAM, VINS-Mono</td>
+<td>LSD-SLAM, DSO, SVO (bán trực tiếp)</td>
+</tr>
+</tbody>
+</table>
+<p>Quy trình chung: khởi tạo (hai khung có parallax) ⇒ theo dõi (PnP hoặc căn chỉnh ảnh) ⇒ chọn keyframe (đủ parallax hoặc đủ điểm mới) ⇒ tối ưu cục bộ (BA trên cửa sổ trượt) ⇒ loop closure (từ vựng thị giác DBoW2/BoW + kiểm chứng hình học) ⇒ tối ưu toàn cục (pose graph, bài 1.6). Loop closure bằng appearance (bag of words) là cách camera nhận ra nơi đã đến mà không cần LiDAR.</p>
+<h3 id="47-mơ-hồ-tỉ-lệ-và-độ-sâu">4.7 Mơ hồ tỉ lệ và độ sâu</h3>
+<p><strong>Camera đơn:</strong> tỉ lệ không quan sát được từ ảnh (xem <code>t</code> ở E). Toàn bộ đường đi, bản đồ nhân hệ số bất kỳ vẫn cho cùng ảnh; tỉ lệ sẽ <strong>trôi</strong> theo thời gian (scale drift), điều không có ở stereo. Cách khử:</p>
+<ol>
+<li><strong>Stereo:</strong> đường cơ sở <code>B</code> đã biết. Disparity <code>d = u_L − u_R</code> (pixel) cho <code>Z = f B / d</code>. Sai số <code>δd</code> gây <code>δZ ≈ (Z²/(f B)) δd</code>. Ví dụ <code>f = 600</code>, <code>B = 0.12 m</code>, <code>d = 10 px</code> ⇒ <code>Z = 7.2 m</code>; <code>δd = 0.5 px</code> ⇒ <code>δZ ≈ 0.36 m</code> (5 %). Ở <code>Z = 30 m</code> hệ số <code>Z²/(fB) = 12.5 m/px</code>: độ sâu gần như không dùng được. <strong>Sai số tăng bình phương theo <code>Z</code></strong>; muốn tầm xa phải tăng <code>B</code> hoặc <code>f</code>.</li>
+<li><strong>RGB-D / độ sâu chủ động:</strong> ToF (đo thời gian bay ánh sáng hồng ngoại) hoặc structured light (chiếu mẫu hồng ngoại): tầm điển hình vài mét; độ sâu có tỉ lệ thật nhưng nhiễu tăng theo <code>Z</code> và phụ thuộc bề mặt (4.9).</li>
+<li><strong>IMU (VIO):</strong> gia tốc kế có tỉ lệ vật lý (m/s²). Kết hợp cho tỉ lệ metric, <strong>với điều kiện chuyển động kích thích đủ</strong> (cần gia tốc, quay; chuyển động thẳng đều không quan sát tỉ lệ).</li>
+<li>Hiểu biết về cảnh: kích thước vật thể đã biết, chiều cao camera so với mặt đất (ví dụ cho robot bánh); mô hình học độ sâu (hữu ích nhưng ước lượng tỉ lệ có thể sai miền).</li>
+</ol>
+<h3 id="48-visual-inertial-odometry-khái-niệm">4.8 Visual-inertial odometry (khái niệm)</h3>
+<p>Camera cung cấp ràng buộc hình học, IMU cung cấp chuyển động tịnh tiến/quay trơn ở tần số cao và <strong>tỉ lệ + hướng trọng lực</strong> (bài 1.5). Có hai họ:</p>
+<ul>
+<li><strong>Lọc (EKF/MSCKF):</strong> trạng thái gồm tư thế, vận tốc, bias và cửa sổ tư thế camera; cập nhật bằng ràng buộc đa khung (MSCKF loại điểm bằng chiếu không gian rỗng). Nhẹ, thời gian cố định.</li>
+<li><strong>Tối ưu/làm mượt (OKVIS, VINS-Mono, ORB-SLAM3 inertial, Basalt):</strong> cửa sổ trượt các keyframe với yếu tố IMU preintegration (Forster) và yếu tố tái chiếu; chính xác hơn, tốn hơn.</li>
+</ul>
+<p>Điều kiện quan sát: tỉ lệ, roll/pitch (từ trọng lực) và bias là quan sát được với chuyển động có gia tốc và quay đủ; yaw và vị trí tuyệt đối vẫn không quan sát (4 bậc tự do gauge). Khởi tạo VIO là bước mong manh: cần chuyển động ban đầu.</p>
+<h3 id="49-giới-hạn-cảm-biến-chủ-động-ngoài-trời">4.9 Giới hạn cảm biến chủ động ngoài trời</h3>
+<ul>
+<li><strong>ToF/structured light (họ RGB-D):</strong> ánh nắng chứa hồng ngoại mạnh át tín hiệu: tầm giảm từ vài mét xuống dưới ~1–2 m hoặc mất độ sâu; bề mặt đen/bóng và vật trong suốt cho lỗ trống; nhiều camera nhiễu lẫn nhau.</li>
+<li><strong>Stereo thụ động:</strong> hoạt động ngoài nắng (có thể kèm bộ chiếu hồng ngoại hỗ trợ trong nhà), nhưng yếu ở vùng ít kết cấu (tường trắng, bầu trời), phơi sáng quá/thiếu, đường cơ sở nhỏ cho tầm hạn chế.</li>
+<li><strong>Tầm tổng quát:</strong> sai số <code>∝ Z²</code> (stereo), nên tầm tin cậy thường là 5–15 m với <code>B</code> vài chục mm, không phải chục hay trăm mét.</li>
+<li><strong>Điều kiện ánh sáng:</strong> ban đêm, ngược sáng, đường hầm, ánh sáng nhấp nháy (đèn LED 50/60 Hz) phá giả định độ sáng không đổi; cần phơi sáng tự động ổn định hoặc có đèn trợ sáng; ống kính bẩn/mưa.</li>
+<li><strong>Chuyển động:</strong> blur khi phơi sáng dài, rolling shutter, rung.</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> camera driver (v4l2/usb_cam/realsense2_camera/ ...) ─► /image_raw, /camera_info (K, D, model, frame_id=optical)
+        │                                        │
+ image_proc (rectify) ◄───────────────────────────┘
+        │  /image_rect (+ /camera_info đã rectify)
+        ▼
+ front end: đặc trưng + ghép + RANSAC  hoặc  căn chỉnh trực tiếp ─► tư thế tương đối
+        │  (+ IMU /imu: preintegration → VIO)
+        ▼
+ back end: BA cục bộ + loop closure (BoW) + pose graph ─► /odom (VO), /tf, map điểm
+
+ TF: base_link ─(T_B_C)→ camera_link ─(optical rotation)→ camera_optical_frame
+ Hiệu chuẩn: camera_calibration (ros2) / Kalibr / OpenCV; lưu YAML cùng ngày/phiên bản
+</code></pre>
+<p>Chú ý ROS 2:</p>
+<ul>
+<li><code>CameraInfo</code> chứa <code>K</code>, <code>D</code>, <code>distortion_model</code> (<code>plumb_bob</code>, <code>equidistant</code>, ...) và <code>R, P</code> (rectified); đồng bộ <code>header.stamp</code> giữa ảnh và <code>camera_info</code>.</li>
+<li><code>message_filters::ApproximateTime</code> cho stereo; ghép đồng bộ <strong>phần cứng</strong> (trigger) cho stereo khi chuyển động nhanh; lệch vài ms cho sai số disparity khi quay.</li>
+<li>Băng thông ảnh thô lớn (1280×720 RGB ≈ 2.8 MB/khung × 30 Hz ≈ 83 MB/s): dùng <code>image_transport</code> nén hoặc xử lý trong cùng tiến trình (composition, M06).</li>
+<li>Dùng <code>camera_optical_frame</code> đúng quy ước (<code>z</code> ra trước, <code>x</code> phải, <code>y</code> xuống) khi truyền cho thư viện hình học.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>u = K π(X)</code></td>
+<td>Mô hình pinhole</td>
+<td>FoV rộng, méo mạnh, fisheye</td>
+</tr>
+<tr>
+<td><code>x₂ᵀ E x₁ = 0</code>, <code>E = [t]×R</code></td>
+<td>Ràng buộc epipolar</td>
+<td>Thuần quay; cảnh phẳng; ngoại lai</td>
+</tr>
+<tr>
+<td><code>N = ln(1−p)/ln(1−w^s)</code></td>
+<td>Số vòng RANSAC</td>
+<td><code>w</code> ước lượng sai; phân bố điểm cụm</td>
+</tr>
+<tr>
+<td><code>min Σ ρ(‖u − π(T X)‖²)</code></td>
+<td>Bundle adjustment</td>
+<td>Ghép sai còn sót; gauge chưa neo</td>
+</tr>
+<tr>
+<td><code>δZ ≈ Z²δd/(fB)</code></td>
+<td>Sai số độ sâu stereo</td>
+<td>Disparity sai (vùng ít kết cấu); <code>B</code> đo sai</td>
+</tr>
+<tr>
+<td>Độ sáng không đổi</td>
+<td>Nền của phương pháp trực tiếp</td>
+<td>Đổi phơi sáng, bóng đổ, đèn nhấp nháy</td>
+</tr>
+<tr>
+<td>Môi trường tĩnh</td>
+<td>Mọi điểm đứng yên</td>
+<td>Vật động, người</td>
+</tr>
+<tr>
+<td>Global shutter</td>
+<td>Ảnh tại một thời điểm</td>
+<td>Rolling shutter + chuyển động nhanh</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Chuyển động phẳng và chậm: đơn mắt+bánh cho tỉ lệ từ odometry; quay tại chỗ nhanh gây blur/thuần quay (suy biến). Camera hướng lên trần (ceiling VO) là lựa chọn trong nhà.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Quay trượt và rung ⇒ blur, rolling shutter; ưu tiên global shutter + IMU, exposure ngắn.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Tốc độ cao, ánh nắng ngoài trời, chuyển động trước mặt: stereo/VIO với IMU; tầm tin cậy ngắn so với tốc độ phanh; rung mặt đường.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Di chuyển ngang ⇒ parallax tốt nhưng tia nhìn hướng đổi ngay: dùng nhiều camera hoặc 360°.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Thân dao động mỗi bước: blur/rolling shutter mạnh; cần global shutter, IMU chặt và có thể camera gắn giảm xóc; phù hợp VIO/LIVO hơn camera đơn.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>OpenCV</strong>: <code>calib3d</code> (<code>calibrateCamera</code>, <code>fisheye::calibrate</code>, <code>findEssentialMat</code>, <code>recoverPose</code>, <code>solvePnPRansac</code>), ví dụ <code>camera_calibration</code> (checkerboard).</li>
+<li><strong>ROS 2</strong>: <code>image_pipeline</code> (<code>camera_calibration</code>, <code>image_proc</code>), <code>camera_info_manager</code>, <code>image_transport</code>.</li>
+<li><strong>Kalibr</strong> (camera–IMU, multi-camera; đọc yêu cầu chuyển động và định dạng bag).</li>
+<li><strong>ORB-SLAM3</strong> (<code>Tracking.cc</code>, <code>LocalMapping.cc</code>, <code>LoopClosing.cc</code>, <code>Optimizer.cc</code>) và wrapper ROS 2 cộng đồng; ghi commit.</li>
+<li><strong>VINS-Fusion / VINS-Mono</strong>, <strong>OKVIS2</strong>, <strong>Basalt</strong>, <strong>OpenVINS</strong> (MSCKF).</li>
+<li><strong>DSO</strong> (trực tiếp): <code>CoarseTracker.cpp</code>, <code>PixelSelector</code>.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sai số tái chiếu &lt; 0.2 px nhưng đường cong vẫn méo ở rìa</td>
+<td>Overfit trong vùng giữa; mô hình méo sai</td>
+<td>Chụp thêm ảnh phủ rìa; thử mô hình khác; held-out</td>
+</tr>
+<tr>
+<td>Bản đồ có tỉ lệ sai (camera đơn)</td>
+<td>Mơ hồ tỉ lệ</td>
+<td>Cung cấp độ dài tham chiếu; dùng stereo/IMU; kiểm tra scale drift</td>
+</tr>
+<tr>
+<td>Mất theo dõi khi quay nhanh</td>
+<td>Blur, không đủ chồng lấn, rolling shutter</td>
+<td>Giảm exposure, tăng fps, global shutter, IMU</td>
+</tr>
+<tr>
+<td>Mất theo dõi trên tường trắng, hành lang</td>
+<td>Ít đặc trưng</td>
+<td>Hạ ngưỡng phát hiện; LiDAR/IMU bổ sung</td>
+</tr>
+<tr>
+<td>Khởi tạo thất bại</td>
+<td>Không đủ parallax, thuần quay</td>
+<td>Di chuyển tịnh tiến lúc khởi động</td>
+</tr>
+<tr>
+<td>Bản đồ nhảy hoặc gấp lại</td>
+<td>Loop closure sai (cảnh lặp)</td>
+<td>Kiểm chứng hình học chặt hơn; robust kernel</td>
+</tr>
+<tr>
+<td>Độ sâu RGB-D mất ngoài trời</td>
+<td>Ánh nắng át hồng ngoại</td>
+<td>Chuyển sang stereo thụ động hoặc LiDAR; che nắng</td>
+</tr>
+<tr>
+<td>Lệch tỉ lệ giữa VIO và odometry</td>
+<td>Extrinsic/thời gian camera–IMU sai</td>
+<td>Hiệu chuẩn lại bằng Kalibr; kiểm tra <code>t_d</code></td>
+</tr>
+<tr>
+<td>Điểm bám vào vật động</td>
+<td>Người/xe đi qua</td>
+<td>Loại ngoại lai theo chuyển động, phân đoạn ngữ nghĩa</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Camera đo tia nhìn, không đo độ sâu. Mô hình pinhole <code>u = Kπ(X)</code> cộng méo (Brown–Conrady) hoặc fisheye; hiệu chuẩn Zhang tinh chỉnh <code>K</code>, méo và tư thế bảng bằng tối thiểu sai số tái chiếu, nhưng sai số thấp chưa chứng minh mô hình đúng ngoài vùng đã quan sát. Visual SLAM gồm đặc trưng–ghép–RANSAC–hình học hai khung nhìn (<code>x₂ᵀEx₁ = 0</code>), triangulation/PnP, bundle adjustment trên factor graph; trực tiếp thay sai số tái chiếu bằng sai số quang. Camera đơn mơ hồ tỉ lệ (<code>t</code> của <code>E</code> chỉ định hướng), khử bằng stereo (<code>δZ ∝ Z²</code>), RGB-D (nhạy ánh nắng) hoặc IMU (VIO). Thuần quay và cảnh phẳng làm hình học suy biến.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Camera <code>fx = fy = 700</code>, <code>(cx, cy) = (640, 360)</code>. Điểm <code>X = (−1, 0.5, 4)</code> trong hệ camera chiếu vào pixel nào? Pixel <code>(640, 360)</code> tương ứng tia nào?</li>
+<li>Dùng mô hình pinhole tính bán kính pixel tại <code>θ = 60°</code> với <code>f = 500</code>; so với mô hình equidistant. Vì sao pinhole không dùng được cho FoV 200°?</li>
+<li>Dẫn xuất ràng buộc epipolar từ tính đồng phẳng. Vì sao <code>det E = 0</code> và <code>t</code> không xác định tỉ lệ?</li>
+<li>Tính số vòng RANSAC để đạt <code>p = 0.999</code> với <code>w = 0.6</code>, <code>s = 5</code>; so với <code>s = 8</code>.</li>
+<li>Stereo <code>f = 800</code>, <code>B = 0.10 m</code>. Tính <code>Z</code> và <code>δZ</code> (với <code>δd = 0.3 px</code>) tại <code>d = 40, 8, 2 px</code>. Từ độ sâu nào sai số vượt 10 %?</li>
+<li>Giải thích vì sao hiệu chuẩn camera với tất cả ảnh chụp từ cùng một khoảng cách có thể cho RMS thấp mà <code>fx</code> sai.</li>
+<li>So sánh hai hệ quả khi ánh sáng đổi đột ngột (bật đèn): phương pháp đặc trưng và phương pháp trực tiếp.</li>
+<li>VIO có quan sát tỉ lệ khi robot đi thẳng đều không? Khi nào quan sát? Liên hệ với bài 1.5.</li>
+<li>Mô tả cách phát hiện scale drift trong một chuỗi camera đơn khi có odometry bánh.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>02-lidar-visual-lio/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Hartley &amp; Zisserman — <em>Multiple View Geometry in Computer Vision</em> (hình học hai khung nhìn, BA).</li>
+<li>Zhang — <em>A Flexible New Technique for Camera Calibration</em>.</li>
+<li>Nistér — <em>An Efficient Solution to the Five-Point Relative Pose Problem</em>.</li>
+<li>Mur-Artal &amp; Tardós — <em>ORB-SLAM2</em>; Campos et al. — <em>ORB-SLAM3</em>.</li>
+<li>Engel et al. — <em>Direct Sparse Odometry</em>; Forster et al. — <em>SVO</em>.</li>
+<li>Qin et al. — <em>VINS-Mono</em>; Mourikis &amp; Roumeliotis — <em>MSCKF</em>; Furgale et al. — <em>Kalibr</em>.</li>
+<li>Kannala &amp; Brandt — <em>A Generic Camera Model and Calibration Method</em>.</li>
+<li>Cadena et al. — <em>Past, Present, and Future of SLAM</em> (bối cảnh).</li>
+</ul>
+
+</body>
+</html>

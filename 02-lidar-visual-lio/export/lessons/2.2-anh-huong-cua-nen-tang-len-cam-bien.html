@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 2.2 — Ảnh hưởng của nền tảng lên cảm biến</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-22--ảnh-hưởng-của-nền-tảng-lên-cảm-biến">Bài 2.2 — Ảnh hưởng của nền tảng lên cảm biến</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Thời lượng gợi ý:</strong> 5–7 giờ (đọc 2 giờ, bài tập 1 giờ, LAB-02-07 3–4 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 2.2 · <strong>Bài trước:</strong> <a href="2.1-co-ban-ve-lidar.html">2.1</a>, <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a>, <a href="../../../00-foundations/export/lessons/0.5-quy-uoc-frame.html">0.5</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-02-07.html">LAB-02-07</a>, <a href="../labs/LAB-02-05.html">LAB-02-05</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Cùng một LiDAR, cùng một thuật toán SLAM, nhưng chạy tốt trên robot này và kém trên robot khác. Lý do thường nằm ở <strong>cách cảm biến gắn lên thân</strong> và <strong>cách thân chuyển động</strong>: LiDAR đặt thấp bị chân, dây, pin che một phần trường nhìn; xe bánh phanh gấp chúc đầu 2° làm tia 2D chạm sàn; xích rung ở 30 Hz; robot chân lắc 3° theo mỗi bước; hệ treo làm tư thế thân so với mặt đất thay đổi liên tục. Những hiệu ứng này không nằm trong datasheet cảm biến và không xuất hiện trong bộ dữ liệu công khai thu bằng thiết bị tay cầm, nhưng quyết định thuật toán có sống được trên robot của bạn hay không.</p>
+<p>Bài này biến &quot;kinh nghiệm lắp đặt&quot; thành các ước lượng định lượng: vùng mù do thân, ảnh hưởng của pitch/roll, đáp ứng của giá đỡ cách ly rung, sai số do extrinsic động, và cách tự lọc để các điểm chạm vào thân không biến thành vật cản ma. Kết quả cuối cùng là <strong>cấu hình TF cảm biến-sang-base có tài liệu</strong> (sản phẩm bàn giao của M02).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn chiều cao, độ nghiêng và vị trí lắp LiDAR/IMU/camera cho profile của bạn; tính vùng mù và FoV hiệu dụng sau khi thân che.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ước lượng tác động của pitch/roll lên LiDAR 2D (sàn thành &quot;tường&quot;) và lên LiDAR 3D (hình học 3D bị nghiêng).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính truyền rung qua giá đỡ đàn hồi (transmissibility) và chọn tần số riêng giá đỡ.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt extrinsic <strong>tĩnh</strong> và <strong>động</strong>; biết khi nào phải đưa tư thế động vào TF.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế bộ tự lọc (self-filter) tĩnh và động; chọn lề an toàn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế bài kiểm tra nhiễu loạn đặc thù nền tảng (LAB-02-07).</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.4 (mô hình chuyển động theo profile), 0.5 (quy ước frame, REP 103/105), 2.1 (mô hình LiDAR, deskew, extrinsic), 1.5 (mô hình IMU, vì rung ảnh hưởng accel).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-lắp-cảm-biến-chiều-cao-nghiêng-vùng-mù">4.1 Lắp cảm biến: chiều cao, nghiêng, vùng mù</h3>
+<p><strong>Vùng mù theo FoV dọc.</strong> LiDAR 3D đặt ở độ cao <code>h</code> với FoV dọc từ <code>−φ_d</code> (xuống) đến <code>+φ_u</code>. Mặt đất gần nhất nhìn thấy cách chân cảm biến <code>h / tan φ_d</code>. Với <code>φ_d = 15°</code>, <code>h = 0.8 m</code>: <code>0.8 / 0.268 ≈ 3.0 m</code>. Vật thấp trong bán kính này (bậc thềm, vật rơi) <strong>không</strong> được thấy; cảm biến phụ (LiDAR nghiêng xuống, depth camera, siêu âm) phải bù cho an toàn.</p>
+<p><strong>Vùng mù do thân che (shadow).</strong> Một vật rộng <code>2w</code> (cột, anten, thân robot) cách cảm biến <code>d</code> che một cung góc <code>2 atan(w/d)</code>. Ví dụ cột <code>2w = 0.1 m</code> cách cảm biến <code>d = 0.1 m</code> che <code>2·atan(0.5) = 53°</code>; trên LiDAR 2D 360° đó là một &quot;khe hở&quot; vĩnh viễn mà SLAM coi là &quot;không có gì&quot; nếu không đánh dấu. Cùng cột ở <code>d = 0.5 m</code> che <code>11.4°</code>. Hai quy tắc:</p>
+<ol>
+<li>Đặt cảm biến <strong>cao hơn và tách khỏi</strong> mọi cấu kiện nhô ra; ưu tiên mặt trên của robot.</li>
+<li>Ghi <strong>bản đồ vùng mù</strong> (góc, tầm) vào tài liệu và vào cấu hình lọc; cảnh báo cho tầng an toàn (M05–M06) rằng hướng đó không có phát hiện.</li>
+</ol>
+<p><strong>Độ nghiêng cố ý.</strong> LiDAR 2D nghiêng xuống <code>ε</code> cho thấy mặt đất (hoặc vật thấp) ở <code>h/sin ε</code>: <code>h = 0.3 m</code>, <code>ε = 3°</code> ⇒ <code>5.7 m</code>. Đây là cách phát hiện vật thấp trước mặt bằng LiDAR rẻ nhưng làm scan 2D không còn là mặt cắt ngang; SLAM 2D nhận cả điểm sàn thành tường. LiDAR 3D thì nên <strong>lắp ngang</strong> để mặt phẳng ring tham chiếu phù hợp với thuật toán (nhiều thuật toán ngầm giả định trục z gần thẳng đứng).</p>
+<p><strong>Vị trí liên quan đến tâm quay.</strong> Khi robot quay, điểm ở khoảng <code>ρ</code> tính từ tâm quay có tốc độ <code>ωρ</code>. Đặt cảm biến xa tâm quay (đuôi/đầu xe) tăng cả tốc độ tịnh tiến cục bộ và gia tốc ly tâm <code>ω²ρ</code> lên IMU. Với IMU, đặt gần tâm khối/trục giảm hiệu ứng cần tay đòn (bài 2.5); nếu không, extrinsic tịnh tiến phải được hiệu chuẩn.</p>
+<h3 id="42-pitch-và-roll-thân-khi-gia-tốc-bánh">4.2 Pitch và roll thân khi gia tốc (bánh)</h3>
+<p>Trên xe bánh có hệ treo, gia tốc dọc <code>a</code> tạo mô-men <code>m a h_g</code> quanh trục ngang (với <code>h_g</code> là độ cao tâm khối so với tâm lật của treo), cân bằng bởi độ cứng chống chúc <code>k_θ</code>:</p>
+<pre><code>θ_pitch ≈ m a h_g / k_θ        (góc nhỏ, trạng thái dừng)
+</code></pre>
+<p>Giá trị điển hình: vài phần mười độ đến ~2–3° khi phanh gấp tùy xe. Ảnh hưởng lên LiDAR:</p>
+<ul>
+<li><strong>2D</strong>: tia ngang nghiêng <code>θ</code> chạm sàn ở <code>h/sin θ</code>. Với <code>h = 0.3 m</code>, <code>θ = 2°</code> ⇒ <code>8.6 m</code>; nếu <code>θ = 5°</code> ⇒ <code>3.4 m</code>. Scan 2D bỗng có &quot;tường&quot; hình vòng cung phía trước (giao tuyến mặt phẳng nghiêng với sàn). Đây là vật cản ma dưới phanh, dẫn đến costmap bị đánh dấu và robot dừng/đổi hướng (M03).</li>
+<li><strong>3D</strong>: hình học không mất, nhưng nếu thuật toán giả định mặt đất ở <code>z = const</code> hoặc dùng LiDAR 2D &quot;ảo&quot; tách từ 3D, lát cắt sẽ nghiêng.</li>
+<li>Camera: ảnh nghiêng, đường chân trời dịch; ảnh hưởng đến VO nếu không có IMU.</li>
+</ul>
+<p>Biện pháp: (a) dùng IMU để ước lượng <code>θ</code> và <strong>chiếu scan về mặt phẳng trọng lực</strong> (<code>R_{gravity-aligned}</code>); (b) dùng LiDAR 3D và ước lượng mặt đất; (c) giảm gia tốc (giới hạn jerk/accel trong controller, M03); (d) lọc điểm theo độ cao trong hệ gravity-aligned.</p>
+<h3 id="43-rung-xích-và-cách-ly-rung">4.3 Rung xích và cách ly rung</h3>
+<p>Xích/động cơ/mặt gồ ghề sinh rung ở tần số <code>f_d</code> (vài chục Hz). Giá đỡ đàn hồi tần số riêng <code>f_n</code> truyền tỉ lệ (undamped):</p>
+<pre><code>T(r) = 1 / |r² − 1|,      r = f_d / f_n        (cách ly chỉ có tác dụng khi r &gt; √2)
+</code></pre>
+<p>Ví dụ <code>f_d = 30 Hz</code>, <code>f_n = 10 Hz</code> ⇒ <code>r = 3</code>, <code>T = 1/8 = 0.125</code> (giảm 8 lần). Nếu <code>f_n = 25 Hz</code> ⇒ <code>r = 1.2</code>, <code>T = 1/0.44 ≈ 2.3</code>: <strong>khuếch đại</strong> 2.3 lần. Hệ thật có giảm chấn nên <code>T</code> tại cộng hưởng hữu hạn nhưng vẫn lớn. Quy tắc: chọn <code>f_n ≤ f_d/3</code>, và đừng để <code>f_n</code> trùng tần số bước/dáng đi (cũng đừng để <code>f_n</code> quá thấp làm cảm biến &quot;lắc&quot; ở tần số điều khiển, vì khi đó giá đỡ làm extrinsic <strong>động</strong>, xem 4.5).</p>
+<p>Rung gây: (1) nhiễu accel và gyro (bias biểu kiến, rectification), bão hòa IMU, làm LIO trôi; (2) mờ ảnh camera (rolling shutter); (3) méo scan LiDAR trong 100 ms. Phép thử: ghi IMU ở trạng thái động cơ chạy nhưng robot đứng yên, vẽ phổ công suất (PSD) và chọn tần số cắt/lọc; với IMU tốc độ lấy mẫu <code>f_s</code>, cần <code>f_s &gt; 2 f_d</code> để tránh aliasing.</p>
+<h3 id="44-dao-động-theo-dáng-đi-robot-chân">4.4 Dao động theo dáng đi (robot chân)</h3>
+<p>Robot chân có thân dao động <code>roll/pitch ≈ ±(2–5)°</code> và nhún <code>z</code> vài cm ở tần số bước (khoảng 1–3 Hz cho trot, cao hơn khi chạy). Điểm ở tầm <code>r</code> dịch <code>r·tan θ</code>: <code>θ = 3°</code>, <code>r = 10 m</code> ⇒ <code>0.52 m</code> giữa hai pha của bước. Hệ quả:</p>
+<ul>
+<li>LiDAR 2D bắt mặt phẳng dao động: scan 2D vô dụng nếu không có chiếu về mặt phẳng trọng lực và trọng số theo tư thế.</li>
+<li>Deskew bằng IMU/kinematics là <strong>bắt buộc</strong>; LiDAR quay 10 Hz thấy nhiều chu kỳ dao động trong một vòng nếu bước nhanh.</li>
+<li>Cảm biến gắn trên thân dao động đúng cùng thân, nên <strong>extrinsic cảm biến-thân vẫn tĩnh</strong>, nhưng tư thế thân so với mặt đất (<code>base_footprint</code>/<code>odom</code>) là động; nguồn tư thế thân là odometry kinematic/IMU (bài 0.4), không phải TF tĩnh.</li>
+</ul>
+<h3 id="45-extrinsic-tĩnh-và-động">4.5 Extrinsic tĩnh và động</h3>
+<table>
+<thead>
+<tr>
+<th>Loại</th>
+<th>Ví dụ</th>
+<th>Cách mô hình hóa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tĩnh</td>
+<td>LiDAR bắt chặt vào khung xe</td>
+<td><code>static_transform_publisher</code> hoặc URDF <code>fixed</code> joint; hiệu chuẩn một lần</td>
+</tr>
+<tr>
+<td>Gần tĩnh với biến dạng chậm</td>
+<td>Giá đỡ cao su, mast mềm</td>
+<td>Hiệu chuẩn tại nhiều tải/nhiệt độ; thêm bất định cho extrinsic (bài 2.5: ước lượng online)</td>
+</tr>
+<tr>
+<td>Động, đo được</td>
+<td>Cảm biến trên gimbal, mast nâng, cánh tay; thân robot chân khi biết kinematics</td>
+<td>Joint trong URDF phát qua <code>robot_state_publisher</code>; nội suy theo thời gian</td>
+</tr>
+<tr>
+<td>Động, không đo được</td>
+<td>Hệ treo, giá đỡ mềm dao động</td>
+<td>Mô hình nhiễu (tăng covariance), hoặc ước lượng bằng IMU; hạn chế bằng thiết kế cơ khí</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc cần nhớ: mọi thứ biến thiên trong thời gian cỡ một scan phải đi vào <strong>deskew</strong> (bài 2.1), không chỉ vào TF cuối scan; mọi thứ cố định phải <strong>không</strong> được cho phép thay đổi trong bộ lọc (khóa chặt extrinsic nếu đã hiệu chuẩn tốt), nếu không bộ ước lượng sẽ gán sai số khác vào extrinsic.</p>
+<h3 id="46-tự-lọc-self-filtering">4.6 Tự lọc (self-filtering)</h3>
+<p>Điểm LiDAR chạm vào chính robot (khung, bánh, dây, anten, chân khi bước, cánh tay) cần bị loại, nếu không SLAM thấy &quot;vật cản dính chặt vào robot&quot; (bản đồ &quot;bị đóng đinh&quot;), scan matching bị kéo về 0 chuyển động, costmap có vật cản tại footprint.</p>
+<p><strong>Lọc tĩnh (hộp/hình trụ trong hệ cảm biến hoặc base).</strong> Điểm <code>p_L</code>, đổi sang <code>p_B = T_B_L p_L</code>, loại nếu <code>p_B</code> nằm trong hộp <code>[x_min,x_max]×[y_min,y_max]×[z_min,z_max]</code> đã nở thêm lề <code>δ</code>:</p>
+<pre><code>δ ≥ σ_extrinsic·r_max_trên_thân + v_max·t_trễ + dung sai cơ khí
+</code></pre>
+<p>Ví dụ: sai số extrinsic 1 cm, chuyển động trong độ trễ lọc (<code>v = 1 m/s</code>, <code>t = 20 ms</code> ⇒ 2 cm), dung sai 2 cm ⇒ <code>δ ≈ 5 cm</code>. Lề quá nhỏ để lọt điểm thân; lề quá lớn xóa vật thật gần thân (vật cản sát robot).</p>
+<p><strong>Lọc động (URDF + TF).</strong> Với phần có khớp (chân, cánh tay, mast), cần mô hình hình học phụ thuộc thời gian: bộ lọc nhận URDF/collision và <code>TF</code> mới nhất, đánh dấu các điểm nằm trong hình học liên kết (ví dụ gói <code>robot_self_filter</code>; kiểm tra bản có hỗ trợ ROS 2 của bạn). Độ trễ TF phải nhỏ hơn thời gian khớp di chuyển đáng kể.</p>
+<p><strong>Lọc mixed pixels (shadow).</strong> Điểm giả ở mép vật có góc tới <code>α</code> rất lớn so với tia: loại nếu góc giữa tia và bề mặt cục bộ (từ hai điểm lân cận) nhỏ hơn ngưỡng. <code>laser_filters::ScanShadowsFilter</code> thực hiện cho scan 2D.</p>
+<p>Hai bẫy:</p>
+<ol>
+<li><strong>Lọc quá tay ở hướng tiến.</strong> Lề lớn trước mũi xe che luôn vật cản đang đến gần; lề đối với hướng tiến nên nhỏ, lề với hướng ít quan trọng có thể lớn hơn.</li>
+<li><strong>Lọc trước deskew hay sau?</strong> Tự lọc dùng hình học thân ở hệ <code>B</code> tại thời điểm đo; nếu lọc trên điểm đã deskew về hệ cuối scan, hộp phải xét tư thế thân tại <code>t_ref</code> chứ không phải tại <code>t_i</code>. Quy ước: lọc trên điểm gốc (trước deskew) trong hệ thân tại thời điểm đo, hoặc dùng hộp đủ lớn để bù.</li>
+</ol>
+<h3 id="47-ước-lượng-ngân-sách-sai-số">4.7 Ước lượng ngân sách sai số</h3>
+<p>Tổng hợp sai số điểm trong hệ thế giới gồm các thành phần (độc lập, cộng căn bậc hai tổng bình phương):</p>
+<pre><code>σ_p² ≈ σ_range² + (r·σ_φ,extrinsic)² + (r·σ_φ,pose)² + (v·σ_t)² + (ω r σ_t)² + σ_translation,extrinsic²
+</code></pre>
+<p>Ví dụ ở <code>r = 20 m</code>: <code>σ_range = 0.03 m</code>, <code>σ_φ,extrinsic = 0.3° ⇒ 0.105 m</code>, <code>σ_φ,pose = 0.2° ⇒ 0.07 m</code>, <code>ω = 0.5 rad/s, σ_t = 5 ms ⇒ 0.05 m</code>: tổng <code>≈ √(0.0009 + 0.011 + 0.0049 + 0.0025) ≈ 0.14 m</code>. Sai số góc của extrinsic <strong>trội</strong> ở tầm xa: đây là lý do ưu tiên hiệu chuẩn góc trước tịnh tiến. Lập bảng này cho robot của bạn trong báo cáo hiệu chuẩn.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>  URDF/xacro (collision, joints, sensor mounts)
+        │
+        ├── robot_state_publisher ──► /tf_static (base_link → lidar_link, imu_link, camera_link ...)
+        │                      └───► /tf        (khớp động: chân, mast, gimbal)
+        │
+  /points ─► tự lọc (hộp tĩnh + URDF động) ─► shadow/outlier ─► deskew (2.1) ─► SLAM (2.4/2.5)
+        ▲                                 ▲
+        │                                 └─ cần TF tại thời điểm đo (buffer đủ dài, tf2 lookup theo stamp)
+  /imu ─► (lọc thông thấp, bù tư thế) ─► tư thế trọng lực cho chiếu scan 2D
+
+  Tài liệu cấu hình cảm biến: bảng T_B_S, vùng mù (góc, tầm), lề lọc, tần số rung, ngày hiệu chuẩn, phần dư
+</code></pre>
+<ul>
+<li><code>static_transform_publisher</code>/URDF: ghi <strong>đơn vị và thứ tự</strong> (<code>x y z qx qy qz qw</code> hay <code>roll pitch yaw</code>); nhầm thứ tự là lỗi hiệu chuẩn phổ biến nhất.</li>
+<li>Giữ extrinsic ở <strong>một nguồn duy nhất</strong> (URDF hoặc tệp YAML), không sao chép vào tham số của từng node SLAM.</li>
+<li>Với robot chân, phát <code>odom → base_link</code> từ kinematic/IMU; ghi rõ <code>base_footprint</code> có tính pitch/roll hay chỉ yaw (REP 105/120).</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vùng mù đất <code>h/tan φ_d</code></td>
+<td>Mặt đất gần nhất nhìn thấy</td>
+<td>Địa hình dốc; robot nghiêng</td>
+</tr>
+<tr>
+<td>Cung che <code>2atan(w/d)</code></td>
+<td>Bóng của vật nhô ra</td>
+<td>Vật không đối xứng; cảm biến nhiều tia ở độ cao khác nhau</td>
+</tr>
+<tr>
+<td><code>θ_pitch ≈ m a h_g/k_θ</code></td>
+<td>Chúc đầu khi gia tốc</td>
+<td>Treo phi tuyến; bánh trượt</td>
+</tr>
+<tr>
+<td>Chạm sàn ở <code>h/sin θ</code> (2D)</td>
+<td>Phantom wall khi nghiêng</td>
+<td>Mặt đất không phẳng</td>
+</tr>
+<tr>
+<td>`T = 1/</td>
+<td>r²−1</td>
+<td>`</td>
+</tr>
+<tr>
+<td>Extrinsic tĩnh</td>
+<td><code>T_B_L</code> hằng số</td>
+<td>Giá đỡ mềm, nhiệt độ, va chạm làm dịch</td>
+</tr>
+<tr>
+<td>Hộp tự lọc đủ lề</td>
+<td>Không còn điểm thân sót</td>
+<td>Chân/cánh tay chuyển động; TF trễ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Pitch nhỏ nhưng khi phanh/quay gấp vẫn làm 2D LiDAR thấy sàn; chiều cao thấp (0.2–0.4 m) làm chân bánh/caster và pin che FoV. Đặt LiDAR ở mặt trên, ngoài pin; quay tại chỗ nhanh ⇒ extrinsic yaw nhạy.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Quay tại chỗ gây rung và trượt; IMU chịu gia tốc ngang lớn. Gắn IMU gần trục quay; hộp tự lọc phải bao cả bánh nhô ra khi lái trượt.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Pitch/roll khi phanh và vào cua do tốc độ cao, tải chuyển trọng; treo mềm làm extrinsic gần-động. LiDAR đặt cao với FoV thấy mặt đường; cần chiếu về mặt phẳng trọng lực.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Di chuyển ngang tạo gia tốc ngang không chiều nhìn; LiDAR 360° cần thân tròn/đối xứng để bóng thân ít ảnh hưởng. Bánh omni/mecanum rung ở tần số con lăn (xem phổ IMU).</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Dao động dáng đi: tư thế thân động, 2–5° ở 1–3 Hz; chân/khớp vào FoV khi bước, cần tự lọc động theo URDF. LiDAR 3D + LIO, không nên dựa vào LiDAR 2D cố định ngang.</td>
+</tr>
+</tbody>
+</table>
+<p>(Profile xích, nếu có trong dự án của bạn, ghi thêm: rung xích 20–40 Hz, trượt khi quay, odometry xích kém nên dựa IMU/LiDAR nhiều hơn.)</p>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit đã đọc vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>robot_state_publisher</strong>, <strong>tf2_ros static_transform_publisher</strong>, <strong>xacro</strong>: cách URDF thành TF; REP 103/105/120.</li>
+<li><strong>laser_filters</strong> (<code>LaserScanBoxFilter</code>, <code>ScanShadowsFilter</code>, <code>LaserScanRangeFilter</code>): tham số <code>box_frame</code>, <code>invert</code>.</li>
+<li><strong>robot_self_filter</strong> (hoặc gói tương đương cho ROS 2 bản bạn dùng): kiểm tra hỗ trợ ROS 2 và nhánh.</li>
+<li><strong>pointcloud_to_laserscan</strong>: chiếu cloud 3D thành scan 2D (tham số <code>min_height</code>, <code>max_height</code>, <code>target_frame</code>); dùng <code>target_frame</code> gravity-aligned.</li>
+<li><strong>FAST-LIO / LIO-SAM</strong>: tham số extrinsic LiDAR–IMU (<code>extrinsic_T</code>, <code>extrinsic_R</code>) và cờ <code>extrinsic_est_en</code>.</li>
+<li><strong>Nav2 costmap</strong>: <code>footprint</code>, <code>robot_radius</code>, <code>obstacle_layer</code> (hậu quả của vật cản ma, M03).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vật cản ma phía trước khi phanh/tăng tốc</td>
+<td>Pitch ⇒ LiDAR 2D chạm sàn</td>
+<td>Ghi IMU + scan; đối chiếu thời điểm; chiếu về mặt phẳng trọng lực</td>
+</tr>
+<tr>
+<td>Vòng điểm tại footprint trong costmap</td>
+<td>Thân robot không được tự lọc</td>
+<td>Vẽ scan khi đứng yên; thêm hộp lọc</td>
+</tr>
+<tr>
+<td>Bản đồ &quot;dính&quot; tại chỗ, trôi chậm</td>
+<td>Điểm thân đi vào scan matching</td>
+<td>Kiểm tra tỉ lệ điểm trong hộp thân; tăng lề</td>
+</tr>
+<tr>
+<td>Hướng bị mù không ai biết</td>
+<td>Cột/anten che FoV</td>
+<td>Vẽ histogram số điểm theo góc khi robot ở bãi trống</td>
+</tr>
+<tr>
+<td>Odometry/LIO dao động ở tần số cố định</td>
+<td>Cộng hưởng giá đỡ</td>
+<td>Phổ PSD IMU; đổi vật liệu/độ cứng giá đỡ</td>
+</tr>
+<tr>
+<td>IMU bão hòa khi chạy</td>
+<td>Tần số rung vượt dải, dải đo nhỏ</td>
+<td>Đọc thang đo; thêm cách ly/đổi dải</td>
+</tr>
+<tr>
+<td>Bản đồ lệch khi chân đổi dáng</td>
+<td>Extrinsic/tư thế thân giả định tĩnh</td>
+<td>So scan lúc đứng vs đi; dùng IMU để deskew</td>
+</tr>
+<tr>
+<td>Mất điểm gần thân (vật sát)</td>
+<td>Lề tự lọc quá lớn</td>
+<td>Thử vật sát ngoài hộp; giảm lề theo hướng</td>
+</tr>
+<tr>
+<td>Lệch bản đồ dần sau va chạm</td>
+<td>Cảm biến bị xê dịch</td>
+<td>So extrinsic hiệu chuẩn lại; dán/đánh dấu vị trí lắp, kiểm tra định kỳ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Cách gắn cảm biến và cách thân chuyển động quyết định chất lượng dữ liệu: FoV dọc và chiều cao tạo vùng mù gần mặt đất (<code>h/tan φ_d</code>), vật nhô ra tạo bóng <code>2atan(w/d)</code>, pitch/roll làm LiDAR 2D thấy sàn (<code>h/sin θ</code>), rung bị khuếch đại nếu <code>f_n</code> gần <code>f_d</code> (<code>T = 1/|r²−1|</code>), robot chân lắc vài độ ở 1–3 Hz. Extrinsic phải được phân loại tĩnh/gần-tĩnh/động và mô hình hóa tương ứng; tự lọc tĩnh và động với lề <code>δ</code> đủ cho sai số extrinsic, độ trễ và dung sai. Sai số góc extrinsic trội ở tầm xa, nên hiệu chuẩn góc trước. Mọi quyết định lắp đặt phải ghi lại thành tài liệu TF và vùng mù.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>LiDAR 3D cao 0.6 m, FoV dọc từ −20° đến +20°. Bán kính vùng mù trên mặt đất? Nếu nghiêng cảm biến xuống 10° thì vùng mù và FoV dọc hiệu dụng thay đổi thế nào?</li>
+<li>LiDAR 2D cao 0.25 m, robot chúc đầu 1.5° khi phanh: LiDAR thấy sàn ở khoảng cách nào? Nếu costmap <code>obstacle_max_range = 5 m</code>, vật cản ma có xuất hiện không? Cần bao nhiêu độ để xuất hiện?</li>
+<li>Động cơ sinh rung 40 Hz. Chọn <code>f_n</code> cho giá đỡ để <code>T ≤ 0.1</code>. (Gợi ý: giải <code>1/(r²−1) ≤ 0.1</code>.)</li>
+<li>Robot chân dao động pitch ±4° ở 2 Hz, LiDAR 3D 10 Hz, điểm ở 15 m. Độ dịch cực đại của điểm do dao động? Một vòng quét thấy bao nhiêu chu kỳ?</li>
+<li>Một cột anten rộng 4 cm cách LiDAR 2D 8 cm: cung che? Làm sao ghi vào cấu hình để thuật toán không coi đó là &quot;không gian trống&quot;?</li>
+<li>Thiết kế hộp tự lọc cho robot 0.6 × 0.4 × 0.3 m với LiDAR đặt ở đỉnh giữa. Nêu <code>δ</code> và lập luận từ độ không chắc extrinsic, vận tốc tối đa và độ trễ.</li>
+<li>Liệt kê ba thành phần sai số điểm trội ở tầm 30 m cho profile của bạn và đề xuất biện pháp.</li>
+<li>Khi nào nên đưa khớp vào URDF để TF động, và khi nào nên ước lượng online bằng bộ lọc? Hậu quả của hai lựa chọn sai.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>02-lidar-visual-lio/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>REP 103 (đơn vị và quy ước), REP 105 (khung tọa độ mobile base), REP 120 (khung cho robot chân/humanoid).</li>
+<li>Thomson &amp; Dahleh — <em>Theory of Vibration with Applications</em> (chương truyền rung); hoặc tài liệu nhà sản xuất về cách ly rung cho cảm biến.</li>
+<li>Tài liệu cài đặt cảm biến của nhà sản xuất LiDAR/IMU: dung sai lắp, vùng mù, hướng trục.</li>
+<li>Hướng dẫn hiệu chuẩn LiDAR–IMU của FAST-LIO / LIO-SAM và <code>lidar_imu_calib</code>.</li>
+<li>Bài báo hoặc báo cáo kỹ thuật về LIO trên robot chân (ví dụ các hệ chạy trên quadruped) để đối chiếu thiết kế cơ khí.</li>
+</ul>
+
+</body>
+</html>

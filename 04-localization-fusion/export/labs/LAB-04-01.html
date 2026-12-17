@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-04-01 [P] — Hiệu chuẩn odometry robot của bạn và ước lượng covariance từ số đo</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-04-01-p--hiệu-chuẩn-odometry-robot-của-bạn-và-ước-lượng-covariance-từ-số-đo">LAB-04-01 [P] — Hiệu chuẩn odometry robot của bạn và ước lượng covariance từ số đo</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/4.2-odometry-nen-tang.html">4.2</a>, <a href="../lessons/4.3-fusion-imu-va-odometry.html">4.3</a>, <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a> · <strong>Thời lượng:</strong> 6–10 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>odom_calib.py</code>, 15 test, mô phỏng <code>sim_odom.py</code>) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Các thí nghiệm trên <strong>robot thật</strong> (bước 5–8) chưa được tác giả chạy thử.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Hiệu chuẩn tham số odometry hệ thống (VD: bài test UMBmark / độ trượt quay / hệ số bước chân) và khớp hàm hiệp phương sai thực nghiệm từ sai số dư qua nhiều lượt chạy <em>(tích lũy vào Dự án P08)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Hiệu chuẩn odometry theo thí nghiệm có kiểm soát: tách sai số <strong>đường kính bánh</strong> (<code>E_d</code>) và <strong>vệt bánh</strong> (<code>E_b</code>) bằng hình vuông CW/CCW (UMBmark), áp dụng hiệu chỉnh và <strong>lặp</strong> đến khi sai số cuối hình vuông nhỏ; đo hệ số quãng đường, vệt bánh hiệu dụng của skid-steer (<code>χ</code>) hoặc hiệu chuẩn góc lái (Ackermann) theo profile; rồi ước lượng <strong>hiệp phương sai thực tế</strong> của odometry (mô hình <code>σ² = q·d</code>) từ nhiều đoạn chạy để cấp cho bộ lọc (LAB-04-02).</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>Robot/thí nghiệm</td>
+<td><em>mặt sàn, tải, tốc độ, nhiệt độ</em></td>
+</tr>
+<tr>
+<td>Đo tham chiếu</td>
+<td><em>thước/laser, mốc sàn, IMU, hoặc RTK</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: máy bất kỳ có Python. Phần thật: robot, mặt phẳng ≥ 6×6 m, băng dính đánh dấu, thước đo (độ chính xác ≤ 1 cm), tùy chọn IMU. An toàn: E-stop sẵn sàng, tốc độ thấp.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">04</span>-localization-fusion/implementations/lab-04-01<span class="w">   </span><span class="c1"># có sim_odom.py (cho sẵn), test_odom_calib.py (đặc tả); bạn viết odom_calib.py</span>
+python3<span class="w"> </span>test_odom_calib.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-04-01/odom_calib.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_odom.simulate_square(L, direction, Ed, Eb, b_nom, cal, noise, rng)</code> → <code>(ex, ey, eyaw)</code>: sai số cuối hình vuông (khung xuất phát). <code>direction = +1</code> CCW, <code>−1</code> CW. <code>cal = (scale_trái, scale_phải, b_cal)</code>. Dữ liệu thật: bảng sai số cuối hình vuông (đo bằng thước từ mốc xuất phát tới điểm cuối) cho ≥ 5 lần mỗi chiều.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Trung tâm và UMBmark bậc nhất.</strong> <code>centroid(errors)</code>; <code>umbmark(cw, ccw, L, b_nom) → (E_d, E_b)</code> theo <code>e = (x_CCW + x_CW)/(4L)</code>, <code>ψ = (x_CCW − x_CW)/(4L)</code>, <code>E_b = 1/(1 + 2e/π)</code>, <code>E_d = (1+u)/(1−u)</code> với <code>u = ψ·b_act/(2L)</code>. Kiểm: với <code>E_d = 1.002</code>, <code>E_b = 0.999</code> khôi phục trong ±6·10⁻⁴.</p>
+<p><strong>Bước 2 — Áp dụng hiệu chuẩn.</strong> <code>apply_calibration(Ed, Eb, b_nom)</code> → <code>(2/(1+E_d), 2E_d/(1+E_d), E_b·b_nom)</code>; trung bình hai hệ số bằng 1.</p>
+<p><strong>Bước 3 — Hiệu chuẩn lặp.</strong> <code>calibrate(run, L, b_nom, iterations, runs_per_direction)</code>: mỗi vòng chạy lại CW/CCW với hiệu chuẩn hiện tại, ước lượng phần dư và nhân dồn. Kiểm 5 cặp <code>(E_d, E_b)</code>: sai số cuối &lt; 5 mm sau 5 vòng, hệ số khớp thật ±2·10⁻⁴. Ghi <strong>một vòng không đủ</strong> khi sai số lớn (<code>(1.03, 0.95)</code> còn &gt; 0.1 m).</p>
+<p><strong>Bước 4 — Nhiễu và lặp nhiều lần.</strong> Dùng <code>noise = 0.02</code>, <code>runs_per_direction = 5</code>: sai số giảm ≥ 8 lần. Rút ra số lần chạy cần thiết cho robot thật.</p>
+<p><strong>Bước 5 — Phụ trợ.</strong> <code>effective_track(Δs_R, Δs_L, θ_thật)</code> (skid-steer: quay 5 vòng, <code>θ</code> từ IMU), <code>scale_factor(đo, thật)</code>, <code>drift_percent(rms, d)</code>. Trên robot thật: chạy thẳng 10 m hai chiều, quay tại chỗ nhiều vòng, ghi <code>χ</code> theo ≥ 2 mặt sàn.</p>
+<p><strong>Bước 6 — Thí nghiệm thật.</strong> Hình vuông cạnh 4 m (hoặc nhỏ hơn nếu hẹp: ghi <code>L</code>): 5 lần CW + 5 lần CCW; tính trung tâm, ước lượng, áp dụng hiệu chuẩn vào driver, lặp 2–3 vòng. Với Ackermann: thay bằng thí nghiệm vòng tròn ở ≥ 5 góc lái (đo bán kính, lập bảng <code>δ_thật(δ_lệnh)</code>). Với omni: ba thí nghiệm dọc/ngang/quay.</p>
+<p><strong>Bước 7 — Covariance từ số đo.</strong> Chạy ≥ 20 đoạn với quãng đường khác nhau (5, 10, 25, 50 m); ghi sai số vị trí ngang/dọc và yaw cuối mỗi đoạn. <code>fit_variance_growth(distances, errors)</code> → <code>q</code> (đơn vị²/m) cho <code>x</code>, <code>y</code>, <code>yaw</code>; <code>covariance_at(d, q_xx, q_yy, q_yawyaw)</code>. Kiểm bằng test hợp lệ: <code>q = 4·10⁻⁴</code>, <code>d = 100</code> ⇒ σ = 0.2 m. Trên robot: lập bảng <code>q</code> theo điều kiện (thẳng/quay, sàn, tốc độ).</p>
+<p><strong>Bước 8 — Cấp covariance vào hệ thống.</strong> Điền <code>pose.covariance</code>/<code>twist.covariance</code> của <code>nav_msgs/Odometry</code> theo mô hình (hoặc tham số <code>*_covariance_diagonal</code> của <code>diff_drive_controller</code>). Kiểm lại bằng NIS ở LAB-04-02.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_odom_calib.py</code> → <code>OK</code> (15 test).</li>
+<li>Hiệu chuẩn lặp đưa sai số hình vuông từ hàng chục cm xuống vài mm trong mô phỏng; trên robot thật giảm ít nhất 5 lần so với danh định, báo cáo giá trị cuối.</li>
+<li>Bảng <code>q</code> (hoặc phần trăm trôi) có điều kiện đi kèm, dùng cho EKF.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_odom_calib.py</code></td>
+<td>15/15</td>
+<td></td>
+</tr>
+<tr>
+<td>Khôi phục <code>(E_d, E_b)</code> mô phỏng</td>
+<td>Bước 3</td>
+<td>±2·10⁻⁴, sai số cuối &lt; 5 mm</td>
+<td></td>
+</tr>
+<tr>
+<td>Giảm sai số với nhiễu</td>
+<td>Bước 4</td>
+<td>≥ 8×</td>
+<td></td>
+</tr>
+<tr>
+<td>Hình vuông thật sau hiệu chuẩn</td>
+<td>Bước 6, ≥ 5 lần/chiều</td>
+<td>sai số cuối giảm ≥ 5×</td>
+<td></td>
+</tr>
+<tr>
+<td><code>χ</code> hoặc bảng góc lái</td>
+<td>Bước 5–6</td>
+<td>có dải theo mặt sàn</td>
+<td></td>
+</tr>
+<tr>
+<td><code>q</code> ước lượng</td>
+<td>Bước 7, ≥ 20 đoạn</td>
+<td>báo cáo theo điều kiện</td>
+<td></td>
+</tr>
+<tr>
+<td>Trôi % trên 100 m (tính)</td>
+<td><code>drift_percent</code></td>
+<td>báo cáo</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CW và CCW lệch cùng hướng nhưng ước lượng <code>E_d ≠ 1</code></td>
+<td>Sai dấu quy ước khung</td>
+<td>Dùng <code>x</code> dọc cạnh đầu; kiểm bằng mô phỏng trước</td>
+</tr>
+<tr>
+<td>Không hội tụ</td>
+<td>Sai số lớn, chỉ một vòng</td>
+<td>Lặp 3–5 vòng; giảm tốc độ</td>
+</tr>
+<tr>
+<td>Kết quả thật không lặp lại</td>
+<td>Trượt, mặt sàn không đều</td>
+<td>Đổi sàn; tăng số lần; báo khoảng</td>
+</tr>
+<tr>
+<td><code>E_b</code> thật &gt; 1 trên skid-steer</td>
+<td><code>χ</code> thay đổi theo sàn/tải</td>
+<td>Báo <code>χ</code> theo điều kiện; dùng gyro cho yaw</td>
+</tr>
+<tr>
+<td><code>q</code> không ổn định</td>
+<td>Ít đoạn; điều kiện lẫn lộn</td>
+<td>≥ 20 đoạn, phân nhóm điều kiện</td>
+</tr>
+<tr>
+<td>Hiệp phương sai quá nhỏ vẫn gây giật</td>
+<td>Chỉ có <code>q</code>, thiếu hệ số theo <code>ω</code></td>
+<td>Thêm hệ số theo `</td>
+</tr>
+<tr>
+<td>Hiệu chuẩn mất sau thay lốp</td>
+<td>Hệ số bánh đổi</td>
+<td>Lập lịch hiệu chuẩn lại; ghi phiên bản</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>odom_calib.py</code> qua test (15/15).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng hiệu chuẩn (<code>E_d</code>, <code>E_b</code>, hệ số quãng đường, <code>χ</code> hoặc bảng góc lái) với dữ liệu thô.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng <code>q</code> theo điều kiện và <code>covariance_at</code> cho robot của bạn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Khối cấu hình driver đã áp dụng hiệu chuẩn (kèm phiên bản).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: hạn chế, điều kiện, kế hoạch hiệu chuẩn lại.</li>
+</ul>
+
+</body>
+</html>

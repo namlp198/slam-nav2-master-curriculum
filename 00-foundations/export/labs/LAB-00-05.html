@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-00-05 — Ghi và phát lại các topic IMU, odometry và point cloud</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-00-05--ghi-và-phát-lại-các-topic-imu-odometry-và-point-cloud">LAB-00-05 — Ghi và phát lại các topic IMU, odometry và point cloud</h1>
+<blockquote>
+<p><strong>Module:</strong> M00 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/0.6-nen-tang-ros-2.html">0.6</a>, <a href="../lessons/0.5-quy-uoc-frame.html">0.5</a> · <strong>Thời lượng:</strong> 3–4 giờ · <strong>Giao CM0:</strong> bag đầu tiên + báo cáo phân tích ngắn</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Thu và phát lại đồng bộ các topic IMU, odometry và đám mây điểm 3D bằng <code>rosbag2</code> (định dạng MCAP) <em>(tích lũy vào Dự án P02)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Ghi một bag có thể <strong>tái lập</strong> (IMU, odometry, point cloud, TF, TF tĩnh, cấu hình, phiên bản phần mềm), phát lại đúng thời gian với <code>--clock</code>, và chứng minh bằng số đo rằng bag chứa đủ và đúng: số message so với kỳ vọng, tần số, khoảng trống, tính đơn điệu của stamp, lệch giữa stamp và thời gian ghi, lợi ích nén. Học cách phát lại làm hỏng hệ thống khi sai <code>use_sim_time</code> hoặc trùng nguồn TF.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền</em>; nguồn dữ liệu: <strong>giả lập</strong> (<code>sim_sensors.py</code>) và/hoặc <strong>robot thật</strong></td>
+</tr>
+<tr>
+<td>Ubuntu / ROS 2</td>
+<td>24.04 / Jazzy; RMW: <code>rmw_fastrtps_cpp</code> (mặc định), thử thêm <code>rmw_cyclonedds_cpp</code></td>
+</tr>
+<tr>
+<td>Storage</td>
+<td><code>mcap</code> (khuyên dùng) và <code>sqlite3</code> để so sánh</td>
+</tr>
+<tr>
+<td>Gói</td>
+<td><code>rosbag2</code>, <code>rosbag2_storage_mcap</code>, <code>sensor_msgs_py</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần giả lập không cần phần cứng. Với robot thật: driver IMU, odometry và LiDAR đang chạy, SSD còn ≥ 5 GB. Máy dựng bằng <code>env/</code>.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">source</span><span class="w"> </span>/opt/ros/jazzy/setup.bash
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/labs/lab-00-05/bags<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/labs/lab-00-05
+cp<span class="w"> </span>~/curriculum/00-foundations/implementations/lab-00-05/*.py<span class="w"> </span>.
+</code></pre>
+<p>Bag lớn nằm ngoài git (<code>*.mcap</code>, <code>*.db3</code>, <code>bags/</code> đã được bỏ qua); chỉ lưu <strong>danh mục và checksum</strong> vào <code>datasets/</code>.</p>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<ul>
+<li><strong>Giả lập:</strong> <code>sim_sensors.py</code> công bố <code>/imu/data</code> (200 Hz), <code>/odom</code> (50 Hz), <code>/points</code> (10 Hz, 5760 điểm), <code>/tf</code> (<code>odom → base_link</code>) và <code>/tf_static</code> (<code>base_link → lidar_link, imu_link</code>); robot đi vòng tròn R = 2 m, 0.5 m/s.</li>
+<li><strong>Robot thật:</strong> các topic tương ứng của bạn; ghi lại tên topic và tần số danh định từ datasheet.</li>
+</ul>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Chạy nguồn dữ liệu và quan sát.</strong></p>
+<pre><code>python3<span class="w"> </span>sim_sensors.py<span class="w"> </span><span class="p">&amp;</span><span class="w">                       </span><span class="c1"># hoặc khởi động driver thật</span>
+ros2<span class="w"> </span>topic<span class="w"> </span>list<span class="w"> </span>-t
+ros2<span class="w"> </span>topic<span class="w"> </span>hz<span class="w"> </span>/imu/data<span class="w"> </span>/odom<span class="w"> </span>/points<span class="w">          </span><span class="c1"># tần số thực</span>
+ros2<span class="w"> </span>topic<span class="w"> </span>info<span class="w"> </span>-v<span class="w"> </span>/imu/data<span class="w">                   </span><span class="c1"># QoS của publisher (kỳ vọng BEST_EFFORT)</span>
+ros2<span class="w"> </span>topic<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>/odom<span class="w"> </span>--once
+ros2<span class="w"> </span>run<span class="w"> </span>tf2_ros<span class="w"> </span>tf2_echo<span class="w"> </span>odom<span class="w"> </span>lidar_link
+</code></pre>
+<p>Điền bảng (kỳ vọng giả lập): <code>/imu/data</code> 200 Hz, <code>/odom</code> 50 Hz, <code>/points</code> 10 Hz. Ghi <code>frame_id</code> và QoS từng topic.</p>
+<p><strong>Bước 2 — Quyết định ghi gì.</strong> Liệt kê topic cần ghi và <strong>lý do</strong> từng topic (bài 0.6, mục 4.6): dữ liệu cảm biến, <code>/tf</code>, <code>/tf_static</code>, <code>/odom</code>, <code>/clock</code> nếu nguồn dùng thời gian mô phỏng. Không dùng <code>-a</code> làm mặc định. Ghi kèm metadata (bước 3).</p>
+<p><strong>Bước 3 — Ghi bag (60 giây).</strong></p>
+<pre><code>mkdir<span class="w"> </span>-p<span class="w"> </span>bags<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">NAME</span><span class="o">=</span>run01_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span>
+ros2<span class="w"> </span>bag<span class="w"> </span>record<span class="w"> </span>-s<span class="w"> </span>mcap<span class="w"> </span>-o<span class="w"> </span>bags/<span class="nv">$NAME</span><span class="w"> </span>--max-bag-duration<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/imu/data<span class="w"> </span>/odom<span class="w"> </span>/points<span class="w"> </span>/tf<span class="w"> </span>/tf_static<span class="w"> </span><span class="p">&amp;</span>
+<span class="nv">REC</span><span class="o">=</span><span class="nv">$!</span><span class="p">;</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">60</span><span class="p">;</span><span class="w"> </span><span class="nb">kill</span><span class="w"> </span>-INT<span class="w"> </span><span class="nv">$REC</span><span class="p">;</span><span class="w"> </span><span class="nb">wait</span><span class="w"> </span><span class="nv">$REC</span>
+<span class="c1"># Metadata đi kèm bag (tái lập được)</span>
+<span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"date: </span><span class="k">$(</span>date<span class="w"> </span>-Is<span class="k">)</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"profile: &lt;P-xx&gt;"</span><span class="p">;</span><span class="w"> </span>lsb_release<span class="w"> </span>-ds<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"ROS_DISTRO=</span><span class="nv">$ROS_DISTRO</span><span class="s2">"</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"RMW=</span><span class="si">${</span><span class="nv">RMW_IMPLEMENTATION</span><span class="k">:-</span><span class="nv">rmw_fastrtps_cpp</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span>~/curriculum<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span>&gt;<span class="w"> </span>bags/<span class="nv">$NAME</span>/notes.txt
+cp<span class="w"> </span>~/slam_ws/src/my_robot_description/urdf/*.xacro<span class="w"> </span>bags/<span class="nv">$NAME</span>/<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+</code></pre>
+<p><code>kill -INT</code> (không dùng <code>kill -9</code>) để rosbag2 đóng file sạch. Với robot thật, đi một quỹ đạo có tăng/giảm tốc và ít nhất một cú quay.</p>
+<p><strong>Bước 4 — Kiểm tra bag.</strong></p>
+<pre><code>ros2<span class="w"> </span>bag<span class="w"> </span>info<span class="w"> </span>bags/<span class="nv">$NAME</span>
+python3<span class="w"> </span>bag_stats.py<span class="w"> </span>bags/<span class="nv">$NAME</span>
+</code></pre>
+<p><code>bag_stats.py</code> in, cho mỗi topic: số message, tần số, khoảng trống lớn nhất, <code>stamp</code> có đơn điệu không, lệch trung bình <code>stamp − thời gian ghi</code>. Điền bảng mục 8. <code>/tf_static</code> phải có (ít nhất 1 message): nếu không, bạn không dùng lại được bag một mình.</p>
+<p><strong>Bước 5 — Phát lại đúng cách.</strong></p>
+<pre><code><span class="c1"># dừng nguồn đang chạy (kill %1), rồi:</span>
+ros2<span class="w"> </span>bag<span class="w"> </span>play<span class="w"> </span>bags/<span class="nv">$NAME</span><span class="w"> </span>--clock<span class="w"> </span>--rate<span class="w"> </span><span class="m">1</span>.0<span class="w"> </span><span class="p">&amp;</span>
+ros2<span class="w"> </span>topic<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>/clock<span class="w"> </span>--once
+ros2<span class="w"> </span>topic<span class="w"> </span>hz<span class="w"> </span>/imu/data<span class="w"> </span>/odom<span class="w"> </span>/points<span class="w"> </span><span class="c1"># tần số khi phát lại phải gần như như lúc ghi</span>
+ros2<span class="w"> </span>run<span class="w"> </span>tf2_ros<span class="w"> </span>tf2_echo<span class="w"> </span>odom<span class="w"> </span>lidar_link<span class="w"> </span>--ros-args<span class="w"> </span>-p<span class="w"> </span>use_sim_time:<span class="o">=</span><span class="nb">true</span>
+</code></pre>
+<p>Kiểm tra: tần số phát lại sai khác &lt; 5% so với bước 1; <code>tf2_echo</code> có kết quả khi <code>use_sim_time:=true</code>.</p>
+<p><strong>Bước 6 — Cố ý làm hỏng để hiểu (mỗi mục 2–3 dòng ghi chú).</strong></p>
+<ol>
+<li>Phát lại <strong>không</strong> <code>--clock</code> và chạy <code>tf2_echo</code> với <code>use_sim_time</code> mặc định (false): ghi lỗi nhận được và giải thích (stamp quá khứ so với đồng hồ thật).</li>
+<li>Chạy <code>sim_sensors.py</code> <strong>cùng lúc</strong> với phát lại bag (hai nguồn <code>/tf</code>): quan sát <code>ros2 topic echo /tf</code> và RViz2 (TF nhấp nháy). Giải thích bằng quy tắc &quot;mỗi cạnh một chủ&quot; (bài 0.5).</li>
+<li>Phát bag <strong>chỉ</strong> các topic cảm biến (<code>--topics /imu/data /odom /points</code>) rồi tìm <code>/tf_static</code> từ nguồn khác: so sánh với phát đủ.</li>
+<li>Phát lại với <code>--rate 0.5</code> và <code>--rate 2.0</code>: quan sát <code>/clock</code> và tần số.</li>
+</ol>
+<p><strong>Bước 7 — Nén và định dạng.</strong> Ghi lại cùng dữ liệu (30 giây mỗi lần) với: <code>sqlite3</code>, <code>mcap</code>, <code>mcap</code> + <code>--compression-mode file --compression-format zstd</code>. Đo dung lượng thư mục (<code>du -sh</code>) và thời gian <code>ros2 bag play</code> đến khi phát đủ; so sánh bằng bảng (dung lượng, tỉ lệ nén, CPU: <code>top</code> trong lúc ghi).</p>
+<p><strong>Bước 8 — Tái lập.</strong> Phát lại bag một lần nữa, lấy vị trí cuối của <code>/odom</code> (<code>ros2 topic echo /odom --once</code> trước khi kết thúc, hoặc tính từ <code>bag_stats</code>); so với bản ghi gốc. Hai lần phát phải cho cùng chuỗi dữ liệu (cùng số message, cùng stamp đầu/cuối).</p>
+<p><strong>Bước 9 — Báo cáo phân tích ngắn (sản phẩm CM0).</strong> ≤ 1 trang: topic, tần số, độ trễ stamp, frame ID, QoS, khoảng trống, nhận xét chất lượng, và những gì bạn sẽ làm khác lần sau.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Bag MCAP 60 s chứa đủ topic; số message trong ±5% so với <code>tần số × thời gian</code>.</li>
+<li><code>/tf_static</code> có trong bag; phát lại với <code>--clock</code> và <code>use_sim_time:=true</code> cho TF tra được.</li>
+<li>Tần số khi phát lại sai khác &lt; 5%; hai lần phát cho kết quả giống nhau.</li>
+<li>Bảng so sánh định dạng/nén và báo cáo ngắn.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Số message mỗi topic</td>
+<td><code>bag_stats.py</code> so <code>Hz × thời gian</code></td>
+<td>±5%</td>
+<td></td>
+</tr>
+<tr>
+<td>Tần số <code>/imu/data</code>, <code>/odom</code>, <code>/points</code></td>
+<td><code>bag_stats.py</code></td>
+<td>200 / 50 / 10 Hz ±5% (giả lập)</td>
+<td></td>
+</tr>
+<tr>
+<td>Khoảng trống lớn nhất</td>
+<td><code>bag_stats.py</code></td>
+<td>&lt; 5 chu kỳ danh định</td>
+<td></td>
+</tr>
+<tr>
+<td><code>header.stamp</code> đơn điệu</td>
+<td><code>bag_stats.py</code></td>
+<td>yes ở mọi topic có header</td>
+<td></td>
+</tr>
+<tr>
+<td>Lệch stamp − thời gian ghi</td>
+<td><code>bag_stats.py</code></td>
+<td>&lt; 50 ms (cảm biến)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>/tf_static</code> có trong bag</td>
+<td><code>ros2 bag info</code></td>
+<td>≥ 1 message</td>
+<td></td>
+</tr>
+<tr>
+<td>Tần số phát lại vs lúc ghi</td>
+<td><code>ros2 topic hz</code> (phát 1.0x)</td>
+<td>±5%</td>
+<td></td>
+</tr>
+<tr>
+<td>Tỉ lệ nén zstd</td>
+<td><code>du -sh</code></td>
+<td>báo cáo</td>
+<td></td>
+</tr>
+<tr>
+<td>Tái lập hai lần phát</td>
+<td>So số message/stamp</td>
+<td>trùng nhau</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bag thiếu topic <code>BEST_EFFORT</code></td>
+<td>QoS record không khớp (bản cũ)</td>
+<td>Dùng Humble trở lên (tự thích nghi QoS) hoặc <code>--qos-profile-overrides-path</code></td>
+</tr>
+<tr>
+<td><code>/tf_static</code> không có trong bag</td>
+<td>Bắt đầu ghi sau khi publisher công bố và QoS <code>VOLATILE</code></td>
+<td>Khởi động ghi trước, hoặc công bố lại; kiểm tra durability</td>
+</tr>
+<tr>
+<td>Phát lại: <code>Lookup would require extrapolation</code></td>
+<td><code>use_sim_time</code> không đồng nhất, thiếu <code>--clock</code></td>
+<td>Đặt <code>use_sim_time:=true</code> cho <strong>mọi</strong> node</td>
+</tr>
+<tr>
+<td>TF nhấp nháy khi phát lại</td>
+<td><code>/tf</code> từ bag và từ node đang chạy</td>
+<td>Chỉ một nguồn; dùng <code>--topics</code> hoặc dừng nguồn</td>
+</tr>
+<tr>
+<td>Mất message khi ghi</td>
+<td>Ổ chậm, topic quá nặng (point cloud), CPU cao</td>
+<td>MCAP + zstd, SSD, giảm topic, tăng bộ đệm (<code>--max-cache-size</code>)</td>
+</tr>
+<tr>
+<td>File <code>.db3-wal</code> còn sót, bag lỗi</td>
+<td>Dừng bằng <code>kill -9</code></td>
+<td>Dừng bằng <code>Ctrl+C</code>/<code>SIGINT</code>; <code>ros2 bag reindex</code> nếu cần</td>
+</tr>
+<tr>
+<td><code>bag_stats.py</code> báo thiếu <code>sensor_msgs_py</code></td>
+<td>Chưa source ROS</td>
+<td><code>source /opt/ros/jazzy/setup.bash</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bag đại diện (lưu ngoài git) + <code>notes.txt</code> + danh mục/checksum trong <code>datasets/README.md</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Kết quả <code>ros2 bag info</code>, <code>bag_stats.py</code> và bảng mục 8.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú cho bước 6 (4 thí nghiệm hỏng có chủ đích) và bảng so sánh định dạng/nén.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Báo cáo phân tích ngắn (≤ 1 trang) trong <code>reports/</code> (tần số, độ trễ, frame ID, QoS, khoảng trống).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cập nhật T4: đánh dấu <strong>CM0</strong> khi cùng LAB-00-04 và Platform Profile v1 hoàn tất.</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-01-04 — ICP point-to-point và point-to-plane; một trường hợp suy biến</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-01-04--icp-point-to-point-và-point-to-plane-một-trường-hợp-suy-biến">LAB-01-04 — ICP point-to-point và point-to-plane; một trường hợp suy biến</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/1.7-scan-matching.html">1.7</a>, <a href="../../../00-foundations/export/lessons/0.1-dai-so-tuyen-tinh.html">0.1</a>, <a href="../lessons/1.3-uoc-luong-tren-manifold.html">1.3</a> · <strong>Thời lượng:</strong> 5–7 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Tự cài đặt ICP điểm-đến-điểm và điểm-đến-mặt phẳng bằng C++; đo miền hội tụ và khảo sát trị riêng nhỏ nhất của ma trận <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>J</mi><mo>&#x022A4;</mo></msup><mi>J</mi></mrow></math></span> trong đám mây điểm hành lang suy biến <em>(tích lũy vào Dự án P04)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Cài đặt căn chỉnh 2D bằng SVD/Kabsch (tương ứng đã biết), ICP point-to-point và point-to-plane (tương ứng chưa biết), ước lượng pháp tuyến, loại ngoại lai. Đo sai số căn chỉnh, tốc độ hội tụ, miền hội tụ; và <strong>chứng minh bằng số</strong> một trường hợp suy biến (hành lang thẳng): trị riêng của <code>AᵀA</code> gần 0, kết quả ICP &quot;đứng yên&quot; dọc hành lang dù residual vẫn nhỏ.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; chọn nhiễu LiDAR (<code>noise</code>) và kích thước phòng/hành lang theo môi trường của profile</em></td>
+</tr>
+<tr>
+<td>OS / Python</td>
+<td>Ubuntu 24.04, Python ≥ 3.10, chỉ thư viện chuẩn (numpy cho tìm lân cận nhanh tùy chọn)</td>
+</tr>
+<tr>
+<td>Tùy chọn (bước 8)</td>
+<td>PCL/<code>small_gicp</code>/<code>KISS-ICP</code> để so sánh; ROS 2 Jazzy + bag LiDAR hành lang</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Không cần phần cứng. Bước 8 cần LiDAR thật hoặc bag.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/curriculum/01-estimation-slam-math/implementations/lab-01-04<span class="w">   </span><span class="c1"># sim_scans.py, test_icp.py có sẵn</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>../common<span class="w">          </span><span class="c1"># mini_linalg (eig_sym, solve) nếu bạn muốn dùng</span>
+python3<span class="w"> </span>test_icp.py<span class="w"> </span>-v<span class="w">               </span><span class="c1"># bạn viết icp.py trong thư mục này</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_scans.py</code>: <code>L_ROOM</code> (phòng chữ L, bất đối xứng), <code>CORRIDOR_A/B</code> (hai tường song song), <code>sample_polyline</code>, <code>transform</code>, <code>make_pair(vertices, T_true, n, noise, seed)</code> (hai lần lấy mẫu độc lập trên cùng cảnh nên <strong>không</strong> có tương ứng điểm–điểm đúng), <code>compose_error</code>. Phép biến đổi là <code>(θ, tx, ty)</code> với <code>q = R(θ) p + t</code>.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đặc tả API</strong> (<code>icp.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apply(T, pts)</code>, <code>compose(T2, T1)</code></td>
+<td>Áp phép biến đổi; <code>T2 ∘ T1</code> (áp <code>T1</code> trước)</td>
+</tr>
+<tr>
+<td><code>kabsch2d(P, Q)</code></td>
+<td>Nghiệm đóng khi <code>P[i] ↔ Q[i]</code>: <code>θ = atan2(H₁₂ − H₂₁, H₁₁ + H₂₂)</code> với <code>H = Σ p'q'ᵀ</code> (đã trừ trọng tâm); <code>t = q̄ − R p̄</code></td>
+</tr>
+<tr>
+<td><code>nearest(pts, ref)</code></td>
+<td><code>(chỉ số, khoảng cách)</code> lân cận gần nhất (vét cạn là đủ)</td>
+</tr>
+<tr>
+<td><code>icp_p2p(src, dst, init, iters, tol, max_dist)</code></td>
+<td>Trả <code>(T, lịch sử RMS)</code>; <code>max_dist</code> loại ngoại lai</td>
+</tr>
+<tr>
+<td><code>estimate_normals(pts, k)</code></td>
+<td>Pháp tuyến đơn vị bằng PCA trên <code>k</code> lân cận</td>
+</tr>
+<tr>
+<td><code>plane_rows(pts, normals)</code>, <code>hessian</code>, <code>hessian_eigs</code></td>
+<td>Hàng <code>[p×n, nx, ny]</code>, <code>AᵀA</code>, trị riêng/vector riêng giảm dần (thứ tự biến <code>θ, tx, ty</code>)</td>
+</tr>
+<tr>
+<td><code>icp_p2l(src, dst, normals, init, iters, tol, max_dist, damping)</code></td>
+<td>Point-to-plane Gauss–Newton</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bước 2 — Chạy test</strong> đến khi qua toàn bộ. Tự kiểm bài tập 1 bài 1.7 (phiên bản 2D) và Kabsch với nhiễu.</p>
+<p><strong>Bước 3 — Sai số căn chỉnh.</strong> Phòng chữ L, <code>T_true = (0.15, 0.30, −0.20)</code>, <code>n = 250</code>, <code>noise ∈ {0, 0.003, 0.01}</code>. Với từng biến thể (p2p, p2l) và 20 seed: sai số tịnh tiến/góc (trung vị, tứ phân vị), số vòng lặp tới hội tụ. Vẽ RMS theo vòng lặp (chứng minh RMS p2p đơn điệu không tăng, bài 1.7 mục 4.2).</p>
+<p><strong>Bước 4 — Miền hội tụ.</strong> Quét khởi tạo: <code>θ₀ ∈ [−180°, 180°]</code> (bước 10°) và <code>|t₀| ∈ {0, 0.3, 1, 2} m</code>. Vẽ bản đồ nhiệt &quot;hội tụ đúng&quot; (sai số &lt; 5 cm, 1°) cho p2p và p2l. Tìm góc khởi tạo lớn nhất vẫn hội tụ. Giải thích cực tiểu cục bộ.</p>
+<p><strong>Bước 5 — Ngoại lai và vật động.</strong> Thêm 5%, 10%, 30% điểm ngẫu nhiên vào <code>src</code>; thử <code>max_dist ∈ {∞, 2, 1, 0.5}</code>; thêm trọng số Huber (tùy chọn). Báo cáo ngưỡng chịu đựng.</p>
+<p><strong>Bước 6 — Suy biến: hành lang.</strong> Dựng hành lang (<code>CORRIDOR_A/B</code>), pháp tuyến chính xác <code>(0, ∓1)</code>. (a) In <code>hessian_eigs</code>; chứng minh <code>λ_min/λ_max &lt; 1e−9</code> và vector riêng ≈ <code>(0, 1, 0)</code> (trượt dọc <code>tx</code>). (b) <code>src = apply(T⁻¹, dst)</code> với <code>T_true = (0, 0.8, 0.05)</code> (lệch 0.8 m dọc hành lang); chạy p2l với <code>damping = 1e−6</code>; ghi <code>T[1]</code> (sẽ ≈ 0 chứ không phải 0.8) và RMS cuối (vẫn nhỏ!). (c) Thay hành lang bằng phòng chữ L: <code>λ_min/λ_max</code> nằm cỡ nào? Lập bảng so sánh.</p>
+<p><strong>Bước 7 — Xử lý suy biến.</strong> Cài <strong>một</strong> trong: (i) giả nghịch đảo cắt trị riêng nhỏ (bỏ hướng suy biến khỏi bước cập nhật, giữ dự đoán odometry); (ii) tăng bất định theo hướng suy biến: trả thêm covariance <code>Σ = σ²(H + εI)⁻¹</code> hoặc phương sai lớn dọc <code>v_min</code>; (iii) thêm ràng buộc odometry giả (<code>t_x ≈ t_x^{odom}</code> với <code>σ</code>). Chứng minh kết quả dọc hành lang bây giờ bám odometry thay vì 0, hoặc báo bất định lớn đúng hướng. Viết ngắn: bạn sẽ truyền thông tin này cho back end (bài 1.6) như thế nào?</p>
+<p><strong>Bước 8 — Dữ liệu thật hoặc thư viện (tùy chọn).</strong> Lấy hai scan liên tiếp từ bag LiDAR trong hành lang dài; chạy p2l của bạn và <code>small_gicp</code>/PCL; so sánh <code>ΔT</code>, thời gian và trị riêng của Hessian ở chỗ hành lang. Quan sát scan matching &quot;co&quot; quãng đường trong hành lang.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Test qua toàn bộ; RMS p2p không tăng theo vòng lặp; p2l cần ít vòng hơn p2p và chính xác hơn trong cảnh nhiều mặt phẳng.</li>
+<li>Bản đồ nhiệt miền hội tụ cho thấy khởi tạo xoay lớn thất bại.</li>
+<li>Hành lang: <code>λ_min ≈ 0</code>, tịnh tiến dọc không được ước lượng nhưng residual vẫn nhỏ.</li>
+<li>Có một cách xử lý suy biến được minh chứng bằng số.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test <code>test_icp.py</code></td>
+<td>Chạy toàn bộ</td>
+<td>10/10 qua</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số p2p (noise 0.003)</td>
+<td>20 seed, trung vị</td>
+<td>tịnh tiến &lt; 5 cm, góc &lt; 1.2°</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số p2l (noise 0.003)</td>
+<td>20 seed, trung vị</td>
+<td>tịnh tiến &lt; 3 cm</td>
+<td></td>
+</tr>
+<tr>
+<td>Số vòng lặp p2l vs p2p</td>
+<td>Cùng dữ liệu</td>
+<td>p2l ít hơn</td>
+<td></td>
+</tr>
+<tr>
+<td><code>λ_min/λ_max</code> hành lang</td>
+<td><code>hessian_eigs</code></td>
+<td>&lt; 1e−9 (pháp tuyến chính xác)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>λ_min/λ_max</code> phòng L</td>
+<td><code>hessian_eigs</code></td>
+<td>&gt; 1e−3</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số dọc hành lang</td>
+<td>Bước 6b</td>
+<td>≈ giá trị lệch thật (không hội tụ)</td>
+<td></td>
+</tr>
+<tr>
+<td>Góc khởi tạo tối đa hội tụ</td>
+<td>Bước 4</td>
+<td>báo cáo (độ)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kabsch cho phản xạ (<code>det = −1</code>)</td>
+<td>Dùng SVD 3D mà thiếu <code>diag(1,1,det)</code></td>
+<td>Trong 2D dùng <code>atan2</code>, hoặc sửa dấu</td>
+</tr>
+<tr>
+<td>p2l phân kỳ khi góc lớn</td>
+<td>Tuyến tính hóa góc nhỏ</td>
+<td>Khởi tạo tốt hơn bằng p2p hoặc CSM; giới hạn bước</td>
+</tr>
+<tr>
+<td>Pháp tuyến đảo dấu</td>
+<td>PCA không có hướng</td>
+<td>Với p2l dấu pháp tuyến không quan trọng (bình phương) nhưng phải nhất quán trong hàng <code>A</code> và <code>b</code></td>
+</tr>
+<tr>
+<td>ICP &quot;tốt&quot; nhưng sai</td>
+<td>Cực tiểu cục bộ hoặc suy biến</td>
+<td>Thử nhiều khởi tạo; kiểm trị riêng</td>
+</tr>
+<tr>
+<td>Rất chậm</td>
+<td>Vét cạn <code>O(NM)</code> mỗi vòng</td>
+<td>Dùng KD-tree/lưới voxel (bài 1.7 mục 4.8) hoặc numpy</td>
+</tr>
+<tr>
+<td><code>eig_sym</code> trả vector sai thứ tự</td>
+<td>Quên sắp xếp trị riêng</td>
+<td>Giảm dần; biến <code>θ, tx, ty</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>icp.py</code> và kết quả <code>python3 test_icp.py -v</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng sai số (bước 3), bản đồ nhiệt miền hội tụ (bước 4), bảng ngoại lai (bước 5).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bằng chứng suy biến (trị riêng, <code>T</code> ước lượng) và cách xử lý (bước 6–7).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang trong <code>01-estimation-slam-math/notes/</code>: môi trường nào trong sản phẩm của bạn sẽ suy biến và cách bạn phát hiện nó khi chạy.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> (Tùy chọn) so sánh với thư viện trên dữ liệu thật.</li>
+</ul>
+
+</body>
+</html>

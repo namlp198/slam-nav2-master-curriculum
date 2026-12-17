@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-05-01 — Thêm chướng ngại động vào mô phỏng điều hướng; đo quãng dừng và khoảng cách tối thiểu</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-05-01--thêm-chướng-ngại-động-vào-mô-phỏng-điều-hướng-đo-quãng-dừng-và-khoảng-cách-tối-thiểu">LAB-05-01 — Thêm chướng ngại động vào mô phỏng điều hướng; đo quãng dừng và khoảng cách tối thiểu</h1>
+<blockquote>
+<p><strong>Module:</strong> M05 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/5.1-xu-ly-chuong-ngai-dong.html">5.1</a>, <a href="../../../03-nav2/export/lessons/3.8-an-toan-va-phuc-hoi-trong-nav2.html">3.8</a>, <a href="../../../03-nav2/export/labs/LAB-03-07.html">LAB-03-07</a> · <strong>Thời lượng:</strong> 6–10 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>tracker.py</code>, 23 test, mô phỏng <code>sim_dyn.py</code>) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Phần <strong>mô phỏng Nav2/Gazebo/robot thật</strong> (bước 5–8) chưa được tác giả chạy thử.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Thử nghiệm các kịch bản người đi bộ / xe khác cắt ngang trong mô phỏng; kiểm chứng vùng giảm tốc/dừng theo TTC và đo khoảng cách an toàn động nhỏ nhất.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Cài các khối xử lý chướng ngại động (gom cụm, theo dõi α–β, TTC, quãng dừng, giới hạn tốc độ từ khoảng trống) và kiểm chứng bằng mô phỏng tiếp cận có trễ và phanh giới hạn; sau đó thêm chướng ngại động vào mô phỏng Nav2 của bạn, <strong>đo quãng dừng thật và khoảng cách tối thiểu</strong>, so với lý thuyết và rút ra tốc độ trần theo tầm phát hiện.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>Mô phỏng/robot</td>
+<td><em>Gazebo/Isaac/…; phiên bản Nav2</em></td>
+</tr>
+<tr>
+<td>Cảm biến, tầm, tần số</td>
+<td><em>điền</em></td>
+</tr>
+<tr>
+<td><code>a</code> phanh, độ trễ <code>L</code></td>
+<td><em>đo ở LAB-03-07 hoặc bước 5</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: Python. Phần mô phỏng: môi trường LAB-03-02 có thể thêm vật động (model di chuyển theo quỹ đạo/<code>gz</code> plugin/script). Phần thật (tùy chọn, an toàn): vật cản mềm kéo bằng dây hoặc người cộng tác ở tốc độ thấp, có E-stop.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">05</span>-advanced-navigation/implementations/lab-05-01<span class="w">   </span><span class="c1"># sim_dyn.py (cho sẵn), test_tracker.py (đặc tả); bạn viết tracker.py</span>
+python3<span class="w"> </span>test_tracker.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-05-01/tracker.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_dyn.simulate_approach(limit_fn, v_des, a_brake, latency, detect_range, obstacle_x, obstacle_v, …)</code> → <code>{collided, min_gap, t, v_impact}</code>; <code>limit_fn(gap, latency, a)</code> là chính sách bạn viết. Dữ liệu thật/mô phỏng: <code>/scan</code> hoặc <code>/points</code>, <code>/odom</code>, vị trí vật (ground truth từ mô phỏng).</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Gom cụm.</strong> <code>cluster(points, eps, min_size)</code> liên kết đơn (BFS) → <code>[((cx, cy), n)]</code>. Kiểm: hai nhóm tách riêng; trọng tâm đúng; chuỗi cách đều 0.25 m với <code>eps = 0.3</code> là một cụm; <code>min_size</code> lọc nhiễu.</p>
+<p><strong>Bước 2 — Theo dõi.</strong> <code>Tracker(gate, alpha, beta, max_missed).step(dets, dt)</code>: dự đoán, ghép tham lam trong cổng, cập nhật α–β, tạo/xóa vệt. Kiểm: vận tốc hội tụ (0.8 m/s ± 0.08), ID giữ nguyên với hai mục tiêu, che khuất ngắn không mất vệt, mất sau <code>max_missed</code>, <code>predict_at(h)</code>.</p>
+<p><strong>Bước 3 — TTC.</strong> <code>ttc(p_rel, v_rel, radius)</code>: 9 s (đối đầu), <code>∞</code> (xa dần/trượt/đứng yên tương đối), 0 (đã trong bán kính), 8.5 s (chạm sượt). Viết thêm hàm ngưỡng cảnh báo (ví dụ TTC &lt; 3 s) có hysteresis.</p>
+<p><strong>Bước 4 — Quãng dừng và giới hạn tốc độ.</strong> <code>stopping_distance(v, L, a)</code> (1.425 m cho 1.5 m/s, 0.2 s, 1 m/s²), <code>speed_limit(d, L, a, margin)</code> là nghịch đảo; kiểm <code>stopping_distance(speed_limit(d)) = d</code>.</p>
+<p><strong>Bước 5 — Kịch bản mô phỏng 1D.</strong> Chạy <code>simulate_approach</code> với: (a) chính sách của bạn + tầm 6 m: không va chạm, <code>min_gap &gt; 0.1</code>; (b) không chính sách: va chạm; (c) chính sách đúng nhưng tầm 1 m: va chạm → tầm phát hiện quyết định. Quét tầm phát hiện <code>1…8</code> m và độ trễ <code>0.05…0.5</code> s; lập bảng <code>min_gap</code> và chỉ ra ngưỡng tầm tối thiểu từng độ trễ; so với <code>d_stop(v_des) + biên</code>.</p>
+<p><strong>Bước 6 — Chướng ngại động trong Nav2 mô phỏng.</strong> Thêm 1–2 vật chuyển động (người đi ngang 1.2 m/s, vật đi ngược chiều); chạy <code>NavigateToPose</code> trên đoạn đường 15–20 m. Với mỗi lần: ghi khoảng cách tối thiểu (từ ground truth), tốc độ lúc gần nhất, <strong>quãng dừng thật</strong> khi ra lệnh dừng (đo từ lệnh dừng đến <code>v = 0</code>). So với <code>vL + v²/2a</code> và hiệu chỉnh <code>L, a</code>.</p>
+<p><strong>Bước 7 — Bóng ma và xóa costmap.</strong> Quan sát costmap local khi vật đi qua: vệt bóng ma kéo dài bao lâu? Thay <code>raytrace_max_range</code>, <code>observation_persistence</code> (xác minh theo bản) và đo thời gian xóa; chọn cấu hình.</p>
+<p><strong>Bước 8 — Giới hạn tốc độ động.</strong> Nối <code>speed_limit(d)</code> với Speed Filter/Collision Monitor (hoặc node đơn giản phát <code>speed_limit</code>): so khoảng cách tối thiểu và thời gian hoàn thành có/không giới hạn; ≥ 20 lần mỗi cấu hình; báo cáo tỉ lệ va chạm (Wilson, LAB-03-05) và độ trễ thêm.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_tracker.py</code> → <code>OK</code> (23 test).</li>
+<li>Bảng tầm phát hiện × độ trễ × <code>min_gap</code> (mô phỏng 1D) và quãng dừng đo trong mô phỏng Nav2.</li>
+<li>Kết luận có số: tốc độ trần phù hợp với tầm phát hiện và độ trễ của robot.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_tracker.py</code></td>
+<td>23/23</td>
+<td></td>
+</tr>
+<tr>
+<td>Không va chạm 1D</td>
+<td>Bước 5(a)</td>
+<td><code>min_gap &gt; 0.1</code> m</td>
+<td></td>
+</tr>
+<tr>
+<td>Va chạm khi tầm &lt; quãng dừng</td>
+<td>Bước 5(c)</td>
+<td>thấy được va chạm</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai khác quãng dừng thật so lý thuyết</td>
+<td>Bước 6</td>
+<td>≤ 20 % (sau hiệu chỉnh <code>L</code>, <code>a</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td>Khoảng cách tối thiểu (động)</td>
+<td>Bước 6, ≥ 20 lần</td>
+<td>báo cáo p5</td>
+<td></td>
+</tr>
+<tr>
+<td>Tỉ lệ va chạm có/không giới hạn</td>
+<td>Bước 8</td>
+<td>giảm có ý nghĩa, báo cáo khoảng tin cậy</td>
+<td></td>
+</tr>
+<tr>
+<td>Thời gian xóa bóng ma</td>
+<td>Bước 7</td>
+<td>báo cáo trước/sau</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID hoán đổi</td>
+<td>Cổng rộng</td>
+<td>Giảm cổng; thêm ràng buộc vận tốc</td>
+</tr>
+<tr>
+<td>Vận tốc vệt dao động</td>
+<td><code>β</code> lớn</td>
+<td>Giảm <code>β</code>; Kalman</td>
+</tr>
+<tr>
+<td>TTC báo giả</td>
+<td>Ước lượng <code>v</code> nhiễu</td>
+<td>Trung bình, hysteresis</td>
+</tr>
+<tr>
+<td>Va chạm dù có chính sách</td>
+<td><code>R_det &lt; d_stop</code>; trễ chưa tính</td>
+<td>Đo trễ thật; hạ <code>v_max</code></td>
+</tr>
+<tr>
+<td>Quãng dừng thật lớn hơn nhiều</td>
+<td><code>a</code> thực thấp, trượt</td>
+<td>Đo <code>a</code> trên mặt thật</td>
+</tr>
+<tr>
+<td>Robot dừng với mọi người ở xa</td>
+<td>Vùng dự đoán quá rộng</td>
+<td>Tinh chỉnh biên</td>
+</tr>
+<tr>
+<td>Lệch khung</td>
+<td>Theo dõi ở khung cảm biến</td>
+<td>Chuyển sang <code>odom</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>tracker.py</code> qua test (23/23).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng tầm × trễ × <code>min_gap</code> (bước 5) và nhận xét.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Số đo quãng dừng/khoảng cách tối thiểu trong mô phỏng Nav2 (bước 6) và cấu hình costmap (bước 7).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh có/không giới hạn tốc độ động (bước 8).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: tốc độ trần cho robot của bạn và mối nguy bổ sung vào sổ T1.</li>
+</ul>
+
+</body>
+</html>

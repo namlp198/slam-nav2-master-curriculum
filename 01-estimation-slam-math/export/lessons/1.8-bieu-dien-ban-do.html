@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1.8 — Biểu diễn bản đồ</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-18--biểu-diễn-bản-đồ">Bài 1.8 — Biểu diễn bản đồ</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Thời lượng gợi ý:</strong> 5–7 giờ (đọc 2 giờ, dẫn xuất 1 giờ, LAB-01-01 2–4 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 1.8 · <strong>Bài trước:</strong> <a href="1.2-loc-bayes.html">1.2</a>, <a href="1.7-scan-matching.html">1.7</a> · <strong>Bài tiếp theo:</strong> <a href="1.9-tinh-nhat-quan-cua-bo-uoc-luong.html">1.9</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-01-01.html">LAB-01-01</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Bản đồ là thứ SLAM tạo ra và Nav2 tiêu thụ. Nhưng &quot;bản đồ&quot; không phải một thứ duy nhất: điểm, voxel, lưới chiếm dụng, bản đồ độ cao, TSDF, landmark. Mỗi biểu diễn trả lời một câu hỏi khác nhau (<em>&quot;ô này có vật cản không?&quot;</em>, <em>&quot;khoảng cách tới bề mặt gần nhất?&quot;</em>, <em>&quot;sàn ở đây cao bao nhiêu?&quot;</em>) với chi phí bộ nhớ và tính toán khác nhau. Chọn sai biểu diễn là nguyên nhân hay gặp của lỗi điều hướng: lưới 2D không thấy bàn chìa ngang tầm LiDAR, voxel đầy bộ nhớ ở ngoài trời, costmap có &quot;vết ma&quot; vì cập nhật không đối xứng.</p>
+<p>Bài này xây mô hình <strong>lưới chiếm dụng</strong> bằng suy luận Bayes theo từng ô (log-odds), cách quét tia (ray casting), rồi mở rộng sang voxel/OctoMap, bản đồ độ cao 2.5D, TSDF/ESDF, và nối với costmap của Nav2 (M05).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất cập nhật log-odds của lưới chiếm dụng từ quy tắc Bayes và giả định độc lập giữa các ô.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cài mô hình cảm biến nghịch đảo (inverse sensor model) và ray casting bằng Bresenham.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích cắt ngưỡng (clamping) và vì sao nó cho phép bản đồ thích nghi với vật động.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh lưới 2D, voxel/OctoMap, bản đồ độ cao 2.5D, TSDF/ESDF, đám mây điểm về bộ nhớ, truy vấn và ứng dụng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chuyển đổi giữa biểu diễn (đám mây → lưới, lưới → costmap) và nhận ra mất thông tin.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đọc <code>nav_msgs/OccupancyGrid</code> đúng (origin, resolution, giá trị −1/0/100).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn độ phân giải phù hợp với kích thước robot và độ chính xác SLAM.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.3 (Bayes, odds), 0.5 (ROS 2 message và TF), 1.1 (SLAM), 1.7 (scan và điểm).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học">4. Giải thích toán học</h2>
+<h3 id="41-lưới-chiếm-dụng-và-bayes-nhị-phân">4.1 Lưới chiếm dụng và Bayes nhị phân</h3>
+<p>Chia không gian thành ô <code>m_i</code>; mỗi ô là biến nhị phân <code>{chiếm, rỗng}</code>. Giả định <strong>các ô độc lập</strong> (xấp xỉ mạnh, nhưng cho phép tính cục bộ):</p>
+<pre><code>p(m | z_{1:t}, x_{1:t}) = ∏_i p(m_i | z_{1:t}, x_{1:t})
+</code></pre>
+<p>Cập nhật Bayes cho một ô sau quan sát <code>z_t</code>, dùng tỉ lệ cược (odds) và log-odds <code>l = log( p / (1 − p) )</code>:</p>
+<pre><code>p(m_i | z_{1:t}) = [ 1 + (1 − p(m_i | z_t))/p(m_i | z_t) · p(m_i)/(1 − p(m_i)) · (1 − p(m_i | z_{1:t−1}))/p(m_i | z_{1:t−1}) ]⁻¹
+
+Dạng log-odds (cộng):    l_t(i) = l_{t−1}(i) + l_inv(i | z_t) − l_0(i)
+                         l_0 = log(p_0/(1 − p_0)),    với tiên nghiệm p_0 = 0.5 ⇒ l_0 = 0
+Khôi phục xác suất:      p = 1 − 1/(1 + e^{l}) = 1/(1 + e^{−l})
+</code></pre>
+<p>Ưu điểm của log-odds: phép <strong>cộng</strong> (không chuẩn hóa, không bão hòa số học ở gần 0/1), và cập nhật độc lập theo ô nên song song được.</p>
+<p><strong>Mô hình cảm biến nghịch đảo</strong> <code>p(m_i | z_t)</code> với LiDAR: ô chứa điểm cuối của tia ⇒ &quot;hit&quot; <code>p_occ</code> (ví dụ 0.7); các ô tia đi qua trước điểm cuối ⇒ &quot;miss&quot; <code>p_free</code> (ví dụ 0.4); các ô ngoài tia ⇒ không cập nhật.</p>
+<pre><code>l_occ  = log(0.7/0.3) = +0.847              l_free = log(0.4/0.6) = −0.405
+</code></pre>
+<p><strong>Ví dụ số.</strong> Ô bắt đầu <code>l = 0</code> (<code>p = 0.5</code>). Ba lần &quot;hit&quot; liên tiếp: <code>l = 3 × 0.847 = 2.54</code>, <code>p = 1/(1 + e^{−2.54}) = 0.927</code>. Hai lần hit cho <code>l = 1.69</code>, <code>p = 0.845</code>. Sau đó hai lần &quot;miss&quot;: <code>l = 2.54 − 2×0.405 = 1.73</code>, <code>p = 0.85</code>. Một ô cần nhiều quan sát mâu thuẫn mới đảo trạng thái; điều này lọc nhiễu nhưng làm bản đồ chậm phản ứng.</p>
+<p><strong>Cắt ngưỡng (clamping).</strong> Nếu cho phép <code>l → ±∞</code>, một ô bị quan sát chiếm 1000 lần sẽ không bao giờ xóa được dù vật đã đi. Kẹp <code>l ∈ [l_min, l_max]</code>:</p>
+<pre><code>OctoMap mặc định:  p_min = 0.12 (l_min = −2.0),  p_max = 0.97 (l_max = +3.5)
+Để lật một ô đang bão hòa ở l_max = 3.5 về dưới 0 (p &lt; 0.5) cần
+  ⌈3.5 / 0.405⌉ = ⌈8.64⌉ = 9 lần &quot;miss&quot; liên tiếp
+</code></pre>
+<p>Clamping là hệ số điều chỉnh &quot;bộ nhớ&quot; của bản đồ: cận hẹp ⇒ thích nghi nhanh với vật động, nhưng nhiễu nhiều; cận rộng ⇒ ổn định nhưng &quot;vết ma&quot;.</p>
+<h3 id="42-quét-tia-ray-casting">4.2 Quét tia (ray casting)</h3>
+<p>Với mỗi tia từ tâm cảm biến <code>s</code> đến điểm cuối <code>e</code> (cả hai quy về lưới theo tư thế robot ước lượng): đi qua các ô theo đường thẳng rời rạc <strong>Bresenham</strong> (2D) hoặc <strong>Amanatides–Woo</strong> (3D), cập nhật &quot;miss&quot; cho mọi ô trước điểm cuối và &quot;hit&quot; cho ô cuối.</p>
+<pre><code>cho mỗi tia:  cells = bresenham(s, e)
+              for c in cells[:-1]:  l[c] += l_free      (kẹp)
+              l[cells[-1]]         += l_occ             (kẹp)
+</code></pre>
+<p>Nếu tia <strong>không có trả về</strong> (max range), chỉ cập nhật &quot;miss&quot; tới tầm tối đa hoặc bỏ qua (tùy cảm biến; với LiDAR, &quot;không có điểm trả về&quot; có thể là bề mặt phản xạ/trong suốt, không chắc chắn là không gian trống). Chi phí <code>O(số tia × độ dài tia / độ phân giải)</code>; tăng tốc bằng tính trước bảng, tắt cập nhật &quot;miss&quot; xa, hoặc làm thưa tia. Quan trọng: tư thế dùng để quét tia phải là tư thế <strong>đã tối ưu</strong>; khi pose graph đổi (bài 1.6), lưới được dựng lại từ scan và tư thế mới, không sửa lưới cũ.</p>
+<h3 id="43-nav_msgsoccupancygrid">4.3 <code>nav_msgs/OccupancyGrid</code></h3>
+<pre><code>header.frame_id = map
+info.resolution : m/ô               info.width, height : số ô
+info.origin     : tư thế (m, rad) của ô (0, 0) (góc dưới trái) trong frame map
+data[row * width + col]:  −1 = chưa biết,  0 = rỗng,  100 = chiếm (xác suất tính theo phần trăm)
+</code></pre>
+<p>Chỉ số ô: <code>col = floor((x − origin_x)/res)</code>, <code>row = floor((y − origin_y)/res)</code> (khi origin không quay). Lỗi hay gặp: nhầm origin (góc ô vs tâm ô), nhầm <code>row/col</code>, hoặc trộn <code>map_saver</code> định dạng PGM với ngưỡng <code>occupied_thresh</code>/<code>free_thresh</code> và <code>negate</code> (map server).</p>
+<h3 id="44-biểu-diễn-khác-và-khi-nào-dùng">4.4 Biểu diễn khác và khi nào dùng</h3>
+<table>
+<thead>
+<tr>
+<th>Biểu diễn</th>
+<th>Lưu gì</th>
+<th>Truy vấn tốt</th>
+<th>Bộ nhớ</th>
+<th>Dùng cho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lưới chiếm dụng 2D</strong></td>
+<td><code>p(chiếm)</code> mỗi ô</td>
+<td>Có vật cản không (một lát cắt)</td>
+<td><code>O(diện tích/res²)</code></td>
+<td>Định vị (AMCL), costmap, lập kế hoạch 2D</td>
+</tr>
+<tr>
+<td><strong>Voxel/OctoMap 3D</strong></td>
+<td><code>p(chiếm)</code> mỗi voxel (cây bát phân)</td>
+<td>Va chạm 3D, không gian trống</td>
+<td>Nén theo cây; vẫn lớn ngoài trời</td>
+<td>Robot bay, manipulation, không gian 3D</td>
+</tr>
+<tr>
+<td><strong>Bản đồ độ cao 2.5D</strong></td>
+<td>Độ cao (và phương sai) mỗi ô</td>
+<td>Địa hình, bậc, dốc, traversability</td>
+<td><code>O(diện tích)</code></td>
+<td>Robot chân, xe địa hình (P-LG, P-AK)</td>
+</tr>
+<tr>
+<td><strong>TSDF</strong></td>
+<td>Khoảng cách có dấu bị cắt tới bề mặt, trọng số</td>
+<td>Bề mặt mịn, dựng lưới (mesh)</td>
+<td><code>O(voxel gần bề mặt)</code></td>
+<td>Dựng 3D từ RGB-D</td>
+</tr>
+<tr>
+<td><strong>ESDF</strong></td>
+<td>Khoảng cách Euclid có dấu tới vật cản</td>
+<td>Khoảng cách, gradient cho lập kế hoạch quỹ đạo</td>
+<td>Lớn; tính từ TSDF/OctoMap</td>
+<td>Planner tối ưu quỹ đạo (flying, legged)</td>
+</tr>
+<tr>
+<td><strong>Đám mây điểm/submap</strong></td>
+<td>Điểm thô (hoặc voxel hóa)</td>
+<td>Scan matching (bài 1.7)</td>
+<td>Tăng theo thời gian</td>
+<td>Odometry LiDAR/LIO; bản đồ định vị 3D</td>
+</tr>
+<tr>
+<td><strong>Landmark/đặc trưng</strong></td>
+<td>Vị trí + mô tả</td>
+<td>Liên kết dữ liệu</td>
+<td>Rất nhỏ</td>
+<td>Visual SLAM, tag</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc chọn: lưu <strong>ở độ phân giải đủ cho nhiệm vụ</strong>. Độ phân giải chiếm dụng hợp lý bằng cỡ sai số vị trí SLAM và nhỏ hơn khoảng hở nhỏ nhất robot phải qua (thường 2–5 cm trong nhà, 5–20 cm ngoài trời cho 2D; 5–10 cm cho OctoMap). Độ phân giải mịn hơn <strong>độ chính xác SLAM</strong> làm bản đồ mịn nhưng sai (nhiễu nhìn thấy).</p>
+<h3 id="45-từ-bản-đồ-tới-costmap-xem-trước-m05">4.5 Từ bản đồ tới costmap (xem trước M05)</h3>
+<p>Lưới chiếm dụng là đầu vào cho <strong>costmap</strong> của Nav2. Lớp <code>static_layer</code> đọc <code>/map</code> (ngưỡng thành 0–254), <code>obstacle_layer</code>/<code>voxel_layer</code> cập nhật theo thời gian thực từ cảm biến (đánh dấu chiếm, quét tia xóa), <code>inflation_layer</code> thêm chi phí giảm dần quanh vật cản theo bán kính robot: <code>cost = (253 − 1) · exp(−cost_scaling_factor · (d − r_inscribed))</code>. Hai điểm liên hệ bài này: (1) cùng cơ chế &quot;đánh dấu theo điểm cuối, xóa theo tia&quot; như ray casting; (2) vật cản chỉ xuất hiện nếu <strong>ở trong mặt phẳng/tầm cao cảm biến</strong>; LiDAR 2D không thấy mặt bàn, bậc thang; cần bản đồ 3D/2.5D hoặc cảm biến phụ (depth, sonar).</p>
+<h3 id="46-ước-lượng-bản-đồ-không-phải-là-độ-tin-cậy-của-vị-trí">4.6 Ước lượng bản đồ không phải là &quot;độ tin cậy&quot; của vị trí</h3>
+<p>Lưới chiếm dụng giả định <strong>tư thế biết trước</strong>; bất định tư thế không có trong <code>p(m_i)</code>. Quan sát tại tư thế sai lệch 10 cm làm &quot;vết&quot; chiếm dày thêm một ô hoặc hai tường song song (bài 1.6). Đó là lý do sau mỗi loop closure, bản đồ phải dựng lại. Phương pháp tăng cường: Cartographer <strong>submap</strong> (lưới nhỏ cục bộ, đóng băng khi xong, gắn vào pose graph), giảm tích lũy sai số.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> /scan (hoặc /points) ─┐
+ TF map→base_link (SLAM)├─► ray casting (Bresenham) + log-odds ─► lưới chiếm dụng ─► /map (OccupancyGrid, latched/transient local)
+                        │                                              │
+                        │                                              ├─► map_saver ─► .pgm + .yaml
+                        │                                              ├─► AMCL (likelihood field) , costmap static_layer
+ /points + TF ───────────┴─► voxel/OctoMap ─► /octomap_binary          └─► Nav2 costmap (obstacle/voxel/inflation layer)
+</code></pre>
+<p><code>slam_toolbox</code> công bố <code>/map</code> (QoS transient local); <code>nav2_map_server</code> nạp <code>.yaml</code>/<code>.pgm</code> và công bố <code>/map</code>. Kiểm tra QoS của <code>/map</code> đúng (bài 0.5 mục 4.7) khi RViz/Nav2 không hiện bản đồ.</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>l_t = l_{t−1} + l_inv(z_t) − l_0</code></td>
+<td>Cập nhật Bayes dạng cộng</td>
+<td>Giả định các ô độc lập sai (tường dày, tương quan)</td>
+</tr>
+<tr>
+<td>Ô độc lập</td>
+<td>Cập nhật cục bộ, song song</td>
+<td>Cấu trúc mạnh (cửa, tường liền)</td>
+</tr>
+<tr>
+<td>Tư thế robot đã biết</td>
+<td>Quét tia đúng chỗ</td>
+<td>Sai tư thế ⇒ tường dày/đôi</td>
+</tr>
+<tr>
+<td>Clamping <code>[l_min, l_max]</code></td>
+<td>Thích nghi với vật động</td>
+<td>Cận quá rộng ⇒ &quot;vết ma&quot;; quá hẹp ⇒ nhiễu</td>
+</tr>
+<tr>
+<td>Môi trường tĩnh (một phần)</td>
+<td>Xác suất ổn định theo thời gian</td>
+<td>Môi trường động, bề mặt trong suốt/phản xạ</td>
+</tr>
+<tr>
+<td>Độ phân giải ≈ độ chính xác SLAM</td>
+<td>Bản đồ nhất quán</td>
+<td>Mịn hơn sai số SLAM, bản đồ nhiễu</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Lưới 2D, 5 cm; costmap 2D đủ trong nhà; chú ý vật không nằm ở độ cao LiDAR.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Trượt và quay tại chỗ làm tư thế ồn ⇒ tường dày; tăng nhẹ cắt ngưỡng, giảm tần số cập nhật khi quay nhanh.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Môi trường rộng: bản đồ lớn ⇒ submap/tile; cần lớp voxel hoặc 2.5D cho đường dốc/vật thấp; có thể dùng bản đồ trước (HD map).</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Giống P-DD; quét ngang, cẩn thận vùng mù.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Cần bản đồ độ cao 2.5D hoặc ESDF: chân đặt trên địa hình, cầu thang, bậc; lưới 2D không đủ.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>OctoMap</strong>: <code>OccupancyOcTreeBase.h</code> (<code>updateNode</code>, <code>computeUpdate</code>, ray casting), tham số <code>prob_hit</code>, <code>prob_miss</code>, <code>clamping_thres_min/max</code>.</li>
+<li><strong>slam_toolbox</strong>: <code>slam_toolbox_common.cpp</code> (xây <code>/map</code> từ scan và tư thế); <strong>Cartographer</strong>: <code>probability_grid.cc</code>, <code>range_data_inserter_2d.cc</code>.</li>
+<li><strong>nav2_costmap_2d</strong>: <code>costmap_2d.cpp</code>, <code>obstacle_layer.cpp</code> (<code>raytraceFreespace</code>), <code>inflation_layer.cpp</code>.</li>
+<li><strong>nav2_map_server</strong>: <code>map_io.cpp</code> (PGM + YAML, ngưỡng).</li>
+<li><strong>grid_map</strong> (ETH): bản đồ độ cao 2.5D; <strong>voxblox</strong>/<strong>nvblox</strong>: TSDF/ESDF.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tường dày hoặc hai tường song song</td>
+<td>Tư thế sai/trôi; loop closure sai; không đồng bộ thời gian</td>
+<td>Quỹ đạo vs bản đồ; kiểm tra stamp scan/TF</td>
+</tr>
+<tr>
+<td>Vật đã đi vẫn còn (&quot;vết ma&quot;)</td>
+<td>Clamping quá rộng, không có quét &quot;miss&quot;</td>
+<td>Giảm <code>l_max</code>, bật xóa theo tia, <code>obstacle_layer</code> clear</td>
+</tr>
+<tr>
+<td>Bản đồ trống ở vùng có bàn/ghế</td>
+<td>LiDAR 2D không thấy ở độ cao đó</td>
+<td>Thêm cảm biến độ cao khác/voxel layer</td>
+</tr>
+<tr>
+<td>Bản đồ lệch hoặc quay 90° trong RViz</td>
+<td>Nhầm <code>origin</code>/<code>resolution</code>/frame</td>
+<td>Đọc <code>info</code>; so sánh với YAML</td>
+</tr>
+<tr>
+<td>RViz không hiện <code>/map</code></td>
+<td>QoS: cần transient local</td>
+<td><code>ros2 topic info /map -v</code> (bài 0.5)</td>
+</tr>
+<tr>
+<td>Bộ nhớ tăng không giới hạn</td>
+<td>Voxel mịn quá, không giới hạn vùng</td>
+<td>Tăng độ phân giải, cắt vùng, submap/tile</td>
+</tr>
+<tr>
+<td>Costmap quá bảo thủ, robot không qua cửa hẹp</td>
+<td>Inflation lớn, độ phân giải thô</td>
+<td>Chỉnh <code>inflation_radius</code>, <code>cost_scaling_factor</code>, độ phân giải</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Lưới chiếm dụng suy luận từng ô bằng Bayes nhị phân với giả định độc lập; dạng log-odds biến cập nhật thành phép cộng, mô hình cảm biến nghịch đảo gán hit/miss dọc theo tia (Bresenham), và cắt ngưỡng giúp bản đồ thích nghi với vật động. Các biểu diễn khác (voxel, 2.5D, TSDF/ESDF, đám mây, landmark) trả lời các câu hỏi khác nhau với chi phí khác nhau; chọn theo nhiệm vụ và độ phân giải theo độ chính xác SLAM. Lưới chiếm dụng giả định tư thế biết trước nên phải dựng lại sau mỗi lần tối ưu; costmap Nav2 dùng cùng cơ chế đánh dấu/xóa theo tia.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Dẫn xuất công thức log-odds cộng từ quy tắc Bayes với <code>p_0 = 0.5</code>.</li>
+<li>Một ô nhận 1 hit, 1 hit, 1 miss, 1 hit (<code>p_occ = 0.7</code>, <code>p_free = 0.4</code>). Tính <code>l</code> và <code>p</code> sau mỗi bước.</li>
+<li>Với clamp <code>[−2.0, +3.5]</code>, cần tối thiểu bao nhiêu &quot;miss&quot; liên tiếp (<code>l_free = −0.405</code>) để một ô đã bão hòa ở <code>+3.5</code> về dưới 0? Vì sao ô ở <code>+∞</code> không bao giờ xóa được?</li>
+<li>Viết Bresenham 2D cho tia từ <code>(0, 0)</code> đến <code>(5, 2)</code>; liệt kê ô và ô nào nhận hit.</li>
+<li>Bản đồ 100 m × 100 m ở độ phân giải 5 cm có bao nhiêu ô? Bộ nhớ nếu mỗi ô là 1 byte? Với 3D, độ cao 3 m, voxel 10 cm?</li>
+<li>Một robot nhỏ phải đi qua cửa rộng 70 cm có bán kính nội tiếp 25 cm; độ phân giải bản đồ 10 cm và sai số SLAM 5 cm. Cửa có xuất hiện đủ rộng trong costmap không? Chọn lại độ phân giải.</li>
+<li>Giải thích vì sao tư thế sai 10 cm làm &quot;tường dày&quot;, nhưng bản đồ log-odds vẫn có vẻ &quot;đẹp&quot;. Cách phát hiện?</li>
+<li>Chọn biểu diễn cho: (a) xe AMR nhà kho, (b) robot bốn chân trên địa hình, (c) drone trong nhà; giải thích bằng bảng 4.4.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>01-estimation-slam-math/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Thrun, Burgard, Fox — <em>Probabilistic Robotics</em>, chương 9 (Occupancy Grid Mapping).</li>
+<li>Hornung et al. — <em>OctoMap: An Efficient Probabilistic 3D Mapping Framework Based on Octrees</em>.</li>
+<li>Fankhauser &amp; Hutter — <em>A Universal Grid Map Library</em>; Oleynikova et al. — <em>Voxblox</em>.</li>
+<li>Macenski et al. — <em>The Marathon 2: A Navigation System</em> (costmap và layers).</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 4.7 — Chuyển tiếp trong/ngoài nhà và geo-reference bản đồ</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-47--chuyển-tiếp-trongngoài-nhà-và-geo-reference-bản-đồ">Bài 4.7 — Chuyển tiếp trong/ngoài nhà và geo-reference bản đồ</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, LAB-04-09 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 4.7 · <strong>Bài trước:</strong> <a href="4.1-co-ban-ve-dinh-vi.html">4.1</a>, <a href="4.4-co-ban-ve-gnss-va-rtk.html">4.4</a>, <a href="4.5-chinh-sach-chat-luong-gnss.html">4.5</a>, <a href="4.6-kien-truc-dinh-vi-da-cam-bien.html">4.6</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-04-09.html">LAB-04-09</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Robot giao hàng, kiểm tra, bảo vệ đi từ vỉa hè (GNSS chiếm ưu thế) vào sảnh tòa nhà (LiDAR/scan-to-map là nguồn duy nhất) rồi ra lại. Vùng lối vào là nơi cả hai nguồn đều tệ nhất: GNSS chập chờn do đa đường và che khuất, bản đồ trong nhà chưa phủ hết mặt tiền, cửa kính phản xạ LiDAR. Nếu chuyển giao bằng một ngưỡng đơn giản (&quot;mất fix thì dùng bản đồ&quot;), robot có thể <strong>nhảy</strong> cả mét lúc qua cửa, hoặc chọn nhầm ước lượng sai và đi thẳng vào tường.</p>
+<p>Hai vấn đề gắn nhau: <strong>(1) geo-reference</strong> — bản đồ LiDAR dựng trong khung riêng phải được <strong>neo vào thế giới</strong> (datum, gốc ENU, các điểm neo) để biết &quot;vị trí GNSS này tương ứng điểm nào trên bản đồ&quot;; <strong>(2) chuyển giao</strong> — quy trình đổi nguồn định vị chủ đạo, kèm <strong>kiểm tra nhất quán</strong> giữa hai ước lượng trước khi chuyển, và xử lý bản đồ nhiều tòa nhà/tầng.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Geo-reference một bản đồ LiDAR: chọn điểm neo, ước lượng biến đổi đồng dạng 2D (tỉ lệ, yaw, tịnh tiến) và kiểm tra dư.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi metadata bản đồ đầy đủ: datum, múi UTM hoặc gốc ENU, biến đổi, độ chính xác, ngày, phiên bản.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế quy trình chuyển giao giữa định vị dựa GNSS và dựa bản đồ tại lối vào.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cài kiểm tra nhất quán <code>d²</code> và máy trạng thái chuyển giao có kiểm soát (n lần liên tiếp, timeout, chặn).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Quản lý nhiều bản đồ (theo tòa nhà/tầng) và chuyển đổi giữa chúng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nhận ra các chế độ lỗi: neo kém, bản đồ sai tỉ lệ, hai ước lượng bất đồng, chớp trạng thái ở cửa.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="4.4-co-ban-ve-gnss-va-rtk.html">Bài 4.4</a> (ENU/UTM, cánh tay đòn), <a href="4.5-chinh-sach-chat-luong-gnss.html">bài 4.5</a> (chính sách, nhảy), <a href="4.6-kien-truc-dinh-vi-da-cam-bien.html">bài 4.6</a> (kiến trúc, nhất quán), <a href="../../../02-lidar-visual-lio/export/lessons/2.4-lidar-slam.html">bài 2.4</a> (bản đồ LiDAR).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-geo-reference-bản-đồ-lidar">4.1 Geo-reference bản đồ LiDAR</h3>
+<p>Bản đồ SLAM có gốc tùy ý: tư thế đầu tiên là <code>(0,0,0)</code>, hướng bất kỳ, tỉ lệ đúng (với LiDAR) hoặc mơ hồ (với mono). Muốn dùng với GNSS cần biến đổi <code>T_ENU←map</code>. Quy trình:</p>
+<ol>
+<li><strong>Chọn điểm neo</strong> ≥ 3 (tốt hơn 5–8), <strong>phân bố rộng</strong>, nhận dạng được trên bản đồ (góc tường, cột, mép cửa) và có tọa độ ENU biết chính xác (đo bằng RTK Fixed tại đúng điểm, máy toàn đạc, hoặc bản vẽ khảo sát).</li>
+<li><strong>Ước lượng đồng dạng 2D</strong> (Umeyama): <code>p_ENU ≈ s·R(ψ)·p_map + t</code>. Trừ trọng tâm; <code>ψ = atan2(Σ s×d, Σ s·d)</code>; <code>s = ‖(Σ s·d, Σ s×d)‖ / Σ‖s‖²</code>; <code>t = c_d − s R c_s</code>. <code>s ≈ 1</code> nếu bản đồ LiDAR đúng tỉ lệ; <code>s</code> khác 1 (ví dụ 1.02) cho biết bản đồ <strong>dãn</strong> — vấn đề ở bản đồ hoặc đo neo, không nên &quot;sửa&quot; bằng <code>s</code> mà không tìm nguyên nhân.</li>
+<li><strong>Kiểm tra dư</strong>: khoảng cách giữa điểm neo biến đổi và tọa độ đo. Dư lớn hơn sai số đo neo (vài cm với RTK) báo hiệu neo sai, bản đồ méo (trôi SLAM chưa được loop closure) hoặc nhầm điểm. <strong>Giữ lại vài điểm</strong> làm kiểm tra độc lập (không dùng để khớp).</li>
+</ol>
+<p>Với bản đồ rộng, một đồng dạng toàn cục có thể không đủ (bản đồ bị méo theo vùng): dùng nhiều neo + hiệu chỉnh phi tuyến nhẹ, hoặc chia bản đồ thành tile mỗi tile một biến đổi.</p>
+<h3 id="42-metadata-bản-đồ">4.2 Metadata bản đồ</h3>
+<p>Mỗi bản đồ cần tệp kèm (YAML/JSON):</p>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>datum</code></td>
+<td>WGS84</td>
+</tr>
+<tr>
+<td><code>crs</code> hoặc <code>enu_origin</code></td>
+<td><code>UTM48N</code> hoặc <code>(21.0278, 105.8342, 10.0)</code></td>
+</tr>
+<tr>
+<td><code>T_enu_map</code></td>
+<td><code>s, yaw, tx, ty</code> (và <code>tz</code> nếu 3D)</td>
+</tr>
+<tr>
+<td><code>anchors</code></td>
+<td>danh sách + dư của từng neo</td>
+</tr>
+<tr>
+<td><code>accuracy</code></td>
+<td>dư RMS, p95; phương pháp đo neo</td>
+</tr>
+<tr>
+<td><code>created</code>, <code>source_sessions</code></td>
+<td>ngày, phiên lập bản đồ (bài 4.8)</td>
+</tr>
+<tr>
+<td><code>version</code>, <code>hash</code></td>
+<td>để so sánh và khôi phục</td>
+</tr>
+<tr>
+<td><code>frame_id</code></td>
+<td><code>map</code> hay <code>map_building_A</code></td>
+</tr>
+</tbody>
+</table>
+<p>Thiếu metadata là nguyên nhân phổ biến của &quot;bản đồ cũ lệch&quot;: không ai biết nó dùng gốc nào.</p>
+<h3 id="43-hai-ước-lượng-và-nguyên-tắc-chuyển-giao">4.3 Hai ước lượng và nguyên tắc chuyển giao</h3>
+<p>Quanh lối vào, hai ước lượng song song:</p>
+<ul>
+<li><strong>Ước lượng GNSS-based</strong> <code>x_G</code> (EKF toàn cục dùng GNSS, odometry cục bộ), hiệp phương sai <code>C_G</code>.</li>
+<li><strong>Ước lượng map-based</strong> <code>x_M</code> (AMCL/scan-to-map trên bản đồ geo-referenced), hiệp phương sai <code>C_M</code>.</li>
+</ul>
+<p>Nếu cả hai đúng và được biểu diễn trong <strong>cùng một frame ENU</strong> (nhờ geo-reference), chúng phải nhất quán: <code>d² = (x_G − x_M)ᵀ(C_G + C_M)⁻¹(x_G − x_M)</code> nằm dưới ngưỡng χ²(2) (9.21 ở 99 %). Ví dụ <code>Δ = 0.4 m</code> với mỗi σ = 0.2 m ⇒ <code>d² = 2.0</code> (nhất quán); với σ = 0.02 m ⇒ <code>d² = 200</code> (mâu thuẫn).</p>
+<p><strong>Nguyên tắc:</strong> <em>chỉ chuyển nguồn chủ đạo khi các ước lượng nhất quán trong <code>n</code> lần liên tiếp</em> (không phải một lần). Nếu không nhất quán quá <code>timeout</code>, <strong>giữ nguồn cũ</strong> và đặt cờ <code>blocked</code>, kèm hành động (giảm tốc/dừng, báo vận hành) — không &quot;đoán&quot;.</p>
+<h3 id="44-máy-trạng-thái-chuyển-giao">4.4 Máy trạng thái chuyển giao</h3>
+<pre><code>OUTDOOR_GNSS ──(vào vùng đệm)──► TRANSITION ──(d² &lt; gate n lần liên tiếp, đã vào vùng đích)──► INDOOR_MAP
+     ▲                               │  └─(quá timeout không nhất quán)──► về trạng thái cũ, blocked = true
+     └────────(quay lại vùng cũ)──────┘
+INDOOR_MAP ──(rời vùng)──► TRANSITION ──► OUTDOOR_GNSS (đối xứng)
+</code></pre>
+<ul>
+<li><strong>Vùng đệm</strong> (geofence đa giác quanh lối vào, vài mét) kích hoạt TRANSITION; sau khi bị chặn, <strong>chờ một khoảng</strong> trước khi thử lại (tránh vòng lặp chớp).</li>
+<li>Trong TRANSITION cả hai ước lượng chạy; đầu ra dùng nguồn <strong>cũ</strong> cho tới khi chuyển xong (không nhảy sớm); khi chuyển, áp dụng chính sách nhảy (bài 4.5: mượt hoặc khi đứng yên).</li>
+<li><code>n</code> lần nhất quán, <code>gate</code>, <code>timeout</code> là tham số cần chỉnh bằng thử nghiệm ra vào nhiều lần, các điều kiện thời tiết/giờ khác nhau.</li>
+<li>Hành vi điều hướng: giảm tốc trong TRANSITION; cửa tự động/thang máy có thể cần phối hợp bên ngoài.</li>
+</ul>
+<h3 id="45-nhiều-bản-đồ-và-chuyển-đổi">4.5 Nhiều bản đồ và chuyển đổi</h3>
+<p>Nhiều tòa nhà, nhiều tầng → mỗi bản đồ một khung <code>map_&lt;id&gt;</code> với metadata <code>T_enu_map</code>. Hai cách:</p>
+<ol>
+<li><strong>Bản đồ chung trong ENU</strong> (một khung <code>map</code>): mọi bản đồ con được biến đổi về ENU khi tải; đơn giản cho nhiệm vụ, nhưng cần geo-reference tốt cho từng bản đồ (kể cả tầng nhà: thêm <code>z</code>/chỉ số tầng).</li>
+<li><strong>Bản đồ rời, chuyển đổi tại điểm nối:</strong> tại lối vào/thang máy lưu cặp &quot;điểm neo chuyển tiếp&quot; (pose trong hai bản đồ); khi chuyển, đặt lại tư thế khởi tạo của bộ định vị theo cặp này và <strong>kiểm tra nhất quán</strong> như trên.</li>
+</ol>
+<p>Với tầng: <code>map</code> 2D cho mỗi tầng + dịch vụ &quot;đổi tầng&quot; (thang máy) với khởi tạo lại tại sảnh; hoặc 3D có tầng. Đừng dựa vào GNSS độ cao để chọn tầng trong nhà (không có tín hiệu): dùng cảm biến áp suất, thông tin thang máy hoặc mã đánh dấu.</p>
+<h3 id="46-nhất-quán-thời-gian-và-tư-thế-khởi-tạo">4.6 Nhất quán thời gian và tư thế khởi tạo</h3>
+<ul>
+<li>Khi chuyển OUTDOOR → INDOOR: khởi tạo AMCL/scan matcher bằng ước lượng GNSS-based biến đổi sang khung bản đồ (+ hiệp phương sai thực của GNSS); đây là điểm hay dùng sai cho <code>α</code> hạt và khoảng hội tụ.</li>
+<li>INDOOR → OUTDOOR: khởi tạo ước lượng toàn cục (<code>ekf_global</code> với GNSS) từ ước lượng map-based; <strong>chờ</strong> GNSS đạt G0/G1 trước khi tin (bài 4.5).</li>
+<li>Ở cả hai hướng: <strong>không</strong> xóa/đặt lại <code>odom → base_link</code>; chỉ <code>map → odom</code> được điều chỉnh.</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>GNSS + chính sách ─► ekf_global ─► x_G, C_G ─┐
+AMCL/scan-to-map ──► x_M, C_M (khung map)    ├─► handover_manager ─► map→odom (nguồn chủ đạo)
+metadata bản đồ ───► T_enu_map ─► đổi x_M về ENU ┘            │
+vùng đệm (geofence) ────────────────────────────────────────┘ └─► /handover/state, cờ blocked
+</code></pre>
+<ul>
+<li><code>map_server</code> nạp bản đồ và metadata; một dịch vụ đổi bản đồ (<code>load_map</code>) kèm tư thế khởi tạo.</li>
+<li><code>handover_manager</code> phát trạng thái, <code>d²</code>, số lần nhất quán; xuất <code>diagnostic_msgs</code> (LAB-04-08).</li>
+<li>Nav2: sau chuyển giao, <code>planner</code> dùng bản đồ mới; bản đồ chi phí global được cập nhật qua dịch vụ.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p_ENU ≈ sR(ψ)p_map + t</code></td>
+<td>Biến đổi đồng dạng</td>
+<td>Bản đồ méo không đồng dạng</td>
+</tr>
+<tr>
+<td><code>d² = ΔᵀS⁻¹Δ</code>, <code>S = C_G + C_M</code></td>
+<td>Kiểm tra nhất quán</td>
+<td>Hiệp phương sai sai; hai ước lượng không độc lập</td>
+</tr>
+<tr>
+<td><code>n</code> lần liên tiếp</td>
+<td>Chống chớp</td>
+<td><code>n</code> quá lớn gây trễ; <code>n</code> nhỏ gây chuyển sai</td>
+</tr>
+<tr>
+<td>Neo phân bố rộng</td>
+<td><code>ψ</code>, <code>s</code> xác định tốt</td>
+<td>Neo thẳng hàng hoặc quá gần nhau</td>
+</tr>
+<tr>
+<td>Bản đồ tĩnh</td>
+<td>Bản đồ vẫn khớp</td>
+<td>Sửa chữa, đồ đạc: cần bài 4.8</td>
+</tr>
+<tr>
+<td>Cùng datum/múi</td>
+<td>So sánh được</td>
+<td>Trộn WGS84/VN-2000, khác múi</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Qua cửa hẹp dễ; dừng được trong TRANSITION</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Rung và quay khi qua ngưỡng cửa; hiệp phương sai odometry tăng; chuyển giao khi đứng yên có lợi</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Không quay tại chỗ; bán kính quay lớn: lối vào phải đủ rộng, lập kế hoạch trước vùng đệm</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Có thể điều chỉnh ngang trong TRANSITION; kiểm tra nhất quán ngang</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Bậc thang/bậc cửa; dáng đi thay đổi; dùng chế độ đứng chờ khi blocked</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li>Mã nền: <code>reference/lab-04-09/handover.py</code> (<code>fit_similarity_2d</code>, <code>apply_similarity</code>, <code>residuals</code>, <code>consistency_d2</code>, <code>point_in_polygon</code>, <code>Handover</code>).</li>
+<li>Công cụ: <code>nav2_map_server</code> (<code>map_saver</code>, dịch vụ <code>load_map</code>), <code>geographiclib</code>; <code>pyproj</code> cho chuyển CRS khi dùng GIS.</li>
+<li>Tham khảo: các gói định vị theo bản đồ point cloud có cơ chế <code>initialpose</code> từ GNSS; đọc luồng khởi tạo.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot nhảy 1–2 m khi qua cửa</td>
+<td>Chuyển giao không kiểm tra nhất quán; bản đồ geo-reference lệch</td>
+<td><code>d²</code> theo thời gian; dư neo</td>
+</tr>
+<tr>
+<td>Bản đồ &quot;dãn&quot; so với GNSS</td>
+<td><code>s ≠ 1</code>: bản đồ méo hoặc neo sai</td>
+<td>Dư theo vị trí neo; kiểm loop closure</td>
+</tr>
+<tr>
+<td>Chớp trạng thái ở cửa</td>
+<td>Thiếu <code>n</code> lần, thiếu chờ sau chặn</td>
+<td>Log trạng thái; tăng <code>n</code>, thêm hysteresis</td>
+</tr>
+<tr>
+<td>GNSS &quot;tin&quot; bên trong nhà</td>
+<td>Đa đường; σ nhỏ giả</td>
+<td><code>d²</code> lớn dù σ nhỏ; đánh dấu vùng GNSS không dùng</td>
+</tr>
+<tr>
+<td>Chọn sai tầng</td>
+<td>Chuyển bản đồ không khởi tạo lại</td>
+<td>Metadata tầng; dịch vụ đổi tầng</td>
+</tr>
+<tr>
+<td>Bản đồ ngoài trời khác datum</td>
+<td>Trộn VN-2000/WGS84</td>
+<td>Ghi datum; kiểm tra khoảng lệch hằng</td>
+</tr>
+<tr>
+<td>Hội tụ sai vào đối xứng khi vào nhà</td>
+<td>Khởi tạo dùng hiệp phương sai GNSS quá nhỏ</td>
+<td>Dùng hiệp phương sai trung thực; kiểm tra hội tụ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Geo-reference neo bản đồ vào thế giới bằng biến đổi đồng dạng từ các điểm neo đo chính xác, kèm metadata và dư. Chuyển giao trong/ngoài nhà an toàn khi chỉ đổi nguồn chủ đạo sau <code>n</code> lần nhất quán, có timeout và chặn; nhiều bản đồ cần điểm nối và khởi tạo lại có kiểm tra.</p>
+<ol>
+<li>Vì sao cần ≥ 3 neo và phân bố rộng? Điều gì xảy ra với neo gần thẳng hàng?</li>
+<li><code>s = 1.02</code> nghĩa là gì? Nên làm gì trước khi &quot;sửa bằng <code>s</code>&quot;?</li>
+<li>Tính <code>d²</code> cho <code>Δ = 0.5 m</code>, mỗi ước lượng <code>σ = 0.25 m</code> (đẳng hướng).</li>
+<li>Vì sao chỉ chuyển sau <code>n</code> lần liên tiếp thay vì một lần?</li>
+<li>Điều gì xảy ra khi hai ước lượng bất đồng quá <code>timeout</code>? Hành động đúng?</li>
+<li>So sánh hai cách quản lý nhiều bản đồ.</li>
+<li>Vì sao không dùng độ cao GNSS để chọn tầng trong nhà?</li>
+<li>Metadata nào thiếu thường gây &quot;bản đồ cũ lệch&quot;?</li>
+<li>Khi chuyển INDOOR → OUTDOOR, vì sao chờ GNSS đạt G0/G1?</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) 2 điểm xác định <code>s, ψ, t</code> nhưng không có dư kiểm tra; neo thẳng hàng làm <code>ψ</code> mơ hồ vuông góc đường. (2) Bản đồ dãn 2 %; tìm nguyên nhân (trôi SLAM, neo sai) trước. (3) <code>S = 0.125·I</code>, <code>d² = 0.25/0.125 = 2.0</code>. (4) Một lần có thể là nhiễu/đa đường thoáng qua. (5) Giữ nguồn cũ, đặt <code>blocked</code>, giảm tốc/dừng và báo; thử lại sau khoảng chờ. (6) Bản đồ chung ENU: đơn giản nhiệm vụ nhưng cần geo-reference tốt; bản đồ rời: điểm nối và khởi tạo lại. (7) Không có tín hiệu trong nhà; dùng áp suất/thang máy/mã. (8) Datum, gốc ENU/múi, biến đổi, ngày. (9) Tránh khởi tạo từ nghiệm GNSS xấu gây nhảy.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Umeyama — <em>Least-squares estimation of transformation parameters between two point patterns</em>.</li>
+<li>Tài liệu <code>nav2_map_server</code> (<code>load_map</code>) và metadata bản đồ.</li>
+<li>Bài <a href="4.8-quan-ly-ban-do-dai-han.html">4.8</a> (phiên bản bản đồ) và <a href="4.6-kien-truc-dinh-vi-da-cam-bien.html">4.6</a>.</li>
+</ul>
+
+</body>
+</html>

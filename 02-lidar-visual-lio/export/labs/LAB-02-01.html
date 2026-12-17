@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-02-01 — Kiểm tra và trực quan hóa point cloud LiDAR 3D, gồm timestamp từng điểm</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-02-01--kiểm-tra-và-trực-quan-hóa-point-cloud-lidar-3d-gồm-timestamp-từng-điểm">LAB-02-01 — Kiểm tra và trực quan hóa point cloud LiDAR 3D, gồm timestamp từng điểm</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/2.1-co-ban-ve-lidar.html">2.1</a>, <a href="../lessons/2.5-lidar-inertial-odometry-lio.html">2.5</a>, <a href="../../../00-foundations/export/lessons/0.2-hinh-hoc-3d-va-nhom-lie-gioi-thieu.html">0.2</a> · <strong>Thời lượng:</strong> 4–6 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Viết công cụ kiểm tra cấu trúc bản tin <code>PointCloud2</code>: liệt kê các trường bộ nhớ, chỉ số tia <code>ring</code>, tỷ lệ điểm <code>NaN</code>, và đơn vị nhãn thời gian từng điểm (giây, nano-giây hay mẹo nhét vào trường <code>curvature</code>) <em>(tích lũy vào Dự án P05)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Biết <strong>đọc và kiểm tra</strong> một point cloud LiDAR 3D trước khi đưa vào SLAM: các trường, <code>ring</code>, timestamp từng điểm (đơn vị, gốc, tuyệt đối hay offset), số điểm hợp lệ. Cài đặt <strong>deskew</strong> (bù méo chuyển động) bằng hai cách (twist không đổi và nội suy SLERP giữa hai tư thế), đo méo bằng độ dày tường, và chứng minh bằng số rằng <strong>gốc thời gian sai làm deskew tệ hơn không deskew</strong>. Phần dữ liệu thật dùng cùng công cụ kiểm tra trên bag của LiDAR bạn có.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; chọn <code>ω</code> và <code>v</code> mô phỏng theo chuyển động điển hình của profile (bước 4), ví dụ quay tại chỗ 90°/s cho P-DD/P-SS</em></td>
+</tr>
+<tr>
+<td>OS / Python</td>
+<td>Ubuntu 24.04, Python ≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>Bước 7 (dữ liệu thật)</td>
+<td>ROS 2 Jazzy, driver của LiDAR của bạn (repo, nhánh, commit), <code>rviz2</code>, <code>rosbag2</code></td>
+</tr>
+<tr>
+<td>LiDAR / firmware</td>
+<td><em>model, chế độ quét, tần số, chế độ echo, định dạng timestamp</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Bước 1–6 không cần phần cứng. Bước 7 cần bag LiDAR 3D (của bạn hoặc dataset công khai có timestamp từng điểm, ví dụ một chuỗi Newer College hoặc Hilti; kiểm tra giấy phép và định dạng trên trang dataset).</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/curriculum/02-lidar-visual-lio/implementations/lab-02-01<span class="w">      </span><span class="c1"># sim_lidar.py, test_deskew.py có sẵn</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>../common:../../../01-estimation-slam-math/implementations/common
+python3<span class="w"> </span>test_deskew.py<span class="w"> </span>-v<span class="w">            </span><span class="c1"># bạn viết deskew.py trong thư mục này</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_lidar.py</code> mô phỏng LiDAR quay 8 kênh × 360 cột, chu kỳ 0.1 s, trong phòng hộp <code>x∈[−5,5]</code>, <code>y∈[−3,3]</code>, <code>z∈[−1,2]</code>. Cảm biến chuyển động theo <strong>twist không đổi</strong> <code>ξ = (ωx, ωy, ωz, vx, vy, vz)</code> trong khung thân. Điểm = <code>(x, y, z, t_abs, ring)</code> trong khung cảm biến <strong>tại thời điểm đo của chính nó</strong>.</p>
+<p>Hàm có sẵn: <code>scan(xi, noise, ...)</code>, <code>pose_at(xi, t)</code>, <code>box_distance(p_world)</code> (khoảng cách tới mặt phòng, dùng làm thước đo méo), <code>emit(points, convention)</code> (mô phỏng 5 cách driver ghi thời gian: <code>rel_start_s</code>, <code>rel_start_ns</code>, <code>rel_end_s</code>, <code>abs_s_start</code>, <code>abs_s_end</code>).</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đặc tả API</strong> (<code>deskew.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>absolute_times(ts, stamp, period)</code></td>
+<td>Đổi cột thời gian của driver (đơn vị giây hoặc ns; offset hoặc tuyệt đối; <code>stamp</code> ở đầu hoặc cuối scan) thành <strong>giây tuyệt đối</strong></td>
+</tr>
+<tr>
+<td><code>check_cloud(points, period, rmin, rmax)</code></td>
+<td><code>dict</code> với <code>n_total, n_valid, n_invalid, t_min, t_max, span, monotonic, rings</code>; điểm không hợp lệ: không hữu hạn hoặc <code>r ∉ [rmin, rmax]</code></td>
+</tr>
+<tr>
+<td><code>se3_exp(xi)</code></td>
+<td><code>(R, t)</code> với <code>t = V·v</code>, <code>V = I + (1−cosθ)/θ²·K + (θ−sinθ)/θ³·K²</code> (tự cài đặt, đừng gọi simulator)</td>
+</tr>
+<tr>
+<td><code>deskew_twist(points, xi, t_ref)</code></td>
+<td>Đưa mọi điểm về khung cảm biến tại <code>t_ref</code> bằng <code>Exp((t_i − t_ref)ξ)</code></td>
+</tr>
+<tr>
+<td><code>slerp_pose(Ra, pa, ta, Rb, pb, tb, t)</code></td>
+<td>Nội suy tư thế: SLERP cho quay, tuyến tính cho tịnh tiến</td>
+</tr>
+<tr>
+<td><code>deskew_interp(points, Ra, pa, ta, Rb, pb, tb, t_ref)</code></td>
+<td>Deskew bằng tư thế nội suy giữa hai mốc (<code>T(t_ref)⁻¹ T(t_i) p</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bước 2 — Chạy test</strong> đến khi qua toàn bộ (14 test). Trước khi code, tự dẫn xuất vì sao với twist không đổi <code>T(t_ref)⁻¹ T(t_i) = Exp((t_i − t_ref)ξ)</code> (bài 2.1 mục 4.6).</p>
+<p><strong>Bước 3 — Kiểm tra một scan sạch.</strong> Với <code>ξ = (0,0,π/2, 1,0,0)</code>: in <code>check_cloud</code> (số điểm, <code>span</code> ≈ 0.1 s, 8 ring). Vẽ histogram văn bản của <code>t_abs</code> theo cột để thấy thời gian tăng đều theo góc phương vị. Giải thích vì sao điểm đầu và cuối scan cùng góc nhưng cách nhau 0.1 s.</p>
+<p><strong>Bước 4 — Đo méo.</strong> Với <code>ω ∈ {0, 30°, 90°, 180°}/s</code> và <code>v ∈ {0, 1, 3} m/s</code>: tính RMS khoảng cách tới mặt phòng (<code>box_distance</code> sau khi đưa về thế giới bằng <code>pose_at(xi, t_end)</code>) cho (a) scan thô coi như đo cùng lúc, (b) sau <code>deskew_twist</code>. Lập bảng 4×3×2. So sánh với ước lượng bài 2.1: ở <code>90°/s</code> điểm 10 m dịch ≈ <code>1.57 m</code> giữa đầu và cuối scan. Chỉ ra tổ hợp nào méo do quay trội, tổ hợp nào do tịnh tiến trội.</p>
+<p><strong>Bước 5 — Bẫy gốc thời gian.</strong> (a) Với từng <code>convention</code> trong <code>sim.CONVENTIONS</code> gọi <code>emit</code> rồi <code>absolute_times</code> và so với thời gian thật. (b) Cố ý cộng sai gốc một chu kỳ (hoặc đảo dấu offset cuối scan) rồi deskew; chứng minh RMS tệ hơn không deskew. (c) Viết ghi chú ≤ ½ trang: quy trình xác định gốc thời gian của driver của bạn (đọc mã driver, so <code>t_max − t_min</code> với chu kỳ, kiểm tra dấu).</p>
+<p><strong>Bước 6 — SLERP so với twist.</strong> Với <code>ω ∈ {90°, 180°, 360°}/s</code> và <code>v = 1 m/s</code> so <code>deskew_interp</code> (hai mốc đầu/cuối) với <code>deskew_twist</code>: sai số do nội suy tuyến tính vị trí (độ sai cung/dây) tăng theo <code>ω</code>. Ước lượng sagitta <code>R(1−cos(Δφ/2))</code> với <code>R = v/ω</code> và đối chiếu số đo. Khi nào cần thêm mốc giữa (ví dụ IMU 200 Hz)?</p>
+<p><strong>Bước 7 — Dữ liệu thật (bắt buộc nếu có LiDAR; tối thiểu dùng bag công khai).</strong></p>
+<ol>
+<li>Phát lại bag, lấy một message <code>PointCloud2</code>; in từng <code>field</code> (tên, <code>offset</code>, <code>datatype</code>, <code>count</code>), <code>height × width</code>, <code>is_dense</code>, <code>header.frame_id</code>, <code>header.stamp</code>. Ghi bảng trường của driver của bạn.</li>
+<li>Đọc cột thời gian từng điểm (tên tùy driver: <code>t</code>, <code>time</code>, <code>timestamp</code>, <code>offset_time</code>...). Tính <code>t_min</code>, <code>t_max</code>, <code>span</code>, kiểm tra đơn điệu; áp <code>absolute_times</code> (nếu cần mở rộng cho trường hợp driver của bạn) và <code>check_cloud</code> với <code>rmin/rmax</code> theo datasheet.</li>
+<li>Hiển thị trong <code>rviz2</code>: tô màu theo <code>ring</code>, theo thời gian, theo <code>intensity</code>; ghi nhận hình dạng vùng mù quanh robot, các điểm ma, vệt &quot;xoắn&quot; khi quay.</li>
+<li>Nếu có IMU hoặc odometry: deskew bằng <code>deskew_interp</code> với tư thế nội suy và so độ dày một mảng tường phẳng (khớp mặt phẳng, độ lệch chuẩn khoảng cách) trước/sau.</li>
+</ol>
+<blockquote>
+<p>Lưu ý: bước 7 chưa được tác giả chạy thử trên dữ liệu thật; dùng nó như quy trình và ghi lại sai khác.</p>
+</blockquote>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Test qua toàn bộ; sai số tường sau deskew ≈ 0 (&lt; 1e−6) trong mô phỏng không nhiễu, trước deskew vài centimet trở lên khi quay 90°/s.</li>
+<li>Bảng méo cho thấy méo quay trội ở tầm xa, méo tịnh tiến tỉ lệ với <code>v</code>.</li>
+<li>Bạn biết chính xác gốc và đơn vị thời gian của LiDAR của mình, có bằng chứng (số liệu hoặc dòng mã driver).</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test <code>test_deskew.py</code></td>
+<td>Chạy toàn bộ</td>
+<td>14/14 qua</td>
+<td></td>
+</tr>
+<tr>
+<td>RMS tường sau deskew (sim, không nhiễu, <code>90°/s</code>, <code>1 m/s</code>)</td>
+<td><code>box_distance</code></td>
+<td>&lt; 1e−6 m</td>
+<td></td>
+</tr>
+<tr>
+<td>RMS tường trước deskew (cùng điều kiện)</td>
+<td><code>box_distance</code></td>
+<td>&gt; 0.03 m (báo cáo giá trị)</td>
+<td></td>
+</tr>
+<tr>
+<td>Deskew gốc sai</td>
+<td>Bước 5b</td>
+<td>tệ hơn không deskew</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số <code>deskew_interp</code> ở <code>90°/s</code></td>
+<td><code>box_distance</code></td>
+<td>&lt; 1 cm</td>
+<td></td>
+</tr>
+<tr>
+<td>Bảng trường và gốc thời gian của LiDAR thật</td>
+<td>Bước 7</td>
+<td>đủ, có bằng chứng</td>
+<td></td>
+</tr>
+<tr>
+<td>Span thời gian một scan thật</td>
+<td><code>t_max − t_min</code></td>
+<td>≈ chu kỳ quét (±5 %)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deskew làm tường cong hơn</td>
+<td>Sai dấu <code>(t_i − t_ref)</code> hoặc gốc thời gian</td>
+<td>Vẽ <code>t_i − t_ref</code> (≤ 0 khi <code>t_ref</code> = cuối scan); thử đảo dấu để kiểm chứng</td>
+</tr>
+<tr>
+<td><code>se3_exp</code> sai khi <code>θ</code> rất nhỏ</td>
+<td>Chia cho <code>θ²</code>, <code>θ³</code></td>
+<td>Dùng khai triển Taylor khi <code>θ &lt; 1e−8</code></td>
+</tr>
+<tr>
+<td>Test thời gian ns thất bại</td>
+<td>Nhầm đơn vị</td>
+<td>Phát hiện bằng <code>span / chu kỳ</code>: lớn hơn ~1000 ⇒ ns</td>
+</tr>
+<tr>
+<td><code>absolute_times</code> nhầm offset và tuyệt đối</td>
+<td>Ngưỡng so với <code>header.stamp</code></td>
+<td>Offset ≈ 0 so với <code>stamp</code>; tuyệt đối cùng cỡ <code>stamp</code></td>
+</tr>
+<tr>
+<td>Điểm NaN làm hỏng thống kê</td>
+<td>Không lọc trước khi tính <code>r</code></td>
+<td><code>math.isfinite</code> trước, đếm vào <code>n_invalid</code></td>
+</tr>
+<tr>
+<td>Số điểm khác nhau giữa các scan</td>
+<td>Driver bỏ điểm không hợp lệ</td>
+<td>Kiểm tra <code>is_dense</code>, <code>width</code>; không giả định chỉ số cột cố định</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>deskew.py</code> và kết quả <code>python3 test_deskew.py -v</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng méo (bước 4) và ghi chú gốc thời gian (bước 5c).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng sai số SLERP so với twist (bước 6).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng trường và thống kê thời gian của LiDAR thật, ảnh <code>rviz2</code> (bước 7) — một phần của <strong>báo cáo hiệu chuẩn cảm biến</strong> (M02).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang trong <code>02-lidar-visual-lio/notes/</code>: những rủi ro dữ liệu LiDAR trên profile của bạn và kiểm tra bạn sẽ đưa vào khởi động hệ thống.</li>
+</ul>
+
+</body>
+</html>

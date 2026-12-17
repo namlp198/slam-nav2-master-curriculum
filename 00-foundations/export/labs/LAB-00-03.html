@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-00-03 [P] — Bộ tích phân dead-reckoning cho Platform Profile của bạn và so sánh với một lớp khác</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-00-03-p--bộ-tích-phân-dead-reckoning-cho-platform-profile-của-bạn-và-so-sánh-với-một-lớp-khác">LAB-00-03 [P] — Bộ tích phân dead-reckoning cho Platform Profile của bạn và so sánh với một lớp khác</h1>
+<blockquote>
+<p><strong>Module:</strong> M00 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/0.3-xac-suat-va-uoc-luong.html">0.3</a>, <a href="../lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a> · <strong>Thời lượng:</strong> 4–6 giờ (mô phỏng); +2–3 giờ nếu có robot thật</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Cài đặt bộ tích phân dead-reckoning (so sánh cung tròn chính xác với Euler) cho Hồ sơ Nền tảng chính của bạn và so sánh độ trôi quỹ đạo dưới nhiễu tổng hợp với một lớp cơ cấu di chuyển thứ hai <em>(tích lũy vào Dự án P01)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Cài đặt mô hình chuyển động và bộ tích phân odometry cho <strong>profile chính</strong> của bạn (P-DD, P-SS, P-AK, P-OM hoặc P-LG), so sánh ba phương pháp tích phân (Euler, điểm giữa, cung tròn), định lượng ảnh hưởng của sai số hệ thống và ngẫu nhiên, đối chiếu với <strong>một lớp khác</strong> (ví dụ vi sai so với Ackermann), và kiểm chứng covariance odometry giải tích bằng Monte Carlo.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile chính / phụ</td>
+<td><em>điền (ví dụ P-SS / P-AK)</em></td>
+</tr>
+<tr>
+<td>Tham số lấy từ profile</td>
+<td>bán kính bánh <code>r</code>, track <code>b</code>, <code>χ</code> (skid-steer), khoảng trục <code>L</code>, <code>δ_max</code> (Ackermann), <code>lxy</code> (mecanum)</td>
+</tr>
+<tr>
+<td>OS / Python</td>
+<td>Ubuntu 24.04, Python ≥ 3.10 (chỉ thư viện chuẩn; matplotlib tùy chọn để vẽ)</td>
+</tr>
+<tr>
+<td>Robot thật (tùy chọn)</td>
+<td>ROS 2 Jazzy, <code>/odom</code> hoặc encoder thô</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mô phỏng không cần phần cứng. Phần 6.7 (hiệu chuẩn thực tế) cần robot có encoder, thước cuộn ≥ 5 m và băng keo đánh dấu sàn.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/curriculum/00-foundations/implementations/lab-00-03<span class="w">     </span><span class="c1"># test_deadreck.py đã có sẵn</span>
+<span class="c1"># Bạn tạo deadreck.py trong thư mục này; test là đặc tả nghiệm thu.</span>
+python3<span class="w"> </span>test_deadreck.py
+</code></pre>
+<p>Chỉ xem <code>../reference/lab-00-03/deadreck.py</code> sau khi tự làm. Lấy tham số hình học từ <code>platform/profile.yaml</code> (ghi lại giá trị đã dùng ở mục 2).</p>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<ul>
+<li>Mô phỏng: quỹ đạo lệnh <code>circle</code> (bán kính 2 m), <code>square</code> (cạnh 4 m) và <code>figure8</code>, do <code>command(profile, t)</code> sinh.</li>
+<li>Robot thật (6.7): log encoder hoặc bag <code>/odom</code> của lần chạy hiệu chuẩn (đặt tên theo quy ước ở LAB-00-05).</li>
+</ul>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đặc tả API</strong> (<code>deadreck.py</code>; hàm và lớp theo test):</p>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wrap(a)</code></td>
+<td>Đưa góc về <code>(−π, π]</code></td>
+</tr>
+<tr>
+<td><code>step_euler / step_midpoint / step_exact (p, vx, vy, wz, dt)</code></td>
+<td>Tích phân một bước; <code>p = (x, y, θ)</code>; <code>step_exact</code> là cung tròn (<code>Exp</code> trên SE(2)), xử lý `</td>
+</tr>
+<tr>
+<td><code>DiffDrive(r, b, chi)</code></td>
+<td><code>inverse(vx, vy, wz) → (ωL, ωR)</code>, <code>forward(ωL, ωR) → (vx, vy, wz)</code>; <code>chi &gt; 1</code> cho skid-steer</td>
+</tr>
+<tr>
+<td><code>Ackermann(L, delta_max)</code></td>
+<td><code>r_min</code>, <code>inverse</code> (ném <code>ValueError</code> khi <code>vx ≈ 0</code> hoặc <code>δ &gt; δ_max</code>), <code>forward(v, δ)</code></td>
+</tr>
+<tr>
+<td><code>Mecanum(r, lxy)</code></td>
+<td><code>inverse</code>/<code>forward</code> cho 4 bánh (FL, FR, RL, RR)</td>
+</tr>
+<tr>
+<td><code>simulate(model, profile, T, dt, integrator, wheel_err, noise, seed)</code></td>
+<td>Trả <code>(đường thật, đường dead-reckoning)</code>; <code>wheel_err = (kL, kR)</code> là sai số hệ thống nhân vào tốc độ bánh; <code>noise</code> là sai số ngẫu nhiên tương đối</td>
+</tr>
+<tr>
+<td><code>pose_error(a, b)</code></td>
+<td>`(sai số vị trí,</td>
+</tr>
+<tr>
+<td><code>analytic_cov</code>, <code>monte_carlo_cov</code></td>
+<td>Covariance <code>(x, y, θ)</code> giải tích (<code>F_x</code>, <code>F_Δ</code>, bài 0.4 mục 4.9) và bằng mẫu</td>
+</tr>
+</tbody>
+</table>
+<p>Với profile <strong>không</strong> có sẵn lớp (P-LG): dùng <code>Mecanum</code>-kiểu holonomic với lệnh <code>(vx, vy, wz)</code> trực tiếp (không có bánh), tích phân bằng <code>step_exact</code>, và mô hình nhiễu theo vận tốc thân; ghi rõ giả định trong báo cáo.</p>
+<p><strong>Bước 2 — Chạy test.</strong> <code>python3 test_deadreck.py -v</code> phải qua toàn bộ trước khi làm tiếp.</p>
+<p><strong>Bước 3 — So sánh phương pháp tích phân.</strong> Cho <code>circle</code>, <code>T = 80 s</code>, không nhiễu, với <code>dt ∈ {0.5, 0.2, 0.1, 0.05, 0.02, 0.01}</code>: sai số vị trí cuối của <code>euler</code>, <code>midpoint</code>, <code>exact</code> so với đường thật (đường thật tính bằng <code>exact</code> với <code>dt = 0.001</code>). Lập bảng và vẽ log-log; xác nhận bậc hội tụ: Euler ~ <code>dt</code>, midpoint ~ <code>dt²</code>, exact ≈ 0.</p>
+<p><strong>Bước 4 — Sai số hệ thống.</strong> Với <code>wheel_err = (1.0, 1.01)</code> (bánh phải lớn hơn 1%), chạy <code>circle</code> và <code>square</code> (với profile hỗ trợ), <code>T = 80 s</code>. Vẽ <strong>sai số hướng và sai số vị trí theo quãng đường đã đi</strong>. Kiểm tra dự đoán bài 0.4 mục 4.8: <code>Δθ ≈ ε·s/b</code> (<code>ε = 1%</code>). Ước lượng <code>ε</code> ngược từ dữ liệu.</p>
+<p><strong>Bước 5 — Sai số ngẫu nhiên và so sánh hai lớp.</strong></p>
+<ul>
+<li>Với <code>noise ∈ {0.005, 0.01, 0.02}</code> và seed <code>0…29</code> (30 lần), <code>circle</code>: báo cáo trung bình và độ lệch chuẩn của sai số vị trí cuối; vẽ phân tán điểm cuối (<code>x</code>, <code>y</code>) của 30 lần.</li>
+<li><strong>So với lớp phụ</strong> (ví dụ <code>DiffDrive</code> vs <code>Ackermann(L=0.6, δ_max=30°)</code>) trên cùng <code>circle</code>: ghi <code>R_min</code> và kiểm tra <code>circle</code> (R = 2 m) khả thi cho Ackermann. Thử <code>square</code>: <code>Ackermann.inverse</code> phải ném <code>ValueError</code> ở đoạn quay tại chỗ. Ghi kết luận về kiểu quỹ đạo mà từng lớp thực hiện được, và đề xuất quỹ đạo thay thế (cua bán kính ≥ <code>R_min</code>, K-turn) cho lớp hạn chế.</li>
+<li>Với skid-steer: lặp bước 4 với <code>chi</code> đúng (ví dụ 1.6) và <code>chi</code> dùng sai (1.0) để thấy sai số hướng khi quay.</li>
+</ul>
+<p><strong>Bước 6 — Covariance giải tích vs Monte Carlo.</strong> Với <code>DiffDrive</code>, lệnh <code>(0.5 m/s, 0.15 rad/s)</code>, <code>dt = 0.1</code>, 100 bước, <code>kR = kL = 1e−3 m</code>:</p>
+<ol>
+<li><code>P_giải_tích = analytic_cov(...)</code>.</li>
+<li><code>P_mẫu = monte_carlo_cov(..., n = 3000)</code>.</li>
+<li>So sánh đường chéo, tương quan <code>x–y</code>, và ellipse 95% (vẽ nếu có matplotlib).</li>
+</ol>
+<p>Kỳ vọng: sai lệch tương đối trên đường chéo ≤ 15%. Thử <code>n = 200, 1000, 5000</code> để thấy độ nhiễu của mẫu. Tăng góc quay (<code>wz = 0.6</code>) và quan sát khi nào tuyến tính hóa bắt đầu kém (bài 0.3, mục 4.6).</p>
+<p><strong>Bước 7 — Hiệu chuẩn thực tế (tùy chọn, robot thật).</strong> Thực hiện <strong>hai</strong> phép thử đơn giản trên sàn phẳng, mỗi phép 5 lần:</p>
+<ol>
+<li><em>Đi thẳng 5 m</em> (đánh dấu băng keo): so quãng đường thật với odometry → hệ số quãng đường <code>s_odo/s_thật</code>.</li>
+<li><em>Quay tại chỗ 10 vòng</em> (đánh dấu hướng ban đầu): so góc thật (số vòng thực khi trở về dấu) với odometry → <code>b_eff</code> hoặc <code>χ</code>.</li>
+</ol>
+<p>Sau đó (nếu có thời gian) làm UMBmark rút gọn: đi vuông 4 m × 4 m theo chiều kim đồng hồ 5 vòng và ngược chiều 5 vòng, ghi vị trí cuối từng chiều. Cập nhật <code>wheel_radius</code>, <code>wheel_separation</code> hoặc <code>wheel_separation_multiplier</code> trong cấu hình <code>ros2_control</code>; lặp lại để xác nhận cải thiện. Ghi <strong>điều kiện</strong> (mặt sàn, tải, tốc độ) vì hệ số thay đổi theo chúng.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Test qua toàn bộ; bảng hội tụ ở bước 3 đúng bậc.</li>
+<li>Đồ thị sai số theo quãng đường cho thấy sai số hướng tăng tuyến tính, sai số vị trí tăng nhanh hơn.</li>
+<li>So sánh hai lớp có kết luận cụ thể về quỹ đạo khả thi.</li>
+<li>Covariance giải tích khớp Monte Carlo trong ngưỡng.</li>
+<li>Ghi chú ≤ 1 trang: tham số nào bạn tin nhất/ít tin nhất cho robot của mình và vì sao; chỗ nào cần IMU (đặc biệt P-SS).</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hội tụ midpoint vs Euler</td>
+<td>Bước 3, hệ số góc log-log</td>
+<td>midpoint ≈ 2, Euler ≈ 1 (±0.3)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>step_exact</code> so với đường thật</td>
+<td><code>dt = 0.1</code>, không nhiễu</td>
+<td>≤ 1e−9 m</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số hướng do 1% lệch bánh</td>
+<td>Bước 4</td>
+<td>khớp <code>ε·s/b</code> trong ±10%</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số vị trí cuối, noise = 0.01</td>
+<td>30 lần (seed 0–29)</td>
+<td>báo cáo trung bình ± độ lệch chuẩn</td>
+<td></td>
+</tr>
+<tr>
+<td>Đường chéo <code>P</code> giải tích vs MC</td>
+<td>Bước 6, <code>n = 3000</code></td>
+<td>≤ 15%</td>
+<td></td>
+</tr>
+<tr>
+<td>(Robot thật) hệ số quãng đường / <code>b_eff</code></td>
+<td>Bước 7, 5 lần</td>
+<td>báo cáo trung bình, độ lệch chuẩn</td>
+<td></td>
+</tr>
+<tr>
+<td>(Robot thật) sai số vị trí sau hiệu chuẩn</td>
+<td>Lặp bước 7</td>
+<td>giảm so với trước</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sai số <code>exact</code> ≠ 0 khi không nhiễu</td>
+<td>Đường thật cũng dùng <code>dt</code> thô hoặc tích phân khác loại</td>
+<td>Đường thật dùng <code>exact</code>; kiểm tra <code>wrap</code> và Taylor ở <code>wz → 0</code></td>
+</tr>
+<tr>
+<td>Quỹ đạo xoắn ốc khi chỉ đi thẳng</td>
+<td>Dấu <code>ωL</code>/<code>ωR</code> hoặc chiều quay đảo</td>
+<td>Kiểm tra <code>forward(inverse(v)) = v</code></td>
+</tr>
+<tr>
+<td><code>Ackermann.inverse</code> ném lỗi với <code>circle</code></td>
+<td><code>R = 2 m</code> nhưng <code>L</code>/<code>δ_max</code> quá lớn</td>
+<td>In <code>r_min</code>; chỉnh tham số theo profile</td>
+</tr>
+<tr>
+<td>Covariance MC lệch nhiều so với giải tích</td>
+<td>Dùng Euler trong MC, hoặc <code>k</code> hai bánh khác nhau, hoặc <code>Σ_Δ</code> dùng đơn vị sai</td>
+<td>Dùng midpoint; <code>k</code> đơn vị m; kiểm tra Jacobian bằng sai phân hữu hạn</td>
+</tr>
+<tr>
+<td>Sai số robot thật không giảm sau hiệu chuẩn</td>
+<td>Hiệu chuẩn trên sàn khác, tải khác; <code>χ</code> phụ thuộc địa hình</td>
+<td>Lặp trên đúng điều kiện vận hành; ghi điều kiện</td>
+</tr>
+<tr>
+<td>Skid-steer: yaw odometry vẫn tệ</td>
+<td>Encoder không đo được trượt</td>
+<td>Dùng gyro làm nguồn yaw chính (M04)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>deadreck.py</code> (và script thí nghiệm/đồ thị), kết quả <code>python3 test_deadreck.py -v</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng và đồ thị bước 3–6, bảng mục 8 đã điền.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh hai lớp (profile chính vs phụ) kèm kết luận về quỹ đạo khả thi.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> (Robot thật) số liệu hiệu chuẩn và cấu hình đã cập nhật, ghi điều kiện thí nghiệm.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cập nhật <code>platform/profile-sheet.md</code> mục 5 (nguồn odometry và đặc tính sai số kỳ vọng) bằng số đo của bạn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang trong <code>00-foundations/notes/</code>.</li>
+</ul>
+
+</body>
+</html>

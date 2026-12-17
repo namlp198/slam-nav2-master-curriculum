@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-05-03 — Tính chi phí vượt địa hình từ độ dốc, độ gồ ghề và độ cao bậc</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-05-03--tính-chi-phí-vượt-địa-hình-từ-độ-dốc-độ-gồ-ghề-và-độ-cao-bậc">LAB-05-03 — Tính chi phí vượt địa hình từ độ dốc, độ gồ ghề và độ cao bậc</h1>
+<blockquote>
+<p><strong>Module:</strong> M05 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/5.2-bieu-dien-dia-hinh.html">5.2</a>, <a href="../lessons/5.5-kha-nang-vuot-dia-hinh-theo-lop-chuyen-dong.html">5.5</a>, <a href="../lessons/5.4-noi-dia-hinh-voi-nav2.html">5.4</a>, <a href="LAB-05-02.html">LAB-05-02</a> · <strong>Thời lượng:</strong> 6–10 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>traversability.py</code>, 18 test) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Giá trị <code>PROFILES</code> là <strong>điểm xuất phát minh họa</strong>; thí nghiệm xác nhận giới hạn trên robot thật (bước 6–7) chưa được tác giả chạy thử.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Tính toán các lớp chỉ số vượt địa hình (độ dốc, chiều cao bậc, độ nhám, độ tin cậy vùng khuất) hiệu chỉnh đúng theo ngưỡng cơ học của Hồ sơ Nền tảng <em>(tích lũy vào Dự án P10)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Từ lưới độ cao tính <strong>độ dốc, độ cao bậc, độ gồ ghề</strong> (xử lý ô chưa biết và biên), ánh xạ sang <strong>chi phí vượt địa hình</strong> theo profile (lethal khi vượt giới hạn, chi phí <code>w²</code> khi gần giới hạn), xử lý độ tin cậy, chuyển sang byte costmap và hệ số tốc độ; rồi <strong>hiệu chuẩn giới hạn của robot bạn bằng thí nghiệm</strong> và kiểm chứng bản đồ chi phí trên địa hình thật.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>Lưới độ cao</td>
+<td><em>từ LAB-05-02 (độ phân giải, tin cậy)</em></td>
+</tr>
+<tr>
+<td>Giới hạn robot <code>θ_max, s_max, ρ_max</code></td>
+<td><em>thông số nhà sản xuất + thí nghiệm</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: Python. Phần thật: ván dốc/bậc đo được, dây an toàn/E-stop, nơi thử an toàn, IMU/dòng điện ghi nhật ký.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">05</span>-advanced-navigation/implementations/lab-05-03<span class="w">   </span><span class="c1"># test_traversability.py (đặc tả); bạn viết traversability.py</span>
+python3<span class="w"> </span>test_traversability.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-05-03/traversability.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p>Lưới <code>h[j][i]</code> (m; <code>None</code> = chưa biết) và độ phân giải <code>res</code>. Test dựng mặt phẳng nghiêng 10°/15°, bậc 0.12 m, mô đất 0.1 m, ô chưa biết. Dữ liệu thật: lưới từ LAB-05-02.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Độ dốc.</strong> <code>slope_map(h, res)</code>: sai phân trung tâm <code>((h_{i+1} − h_{i−1})/2r)</code>; một phía khi thiếu lân cận; <code>None</code> khi không có; <code>atan(√(gx²+gy²))</code> độ. Kiểm: mặt phẳng 10° cho 10° ở <strong>mọi</strong> ô kể cả biên.</p>
+<p><strong>Bước 2 — Bậc.</strong> <code>step_map(h)</code>: lớn nhất <code>|h − h_lân_cận_4|</code>; vỉa 0.12 m cho <code>0.12</code> ở cả hai ô sát mép, 0 xa mép.</p>
+<p><strong>Bước 3 — Gồ ghề.</strong> <code>roughness_map(h)</code>: <code>|h − trung_bình_lân_cận_8|</code> (≥ 3 lân cận, nếu không <code>None</code>); 0 trên mặt phẳng/dốc đều; mô đất 0.1 m ⇒ 0.1 tại đỉnh, <code>0.1/8</code> ở ô kề.</p>
+<p><strong>Bước 4 — Chi phí.</strong> <code>PROFILES</code> (5 profile × <code>max_slope, max_step, max_rough</code>); <code>cost_cell(slope, step, rough, prof)</code>: <code>w = max(tỉ số)</code>; <code>w ≥ 1</code> ⇒ <code>LETHAL</code>; còn lại <code>w²</code>; đầu vào <code>None</code> ⇒ <code>None</code>. <code>cost_grid(h, res, prof)</code>: ô chưa biết giữ <code>None</code>; biên thiếu gồ ghề thì bỏ thành phần đó. Kiểm so sánh profile: dốc 15° lethal với P-DD, không với P-SS/P-LG; bậc 0.10 m lethal với P-DD/P-AK/P-OM, không với P-LG.</p>
+<p><strong>Bước 5 — Cầu nối Nav2.</strong> <code>to_costmap_byte(c)</code>: <code>None→255</code>, lethal <code>→254</code>, còn lại <code>int(252c)</code> kẹp 252; <code>blend_confidence(c, conf, unknown_cost)</code>; <code>speed_factor(c, f_min)</code> (1 → <code>f_min</code> → 0 ở lethal; <code>None → 0.3</code>). Đây là <strong>đặc tả</strong> cho lớp costmap C++ ở LAB-05-04.</p>
+<p><strong>Bước 6 — Thí nghiệm xác nhận giới hạn (robot thật).</strong> Quy trình bài 5.5 mục 4.4: ván dốc 5° → 30° (bước 2–3°), bậc 1 → tăng dần; ≥ 5 lần mỗi mức; ghi chạy được/trượt/kẹt, dòng điện, rung IMU; điều kiện (mặt, tải). Xác định <code>θ_obs</code>, <code>s_obs</code>; đặt <code>θ_max = k_s·θ_obs</code> (<code>k_s = 0.6–0.8</code>). Lặp ít nhất 2 mặt (khô/ướt hoặc nhựa/cỏ). Điền bảng <code>capabilities</code>.</p>
+<p><strong>Bước 7 — Bản đồ chi phí thật.</strong> Áp dụng giới hạn vào lưới độ cao của khu thử (có dốc/vỉa/hố): vẽ bản đồ chi phí; liệt kê ô lethal/chi phí cao/chưa biết; đối chiếu bằng mắt với địa hình: có ô nguy hiểm bị coi là tự do (âm tính giả) hoặc ô an toàn bị chặn (dương tính giả)? Tỷ lệ theo ≥ 30 ô được gán nhãn tay.</p>
+<p><strong>Bước 8 — Độ nhạy.</strong> Thay nhiễu độ cao (0.01→0.05 m), <code>res</code> (0.1→0.5 m), <code>k_s</code>: theo dõi tỉ lệ lethal, độ dốc sai do nhiễu (<code>σ_θ ≈ σ_z/r</code>). Đề xuất làm mượt/giữ tối thiểu nhiều khung.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_traversability.py</code> → <code>OK</code> (18 test).</li>
+<li>Bảng <code>capabilities</code> của robot (có điều kiện đo) và bản đồ chi phí khu thử với tỉ lệ sai gán nhãn.</li>
+<li>Đặc tả chuyển đổi chi phí → byte/tốc độ cho LAB-05-04.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_traversability.py</code></td>
+<td>18/18</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ dốc mặt phẳng 10°</td>
+<td>Bước 1</td>
+<td>sai ≤ 10⁻⁶°</td>
+<td></td>
+</tr>
+<tr>
+<td>Phân biệt profile</td>
+<td>Bước 4</td>
+<td>đúng bảng so sánh</td>
+<td></td>
+</tr>
+<tr>
+<td>Giới hạn xác nhận</td>
+<td>Bước 6, ≥ 5 lần/mức</td>
+<td>có <code>θ_max, s_max</code> kèm điều kiện</td>
+<td></td>
+</tr>
+<tr>
+<td>Âm tính giả (nguy hiểm → tự do)</td>
+<td>Bước 7, ≥ 30 ô</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>Dương tính giả</td>
+<td>Bước 7</td>
+<td>báo cáo</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ nhạy nhiễu</td>
+<td>Bước 8</td>
+<td>bảng <code>σ_θ</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Biên toàn lethal</td>
+<td>Thiếu lân cận bị coi là bậc lớn</td>
+<td>Sai phân một phía, bỏ lân cận <code>None</code></td>
+</tr>
+<tr>
+<td>Dốc nhỏ cũng lethal</td>
+<td>Nhiễu → gradient lớn</td>
+<td>Làm mượt; tăng <code>res</code></td>
+</tr>
+<tr>
+<td>Hố coi là tự do</td>
+<td>Ô chưa biết mặc định 0</td>
+<td>Giữ <code>None</code>; 255</td>
+</tr>
+<tr>
+<td>Giới hạn quá lạc quan</td>
+<td>Không biên an toàn</td>
+<td><code>k_s</code>; thí nghiệm mặt trơn</td>
+</tr>
+<tr>
+<td>Chi phí không đơn điệu</td>
+<td>Dùng tổng/hiệu</td>
+<td><code>max</code> và <code>w²</code></td>
+</tr>
+<tr>
+<td>Lethal khắp nơi</td>
+<td>Giới hạn quá chặt</td>
+<td>Xem phân bố; hiệu chuẩn lại</td>
+</tr>
+<tr>
+<td>Số đo không lặp lại</td>
+<td>Không ghi điều kiện</td>
+<td>Bảng theo điều kiện</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>traversability.py</code> qua test (18/18).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng <code>capabilities</code> (giá trị, điều kiện, bằng chứng) và đóng góp sổ mối nguy T1.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bản đồ chi phí khu thử và bảng sai gán nhãn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng độ nhạy (bước 8).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: các điều costmap 2D không biểu diễn được cho robot của bạn (bài 5.5 mục 4.5).</li>
+</ul>
+
+</body>
+</html>

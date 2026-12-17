@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1.3 — Ước lượng trên manifold</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-13--ước-lượng-trên-manifold">Bài 1.3 — Ước lượng trên manifold</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Thời lượng gợi ý:</strong> 7–9 giờ (đọc 2 giờ, dẫn xuất 3 giờ, kiểm chứng số 2–3 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 1.3 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.2-hinh-hoc-3d-va-nhom-lie-gioi-thieu.html">0.2</a>, <a href="1.2-loc-bayes.html">1.2</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-01-03.html">LAB-01-03</a>, <a href="../labs/LAB-01-05.html">LAB-01-05</a>, <a href="../labs/LAB-01-07.html">LAB-01-07 ☆</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Bộ lọc và bộ tối ưu của bài 1.2 và 1.4 dùng phép cộng <code>x + δx</code>, Jacobian và covariance. Nhưng hướng của robot <strong>không sống trong không gian vector</strong>: <code>R₁ + R₂</code> không phải phép quay, trung bình cộng hai góc yaw <code>179°</code> và <code>−179°</code> cho <code>0°</code> (sai hoàn toàn, đúng là <code>±180°</code>), và cộng nhiễu vào 4 phần tử của quaternion làm mất ràng buộc <code>‖q‖ = 1</code>.</p>
+<p>Bài này cho bộ công cụ thống nhất để làm ước lượng đúng trên SO(3) và SE(3): đại số Lie (không gian tiếp tuyến là không gian vector 3 hoặc 6 chiều), ánh xạ mũ/logarit, hai kiểu nhiễu (trái, phải) cùng Jacobian, toán tử <code>⊞/⊟</code>, và cách biểu diễn covariance trên manifold. Đây là nền tảng toán của ESKF/IEKF trong LIO (bài 1.2), preintegration (bài 1.5) và tối ưu pose graph (bài 1.4, 1.6).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết <code>Exp</code>, <code>Log</code>, <code>hat</code>, <code>vee</code> cho SO(3) và SE(3) và kiểm chứng chúng bằng số.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt nhiễu <strong>phải</strong> (cục bộ) và <strong>trái</strong> (toàn cục), chuyển giữa chúng bằng ma trận adjoint.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính Jacobian của <code>R p</code> và của hợp thành theo nhiễu trái/phải; hiểu Jacobian trái/phải <code>J_l</code>, <code>J_r</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Định nghĩa và dùng <code>⊞</code> (boxplus) và <code>⊟</code> (boxminus); áp dụng cho cập nhật bộ lọc và tối ưu.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Biểu diễn covariance của tư thế trên manifold và đổi hệ quy chiếu của nó.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính trung bình và sai số của phép quay đúng cách; không dùng Euler.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Kiểm tra Jacobian trên manifold bằng sai phân hữu hạn.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.2 (SO(3), SE(3), Exp/Log mức khái niệm, Rodrigues), bài 0.3 (covariance, <code>JΣJᵀ</code>), bài 1.2 (ESKF).</li>
+<li>Đạo hàm riêng, ma trận phản đối xứng <code>[·]×</code> (bài 0.1).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học">4. Giải thích toán học</h2>
+<h3 id="41-nhóm-lie-và-đại-số-lie">4.1 Nhóm Lie và đại số Lie</h3>
+<p>Nhóm Lie <code>G</code> là nhóm đồng thời là đa tạp trơn. Tại phần tử đơn vị, <strong>không gian tiếp tuyến</strong> là đại số Lie <code>𝔤</code>, một không gian vector (đẳng cấu với <code>ℝⁿ</code>, <code>n</code> = số bậc tự do). Hai ánh xạ nối chúng:</p>
+<pre><code>Exp : ℝⁿ → G          (đại số → nhóm)        Log : G → ℝⁿ        (nhóm → đại số)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Nhóm</th>
+<th style="text-align:right"><code>n</code></th>
+<th>Phần tử</th>
+<th>Tham số tiếp tuyến</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SO(2)</td>
+<td style="text-align:right">1</td>
+<td>quay phẳng</td>
+<td><code>θ</code></td>
+</tr>
+<tr>
+<td>SE(2)</td>
+<td style="text-align:right">3</td>
+<td><code>(R, t)</code>, <code>T ∈ ℝ³ˣ³</code></td>
+<td><code>(ρ_x, ρ_y, θ)</code></td>
+</tr>
+<tr>
+<td>SO(3)</td>
+<td style="text-align:right">3</td>
+<td><code>R</code>, <code>RᵀR = I</code></td>
+<td><code>ω ∈ ℝ³</code> (vector quay, <code>θ = ‖ω‖</code>)</td>
+</tr>
+<tr>
+<td>SE(3)</td>
+<td style="text-align:right">6</td>
+<td><code>(R, t)</code>, <code>T ∈ ℝ⁴ˣ⁴</code></td>
+<td><code>ξ = (ρ, ω) ∈ ℝ⁶</code></td>
+</tr>
+</tbody>
+</table>
+<p>Quy ước thứ tự <code>(ρ, ω)</code> (tịnh tiến trước, quay sau) dùng ở đây; một số thư viện (GTSAM) dùng <code>(ω, ρ)</code>. <strong>Luôn kiểm tra thứ tự khi đổi thư viện.</strong></p>
+<h3 id="42-so3-hat-vee-exp-log">4.2 SO(3): hat, vee, Exp, Log</h3>
+<pre><code>        ⎡  0  −ω₃   ω₂ ⎤
+[ω]× =  ⎢  ω₃   0  −ω₁ ⎥   (hat)         vee([ω]×) = ω
+        ⎣ −ω₂  ω₁    0 ⎦
+
+Exp(ω) = I + (sin θ / θ) [ω]× + ((1 − cos θ) / θ²) [ω]×²,           θ = ‖ω‖     (Rodrigues)
+Log(R) = (θ / (2 sin θ)) (R − Rᵀ)^∨,      θ = arccos( (tr R − 1) / 2 )
+</code></pre>
+<p>Khi <code>θ → 0</code>: dùng khai triển Taylor (<code>sin θ/θ ≈ 1 − θ²/6</code>, <code>(1−cos θ)/θ² ≈ 1/2 − θ²/24</code>, <code>Log(R) ≈ ½ (R − Rᵀ)^∨</code>) để tránh chia cho 0. Khi <code>θ → π</code>: công thức <code>Log</code> ở trên không ổn định, lấy trục từ trị riêng ứng với <code>+1</code> của <code>R</code>.</p>
+<p><strong>Ví dụ.</strong> <code>ω = (0, 0, π/2)</code>: <code>[ω]× = (π/2)·E₃</code> với <code>E₃ = [[0,−1,0],[1,0,0],[0,0,0]]</code>, <code>θ = π/2</code>, <code>sin θ / θ = 2/π</code>, <code>(1 − cos θ)/θ² = 4/π²</code>; <code>E₃² = diag(−1,−1,0)</code>:</p>
+<pre><code>Exp(ω) = I + (2/π)(π/2)E₃ + (4/π²)(π²/4) E₃² = I + E₃ + E₃² = [[0,−1,0],[1,0,0],[0,0,1]] = R_z(90°)
+</code></pre>
+<p>đúng với phép quay 90° quanh z (bài 0.2).</p>
+<p>Tính chất cần nhớ:</p>
+<pre><code>Exp(ω)ᵀ = Exp(−ω),      R [ω]× Rᵀ = [Rω]×,      Exp(Rω) = R Exp(ω) Rᵀ
+R Exp(δ) = Exp(R δ) R          (đổi nhiễu phải ↔ trái bằng R: Ad_R = R)
+</code></pre>
+<h3 id="43-se3-exp-và-log">4.3 SE(3): Exp và Log</h3>
+<pre><code>ξ = (ρ, ω):   Exp(ξ) = ⎡ Exp(ω)   V ρ ⎤       V = I + ((1 − cos θ)/θ²) [ω]× + ((θ − sin θ)/θ³) [ω]×²   (= J_l(ω))
+                       ⎣   0ᵀ       1  ⎦
+Log(T):       ω = Log(R),  ρ = V⁻¹ t
+</code></pre>
+<p><code>V ρ</code> khác <code>ρ</code>: <code>ρ</code> là <em>vận tốc tịnh tiến</em> trong khi robot đang quay (cung xoắn ốc), <code>t</code> là <em>vị trí</em> sau chuyển động. Chỉ khi <code>ω = 0</code> thì <code>t = ρ</code>. Đây là cùng ý với cung tròn chính xác của bài 0.4 mục 4.3 (SE(2) <code>Exp</code>).</p>
+<p><strong>Adjoint của SE(3)</strong> (đổi nhiễu trái ↔ phải của tư thế, thứ tự <code>(ρ, ω)</code>):</p>
+<pre><code>Ad_T = ⎡ R   [t]× R ⎤        T Exp(ξ) = Exp(Ad_T ξ) T
+       ⎣ 0     R    ⎦
+</code></pre>
+<h3 id="44-nhiễu-trái-và-phải-jacobian">4.4 Nhiễu trái và phải; Jacobian</h3>
+<p>Có hai cách nhiễu hóa một phép quay (tương tự cho tư thế):</p>
+<pre><code>Phải (cục bộ, body frame):   R&#x27; = R · Exp(δ)         δ biểu diễn trong frame của vật
+Trái (toàn cục, world):      R&#x27; = Exp(δ) · R         δ biểu diễn trong frame cố định
+</code></pre>
+<p>Quan hệ: <code>R Exp(δ_r) = Exp(R δ_r) R</code> ⇒ <code>δ_l = R δ_r</code>, <code>Σ_l = R Σ_r Rᵀ</code>.</p>
+<p><strong>Jacobian của hành động lên điểm</strong> (cực kỳ hay dùng trong ICP, preintegration, ESKF):</p>
+<pre><code>Nhiễu phải:   ∂(R p)/∂δ_r = −R [p]×          vì  R Exp(δ) p ≈ R (p + δ × p) = R p − R [p]× δ
+Nhiễu trái:   ∂(R p)/∂δ_l = −[R p]×          vì  Exp(δ) R p ≈ R p + δ × (R p) = R p − [R p]× δ
+</code></pre>
+<p>(Hai kết quả khớp nhau theo <code>δ_l = R δ_r</code>: <code>−[Rp]× R = −R [p]×</code>.)</p>
+<p><strong>Jacobian trái/phải</strong> <code>J_l(ω)</code>, <code>J_r(ω)</code> mô tả <code>Exp</code> của tổng khi một thành phần nhỏ:</p>
+<pre><code>Exp(ω + δ) ≈ Exp(ω) · Exp( J_r(ω) δ )  ≈  Exp( J_l(ω) δ ) · Exp(ω)
+J_l(ω) = I + ((1 − cos θ)/θ²) [ω]× + ((θ − sin θ)/θ³) [ω]×²,     J_r(ω) = J_l(−ω) = J_l(ω)ᵀ
+</code></pre>
+<p><code>J_l(ω) ≈ I + ½[ω]×</code>, <code>J_r(ω) ≈ I − ½[ω]×</code> khi <code>ω</code> nhỏ. Khi nào cần: lấy đạo hàm của <code>Log</code> hay của <code>Exp</code> theo tham số tiếp tuyến (preintegration bài 1.5; tối ưu có biến là vector quay).</p>
+<p><strong>Hợp thành</strong> (xấp xỉ bậc nhất, công thức BCH): <code>Exp(a) Exp(b) ≈ Exp(a + J_l(a)⁻¹ b)</code> khi <code>b</code> nhỏ; <code>Exp(a) Exp(b) ≈ Exp(b + J_r(b)⁻¹ a)</code> khi <code>a</code> nhỏ.</p>
+<h3 id="45-boxplus-và-boxminus">4.5 Boxplus và boxminus</h3>
+<p>Ý tưởng chung: một <strong>retraction</strong> biến bước nhỏ trong không gian vector thành di chuyển trên manifold.</p>
+<pre><code>R ⊞ δ  = R · Exp(δ)               (nhiễu phải; tư thế: T ⊞ ξ = T · Exp(ξ))
+R₁ ⊟ R₂ = Log( R₂ᵀ R₁ )            (sao cho  R₂ ⊞ (R₁ ⊟ R₂) = R₁)
+</code></pre>
+<p>Trên không gian vector, <code>⊞</code> là phép <code>+</code> và <code>⊟</code> là phép <code>−</code>; thay <code>+</code>/<code>−</code> bằng <code>⊞</code>/<code>⊟</code> là cách <strong>chuyển</strong> một thuật toán vector (Kalman, Gauss–Newton) lên manifold (IKFoM, GTSAM, manif, Sophus dùng đúng cách này):</p>
+<pre><code>Cập nhật bộ lọc (ESKF):          x̂ ← x̂ ⊞ (K ν)
+Gauss–Newton trên manifold:      x ← x ⊞ δ*,   δ* giải  H δ = −b  (H, b tính bằng Jacobian theo nhiễu)
+Sai số (residual) giữa hai tư thế: e = T̂ ⊟ T_đo = Log(T_đoᵀ T̂)
+Trung bình có trọng số {R_i, w_i}: lặp  R̄ ← R̄ ⊞ ( Σ w_i (R_i ⊟ R̄) )  đến khi bước &lt; ε
+</code></pre>
+<p><strong>Ví dụ (trung bình góc).</strong> Hai góc yaw <code>R₁ = Rz(179°)</code> và <code>R₂ = Rz(−179°)</code>: trung bình cộng cho <code>0°</code>, sai. Bằng <code>⊞/⊟</code>, khởi tạo <code>R̄ = R₁</code>: <code>R₁ ⊟ R̄ = 0</code>; <code>R₂ ⊟ R̄ = Log(R̄ᵀR₂) = Log(Rz(−358°)) = Log(Rz(2°)) = 2°·ẑ</code> (góc quay được rút về <code>(−180°, 180°]</code>). Bước trung bình <code>½(0 + 2°) = 1°</code> ⇒ <code>R̄ ⊞ 1° = Rz(180°)</code>, tức trung bình đúng là <code>±180°</code>.</p>
+<h3 id="46-covariance-trên-manifold">4.6 Covariance trên manifold</h3>
+<p>Một biến ngẫu nhiên trên manifold được mô tả bởi <strong>giá trị trung bình</strong> <code>T̄ ∈ G</code> và <strong>covariance trong không gian tiếp tuyến</strong> <code>Σ ∈ ℝⁿˣⁿ</code>:</p>
+<pre><code>T = T̄ ⊞ ξ,    ξ ~ N(0, Σ)        (phải)         hoặc   T = Exp(ξ) T̄  (trái)
+</code></pre>
+<ul>
+<li><code>Σ</code> là covariance bình thường (SPD) kích thước <code>n×n</code> (3×3 cho hướng, 6×6 cho tư thế). Không còn <code>P</code> 4×4 suy biến của quaternion.</li>
+<li>Đổi nhiễu phải ↔ trái: <code>Σ_l = Ad_T Σ_r Ad_Tᵀ</code> (SE(3)) hoặc <code>Σ_l = R Σ_r Rᵀ</code> (SO(3)).</li>
+<li>Lan truyền qua hàm <code>y = g(x)</code> trên manifold: <code>Σ_y = J Σ_x Jᵀ</code> với <code>J</code> là Jacobian <strong>theo nhiễu</strong> (ví dụ <code>−R[p]×</code> ở 4.4), không theo tham số thô.</li>
+<li>Hợp thành hai tư thế bất định <code>T = T₁ T₂</code>: <code>Σ ≈ Ad_{T₂⁻¹} Σ₁ Ad_{T₂⁻¹}ᵀ + Σ₂</code> (nhiễu phải, bậc nhất, độc lập).</li>
+<li>Quy ước ROS: trong <code>PoseWithCovariance</code>, <code>6×6</code> có thứ tự <code>(x, y, z, rot_x, rot_y, rot_z)</code>, và phần quay được hiểu là xoay quanh các <strong>trục cố định</strong> (nhiễu trái/toàn cục) theo tài liệu message; nhiều package (ví dụ <code>robot_localization</code>) vẫn dùng như vậy. Khi nhận covariance từ một thư viện dùng nhiễu phải, cần đổi bằng <code>Ad</code>. Ghi quy ước vào hồ sơ khi tích hợp.</li>
+<li>Phân phối Gauss trên tiếp tuyến chỉ là &quot;Gauss trên manifold&quot; xấp xỉ; ổn khi <code>‖ξ‖ ≲ 0.5 rad</code>. Với bất định hướng lớn (khởi động, bị đẩy), xấp xỉ này kém: dùng particle hoặc khởi tạo lại.</li>
+</ul>
+<h3 id="47-kiểm-tra-jacobian-bằng-sai-phân-hữu-hạn-trên-manifold">4.7 Kiểm tra Jacobian bằng sai phân hữu hạn trên manifold</h3>
+<p>Với <code>f : G → ℝᵐ</code>, <code>J = ∂f(x ⊞ δ)/∂δ |_{δ=0}</code>; xấp xỉ cột <code>i</code>:</p>
+<pre><code>J_i ≈ [ f(x ⊞ ε e_i) − f(x ⊞ (−ε e_i)) ] / (2ε),     ε ≈ 1e−6
+</code></pre>
+<p>(Sai phân trung tâm.) Luôn kiểm tra Jacobian giải tích bằng cách này; sai số tương đối nên ≲ 1e−6. Đây là bài kiểm tra duy nhất bắt được lỗi dấu/thứ tự trái–phải, rất hay xảy ra.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
+<pre><code> IMU (ω_m, a_m) ─► tích phân danh định R̄ ← R̄ ⊞ ((ω_m − b̄) Δt)   (phép ⊞ phải)
+                  ─► dự đoán sai số δθ: P ← F P Fᵀ + Q  (P 3×3 cho hướng, trong tiếp tuyến)
+ phép đo ─► ν = z − h(x̄);  δx̂ = K ν;  x̄ ← x̄ ⊞ δx̂  (cập nhật nhân)
+ pose graph ─► e_ij = Log(Z_ijᵀ · (X_iᵀ X_j));  Gauss–Newton:  X ← X ⊞ δ
+ ROS: nav_msgs/Odometry.pose.covariance (6×6) ← Σ ở dạng nhiễu trái (trục cố định); TF/Pose ← T̄
+</code></pre>
+<p>Thư viện: <strong>Sophus</strong> (SO3/SE3), <strong>manif</strong> (<code>⊞/⊟</code>, Jacobian tự động), <strong>GTSAM</strong> (<code>Pose3</code>, <code>Rot3</code>, retraction), <strong>Ceres</strong> (<code>Manifold</code>/<code>LocalParameterization</code>), <strong>IKFoM</strong> (bộ lọc trên manifold).</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Exp(ω) = I + (sin θ/θ)[ω]× + ((1−cos θ)/θ²)[ω]×²</code></td>
+<td>Rodrigues</td>
+<td><code>θ → 0</code> chia cho 0; <code>θ → π</code> Log kém ổn định</td>
+</tr>
+<tr>
+<td><code>T ⊞ ξ = T Exp(ξ)</code>, <code>T₁ ⊟ T₂ = Log(T₂⁻¹T₁)</code></td>
+<td>Cập nhật và sai số trên manifold</td>
+<td>Trộn nhiễu trái/phải trong cùng bộ lọc</td>
+</tr>
+<tr>
+<td><code>∂(Rp)/∂δ_r = −R[p]×</code></td>
+<td>Jacobian nhiễu phải</td>
+<td>Dùng cho nhiễu trái (nên <code>−[Rp]×</code>)</td>
+</tr>
+<tr>
+<td><code>Σ_l = R Σ_r Rᵀ</code></td>
+<td>Đổi quy chiếu covariance</td>
+<td>Bỏ qua phép đổi khi trộn thư viện</td>
+</tr>
+<tr>
+<td><code>‖ξ‖</code> nhỏ</td>
+<td>Tuyến tính hóa/Gauss hợp lệ</td>
+<td>Khởi tạo hướng tệ; bất định rất lớn</td>
+</tr>
+<tr>
+<td>Thứ tự <code>(ρ, ω)</code></td>
+<td>Nhất quán của <code>Ad</code>, <code>Exp</code></td>
+<td>Đổi thư viện (GTSAM <code>(ω, ρ)</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Điều hướng phẳng dùng SE(2) (3 DoF) hoặc SO(2); chỉ cần SE(3) cho extrinsic và IMU lắp nghiêng. Cộng <code>θ</code> cần chuẩn hóa <code>wrap</code>.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Roll/pitch thường nhỏ nhưng không bằng 0 trên địa hình: nên giữ SE(3) cho hướng thân.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>SE(2) cho lập kế hoạch; ước lượng trạng thái trong LIO dùng SE(3) để tránh sai khi dốc.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>SE(2) với <code>vy</code>; hướng chỉ yaw.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>SE(3) đầy đủ, nhiễu hướng lớn (thân dao động, nghiêng nhiều): chọn nhiễu phải (cục bộ, hợp IMU), kiểm tra bất định hướng không vượt ~0.5 rad.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Đọc, so sánh với công thức ở trên, ghi vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>Sophus</strong>: <code>so3.hpp</code> (<code>exp</code>, <code>log</code>, <code>hat</code>, <code>vee</code>, <code>leftJacobian</code>), <code>se3.hpp</code> (<code>Dx_this_mul_exp_x_at_0</code>).</li>
+<li><strong>manif</strong>: <code>SO3Base::plus/minus</code>, <code>rplus/rminus</code>, <code>lplus/lminus</code>, <code>exp/log</code>, <code>rjac/ljac</code>; tài liệu <em>A micro Lie theory</em>.</li>
+<li><strong>GTSAM</strong>: <code>Rot3::Expmap/Logmap</code>, <code>Pose3::retract/localCoordinates</code>, thứ tự <code>(ω, ρ)</code>.</li>
+<li><strong>Ceres</strong>: <code>ceres::Manifold</code> (trước là <code>LocalParameterization</code>) và <code>QuaternionManifold</code>, <code>EigenQuaternionManifold</code>.</li>
+<li><strong>IKFoM</strong> (FAST-LIO): <code>SO3</code>, <code>S2</code> trong <code>mtk/types</code>, các hàm <code>boxplus/boxminus</code>.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bộ lọc hội tụ nhưng hướng lệch có hệ thống</td>
+<td>Trộn nhiễu trái và phải</td>
+<td>So sánh Jacobian giải tích với sai phân hữu hạn trên manifold</td>
+</tr>
+<tr>
+<td>Hướng &quot;nhảy&quot; khi vượt ±π</td>
+<td>Dùng góc Euler/yaw thô trong sai số</td>
+<td>Dùng <code>Log(R₂ᵀR₁)</code> cho sai số</td>
+</tr>
+<tr>
+<td><code>P</code> 4×4 suy biến (quaternion)</td>
+<td>Dùng quaternion thô trong EKF</td>
+<td>Chuyển sang ESKF với <code>δθ ∈ ℝ³</code></td>
+</tr>
+<tr>
+<td><code>Log(R)</code> trả <code>NaN</code></td>
+<td><code>(tr R − 1)/2</code> ngoài <code>[−1, 1]</code> do sai số làm tròn</td>
+<td>Kẹp vào <code>[−1, 1]</code>; chuẩn hóa <code>R</code> (SVD)</td>
+</tr>
+<tr>
+<td>Bất định hướng trong RViz xoay sai trục</td>
+<td>Covariance ở nhiễu phải nhưng ROS hiểu là trục cố định</td>
+<td>Đổi bằng <code>R Σ Rᵀ</code></td>
+</tr>
+<tr>
+<td><code>Exp</code>/<code>Log</code> sai khi <code>θ</code> rất nhỏ</td>
+<td>Chia cho <code>θ</code></td>
+<td>Khai triển Taylor khi <code>θ &lt; 1e−6</code></td>
+</tr>
+<tr>
+<td>Kết quả khác khi đổi thư viện</td>
+<td>Thứ tự <code>(ρ, ω)</code> vs <code>(ω, ρ)</code>; trái vs phải</td>
+<td>Đọc tài liệu quy ước; kiểm tra bằng ví dụ số 4.2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Hướng và tư thế sống trên manifold, không phải không gian vector. Đại số Lie là không gian tiếp tuyến (vector 3/6 chiều); <code>Exp/Log</code> nối nó với nhóm. Cập nhật đúng là nhân với <code>Exp(δ)</code> (<code>⊞</code>), sai số đúng là <code>Log</code> của tương đối (<code>⊟</code>). Có hai kiểu nhiễu (phải/cục bộ, trái/toàn cục) liên hệ bằng adjoint; Jacobian của <code>Rp</code> là <code>−R[p]×</code> (phải) hoặc <code>−[Rp]×</code> (trái). Covariance là ma trận <code>n×n</code> trong tiếp tuyến, đổi quy chiếu bằng <code>Ad</code>. Luôn kiểm tra Jacobian bằng sai phân hữu hạn.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Tính <code>Exp(ω)</code> cho <code>ω = (π/2, 0, 0)</code> và kiểm tra <code>Exp(ω)(0,1,0)ᵀ = (0,0,1)ᵀ</code>. Tính <code>Log</code> của kết quả để lấy lại <code>ω</code>.</li>
+<li>Cho <code>R = Rz(90°)</code> và nhiễu phải <code>δ = (0.01, 0, 0)</code> rad. Tính nhiễu trái tương đương <code>δ_l</code> và so sánh <code>R Exp(δ)</code> với <code>Exp(δ_l) R</code> đến bậc nhất.</li>
+<li>Dẫn xuất <code>∂(Rp)/∂δ_r = −R[p]×</code> từ <code>R Exp(δ) p ≈ R(p + δ × p)</code> và <code>a × b = −b × a</code>.</li>
+<li>Với <code>Σ_r = diag(0.01², 0.01², 0.05²)</code> (nhiễu phải) và <code>R = Rz(90°)</code>, tính <code>Σ_l</code>. Hướng nào trở thành bất định lớn nhất trong frame thế giới?</li>
+<li>Tính trung bình của hai yaw <code>179°</code> và <code>−179°</code> bằng <code>⊞/⊟</code> (ví dụ 4.5). So với trung bình cộng.</li>
+<li>Chứng minh <code>Exp(Rω) = R Exp(ω) Rᵀ</code> bằng công thức Rodrigues và <code>R[ω]×Rᵀ = [Rω]×</code>.</li>
+<li>Viết hàm kiểm tra Jacobian bằng sai phân hữu hạn trên manifold (mục 4.7) cho <code>f(R) = R p</code>; kiểm tra cả hai kiểu nhiễu.</li>
+<li>Vì sao ESKF dùng <code>P</code> 3×3 cho hướng nhưng EKF quaternion buộc <code>P</code> 4×4 suy biến? Hậu quả cho <code>P⁻¹</code> và gating?</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>01-estimation-slam-math/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Solà, Deray, Atchuthan — <em>A micro Lie theory for state estimation in robotics</em> (arXiv 1812.01537).</li>
+<li>Barfoot — <em>State Estimation for Robotics</em>, chương 6–7.</li>
+<li>Forster et al. — <em>On-Manifold Preintegration for Real-Time Visual-Inertial Odometry</em> (phụ lục về <code>J_r</code>).</li>
+<li>Hertzberg et al. — <em>Integrating Generic Sensor Fusion Algorithms with Sound State Representations through Encapsulation of Manifolds</em> (<code>⊞/⊟</code>).</li>
+</ul>
+
+</body>
+</html>

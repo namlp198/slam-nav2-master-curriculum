@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-05-04 [P] — Viết custom costmap layer đưa chi phí vượt địa hình vào Nav2; kiểm thử trên dốc, lề đường và hố</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-05-04-p--viết-custom-costmap-layer-đưa-chi-phí-vượt-địa-hình-vào-nav2-kiểm-thử-trên-dốc-lề-đường-và-hố">LAB-05-04 [P] — Viết custom costmap layer đưa chi phí vượt địa hình vào Nav2; kiểm thử trên dốc, lề đường và hố</h1>
+<blockquote>
+<p><strong>Module:</strong> M05 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/5.4-noi-dia-hinh-voi-nav2.html">5.4</a>, <a href="../lessons/5.2-bieu-dien-dia-hinh.html">5.2</a>, <a href="../lessons/5.5-kha-nang-vuot-dia-hinh-theo-lop-chuyen-dong.html">5.5</a>, <a href="../../../03-nav2/export/lessons/3.2-costmap.html">3.2</a>, <a href="LAB-05-03.html">LAB-05-03</a> · <strong>Thời lượng:</strong> 12–20 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> lab <strong>C++/Nav2 không có mã nền Python</strong>. Phần logic ánh xạ (chi phí → byte, tin cậy, hệ số tốc độ) đã có test ở LAB-05-03 (<code>to_costmap_byte</code>, <code>blend_confidence</code>, <code>speed_factor</code>) và là <strong>đặc tả</strong> cho lớp bạn viết. Toàn bộ các bước dưới đây (plugin C++, Nav2, mô phỏng, robot) <strong>chưa được tác giả chạy thử</strong>; tên lớp/tham số/launch phải <strong>xác minh theo bản Nav2</strong> bạn dùng.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Cài đặt và nạp plugin C++ <strong><code>TraversabilityLayer</code></strong> vào Nav2; chứng minh trong thế giới thử nghiệm đa lối đi rằng robot <strong>chủ động leo qua con dốc <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>8</mn><mo>&#x02218;</mo></msup></mrow></math></span> hợp lệ</strong> (mà tia quét 2D thông thường chặn nhầm là tường), <strong>từ chối đi vào dốc đứng <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>22</mn><mo>&#x02218;</mo></msup></mrow></math></span> nguy hiểm</strong> và <strong>vòng tránh gờ vỉa hè cao</strong> <em>(hoàn tất Dự án P10)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Viết một <strong>lớp costmap Nav2 tùy biến</strong> (plugin <code>pluginlib</code>) đọc lưới chi phí vượt địa hình (từ LAB-05-03) và ghi vào costmap; tách lethal khỏi chi phí; thêm Speed Filter và (nếu cần) Keepout Filter điều khiển bởi lớp địa hình; kiểm thử trên ba tình huống: <strong>dốc</strong>, <strong>lề đường (bậc)</strong>, <strong>hố</strong>; chứng minh lớp thay đổi hành vi planner/controller so với costmap 2D thuần và nêu điều kiện costmap 2D vẫn không đủ.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền (quyết định giới hạn và Speed Filter)</em></td>
+</tr>
+<tr>
+<td>ROS 2 / Nav2</td>
+<td><em>ghim phiên bản; API <code>nav2_costmap_2d::Layer</code> thay đổi theo bản</em></td>
+</tr>
+<tr>
+<td>Mô phỏng</td>
+<td><em>Gazebo/Isaac có dốc, vỉa, hố</em></td>
+</tr>
+<tr>
+<td>Planner/controller</td>
+<td><em>NavFn/Smac, DWB/MPPI/RPP — ghi rõ</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Máy Linux/WSL2 có ROS 2 và Nav2 từ nguồn hoặc deb; môi trường biên dịch C++ (colcon). Mô phỏng địa hình (LAB-03-02 mở rộng) và nguồn lưới chi phí (node từ LAB-05-02/03 hoặc <code>grid_map</code>). Robot thật: tùy chọn, chỉ khi có biện pháp an toàn (E-stop, dây an toàn).</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="c1"># Ví dụ: tạo gói (tên minh họa; xác minh theo bản)</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/ws_terrain/src<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/ws_terrain/src
+ros2<span class="w"> </span>pkg<span class="w"> </span>create<span class="w"> </span>--build-type<span class="w"> </span>ament_cmake<span class="w"> </span>terrain_costmap_layer<span class="w"> </span>--dependencies<span class="w"> </span>nav2_costmap_2d<span class="w"> </span>pluginlib<span class="w"> </span>nav_msgs
+<span class="nb">cd</span><span class="w"> </span>..<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>colcon<span class="w"> </span>build<span class="w"> </span>--packages-select<span class="w"> </span>terrain_costmap_layer
+<span class="nb">source</span><span class="w"> </span>install/setup.bash
+<span class="c1"># Chạy mô phỏng + Nav2 theo LAB-03-02; thêm "terrain_layer" vào danh sách plugins của local/global costmap</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p>Lưới chi phí <code>nav_msgs/OccupancyGrid</code> hoặc <code>grid_map_msgs</code> (giá trị 0–100/−1 hoặc 0–254/255 theo quy ước bạn chọn) sinh từ bản đồ độ cao; mặt nạ tốc độ cho Speed Filter; ba khu thử (dốc, vỉa, hố) với kích thước đã đo.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Chốt quy ước dữ liệu.</strong> Quyết định: topic/khung/độ phân giải của lưới chi phí; mã hóa (<code>0…252</code> chi phí, <code>254</code> lethal, <code>255</code> chưa biết — đồng bộ với <code>to_costmap_byte</code> của LAB-05-03); tần số, độ trễ chấp nhận; cách xử lý khi lưới tới muộn hoặc không tới (giữ giá trị cũ bao lâu? hết hạn → chưa biết).</p>
+<p><strong>Bước 2 — Khung plugin.</strong> Lớp kế thừa <code>nav2_costmap_2d::Layer</code>; <code>onInitialize</code> (tham số <code>enabled</code>, <code>topic</code>, <code>combination_method</code>, <code>unknown_policy</code>), subscriber; <code>updateBounds</code> chỉ mở rộng vùng lưới mới; <code>updateCosts</code> ghi vào <code>master_grid</code> trong cửa sổ; <code>reset</code>, <code>isClearable</code>; đăng ký plugin bằng <code>pluginlib</code> (<code>.xml</code> + <code>PLUGINLIB_EXPORT_CLASS</code>).</p>
+<p><strong>Bước 3 — Đồng bộ khung và phân giải.</strong> Đổi khung lưới chi phí sang khung costmap bằng TF <strong>tại thời điểm</strong> của lưới; lấy mẫu lại nếu phân giải khác (nearest hoặc lấy <code>max</code>); xử lý ô ngoài lưới (không ghi).</p>
+<p><strong>Bước 4 — Hợp nhất.</strong> Triển khai <code>combination_method</code>: <code>max</code> (mặc định, địa hình không xóa vật cản), <code>overwrite</code>, <code>max_only_known</code>. Quy tắc ô chưa biết (255): theo <code>unknown_policy</code> ∈ {<code>block</code>, <code>ignore</code>, <code>cost</code>} — mặc định <code>block</code> cho địa hình; ghi lý do.</p>
+<p><strong>Bước 5 — Cấu hình costmap.</strong> <code>plugins: [&quot;static_layer&quot;, &quot;obstacle_layer&quot;, &quot;terrain_layer&quot;, &quot;inflation_layer&quot;]</code> (inflation <strong>sau</strong> terrain); kiểm tra bằng <code>ros2 param get</code>/RViz rằng inflation không phồng chi phí 1–252 như vật cản; giải thích bằng bài 5.4 mục 4.2.</p>
+<p><strong>Bước 6 — Kiểm thử ba tình huống (mô phỏng).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tình huống</th>
+<th>Địa hình</th>
+<th>Kỳ vọng (profile của bạn)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dốc</strong></td>
+<td>5°, 10°, 15°, 20°</td>
+<td>Dưới <code>θ_max</code>: đi được, chi phí tăng dần, tốc độ giảm; trên: lethal, planner đi vòng hoặc &quot;no path&quot;</td>
+</tr>
+<tr>
+<td><strong>Lề đường</strong></td>
+<td>Bậc 2, 5, 10, 15 cm</td>
+<td>Trên <code>s_max</code>: lethal; planner tìm chỗ hạ lề/lối khác</td>
+</tr>
+<tr>
+<td><strong>Hố</strong></td>
+<td>0.5×0.5, 1×1 m, sâu 0.3 m</td>
+<td>Ô chưa biết/lethal; không có đường đi qua hố; controller không cắt góc vào hố</td>
+</tr>
+</tbody>
+</table>
+<p>Mỗi tình huống ≥ 10 lần; ghi: planner có đường tránh không, đường có đi qua ô lethal không (<strong>phải không</strong>), <code>min</code> khoảng cách tới ô lethal, thời gian, va chạm/lật/kẹt. So sánh với <strong>cấu hình không có lớp địa hình</strong> (costmap 2D thuần) — báo cáo số lần robot đi vào dốc/bậc/hố.</p>
+<p><strong>Bước 7 — Speed Filter.</strong> Sinh mặt nạ tốc độ từ <code>speed_factor(c)</code> (bài 5.4 mục 4.3); cấu hình <code>CostmapFilterInfo</code> (<code>type</code>, <code>base</code>, <code>multiplier</code> theo bản), đo tốc độ thực khi vào vùng chi phí cao: sai khác giữa tốc độ yêu cầu và thực; kiểm tra có <strong>giảm tốc kịp</strong> trước vùng nguy hiểm (nhìn trước bao xa?). Tùy chọn Keepout Filter cho vùng hố đã biết.</p>
+<p><strong>Bước 8 — Hiệu năng và giới hạn.</strong> Đo thời gian <code>updateCosts</code> mỗi chu kỳ, CPU, độ trễ từ lưới tới costmap; thử lưới 2×, 4× mịn hơn. Viết <strong>đánh giá giới hạn</strong>: tình huống nào costmap 2D + lớp này vẫn không đủ cho robot của bạn (mái che, hai tầng, chi phí theo hướng, đặt chân) và biện pháp thay thế (bài 5.4 mục 4.4).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Plugin biên dịch và nạp được; bản đồ costmap hiển thị chi phí địa hình đúng.</li>
+<li>Trên dốc/lề/hố: planner <strong>không</strong> đưa đường qua ô lethal; hành vi khác rõ rệt so với costmap thuần.</li>
+<li>Speed Filter làm tốc độ giảm kịp theo địa hình; hiệu năng chấp nhận được.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plugin nạp và biên dịch</td>
+<td><code>colcon build</code>, log</td>
+<td>thành công</td>
+<td></td>
+</tr>
+<tr>
+<td>Ánh xạ byte khớp LAB-05-03</td>
+<td>So lưới</td>
+<td>100 % ô</td>
+<td></td>
+</tr>
+<tr>
+<td>Đường đi qua ô lethal</td>
+<td>Bước 6, ≥ 10 lần/tình huống</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>Số lần vào dốc/bậc/hố: có lớp vs không</td>
+<td>Bước 6</td>
+<td>giảm về 0 so với cơ sở</td>
+<td></td>
+</tr>
+<tr>
+<td>Giảm tốc kịp</td>
+<td>Bước 7</td>
+<td>tốc độ ≤ giới hạn tại ô nguy hiểm</td>
+<td></td>
+</tr>
+<tr>
+<td>Thời gian <code>updateCosts</code></td>
+<td>Bước 8</td>
+<td>&lt; 20 % chu kỳ costmap (báo cáo)</td>
+<td></td>
+</tr>
+<tr>
+<td>Đánh giá giới hạn 2D</td>
+<td>Bước 8</td>
+<td>≥ 2 tình huống, có biện pháp</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plugin không nạp</td>
+<td>Thiếu export <code>pluginlib</code>/XML/đường dẫn</td>
+<td>Kiểm <code>PLUGINLIB_EXPORT_CLASS</code>, <code>plugin_description</code></td>
+</tr>
+<tr>
+<td>Chi phí lệch vị trí</td>
+<td>Sai khung/offset lưới</td>
+<td>Kiểm TF, <code>origin</code>, phân giải</td>
+</tr>
+<tr>
+<td>Địa hình bị inflation phồng</td>
+<td>Thứ tự plugin sai</td>
+<td>Inflation sau terrain; xem giá trị 1–252</td>
+</tr>
+<tr>
+<td>Lớp xóa vật cản</td>
+<td><code>overwrite</code></td>
+<td>Dùng <code>max</code></td>
+</tr>
+<tr>
+<td>Planner &quot;no path&quot;</td>
+<td>Ngưỡng lethal chặt; chưa biết = chặn</td>
+<td>Xem costmap; đo phân bố</td>
+</tr>
+<tr>
+<td>Speed Filter không tác dụng</td>
+<td>Sai topic/<code>type</code>/<code>base</code>/<code>multiplier</code></td>
+<td>Echo topic; kiểm tra tham số theo bản</td>
+</tr>
+<tr>
+<td>Giật khi cập nhật</td>
+<td>Lưới đến chậm, ghi đè từng phần</td>
+<td>Đệm; cập nhật nguyên khối</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mã nguồn plugin (+ <code>.xml</code>, <code>CMakeLists</code>, tham số mẫu) và hướng dẫn chạy.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng kết quả ba tình huống: có lớp vs không có (bước 6) kèm bag/video.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cấu hình Speed Filter và số đo giảm tốc (bước 7).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đo hiệu năng (bước 8) và <strong>đánh giá giới hạn costmap 2D</strong> cho robot của bạn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đóng góp <strong>nguyên mẫu nhận biết địa hình kết nối với Nav2</strong> (sản phẩm M05).</li>
+</ul>
+
+</body>
+</html>

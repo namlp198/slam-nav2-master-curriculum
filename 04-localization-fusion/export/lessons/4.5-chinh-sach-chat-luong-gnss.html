@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 4.5 — Chính sách chất lượng GNSS</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-45--chính-sách-chất-lượng-gnss">Bài 4.5 — Chính sách chất lượng GNSS</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, LAB-04-05 và LAB-04-07 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 4.5 · <strong>Bài trước:</strong> <a href="4.2-odometry-nen-tang.html">4.2</a>, <a href="4.3-fusion-imu-va-odometry.html">4.3</a>, <a href="4.4-co-ban-ve-gnss-va-rtk.html">4.4</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-04-05.html">LAB-04-05</a>, <a href="../labs/LAB-04-07.html">LAB-04-07</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Ghi log chất lượng GNSS không làm robot an toàn hơn. Cái quyết định là <strong>hệ thống làm gì</strong> khi chất lượng đổi: hợp nhất bao nhiêu, đi nhanh hay chậm, dừng ở đâu, và quay lại thế nào khi GNSS trở lại. Một robot ngoài trời chắc chắn đi qua cả bốn trạng thái: RTK Fixed trên bãi trống, Float dưới vài cây, standalone cạnh tòa nhà, mất hẳn dưới mái che. Nếu chính sách không được <strong>thiết kế và kiểm thử</strong>, hành vi lúc đó là ngẫu nhiên: robot lao đi theo một nghiệm nhảy 2 m, hoặc dừng vô cớ vì một khung Float, hoặc tiếp tục chạy mù quáng 200 m chỉ bằng odometry.</p>
+<p>Chính sách chất lượng gồm bốn phần: <strong>(1) phân loại</strong> (G0–G3) theo ngưỡng riêng của bạn, có <strong>trễ</strong> để không chập chờn; <strong>(2) hành vi hợp nhất</strong> (có nạp GNSS không, hiệp phương sai thế nào); <strong>(3) hành vi điều hướng</strong> (tốc độ, dung sai tuyến, dừng); <strong>(4) ngân sách trôi</strong> (đi bao xa chỉ dựa vào ước lượng cục bộ) cùng <strong>xử lý nhảy</strong> khi GNSS quay lại. Ngưỡng không có &quot;giá trị đúng chung&quot;: chúng đến từ đo đạc trên <strong>nền tảng và môi trường của bạn</strong> — template <code>gnss-policy/policy-template.md</code> để trống <code>&lt;TBD&gt;</code> chính vì vậy.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Định nghĩa bốn trạng thái G0–G3 với điều kiện vào/ra đo được và có độ trễ (hysteresis).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ánh xạ mỗi trạng thái sang hành vi hợp nhất (hiệp phương sai, gating) và hành vi điều hướng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Suy <strong>ngân sách trôi</strong> từ độ trôi odometry đo được và dung sai ngang của tuyến; chuyển sang thời gian.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế chiến lược xử lý nhảy <code>map → odom</code> (ngay lập tức / mượt / khi đứng yên) và phản ứng của planner/controller.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết và kiểm thử một máy trạng thái chính sách; đo nó trên kịch bản suy giảm.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Hoàn thành bảng chính sách của robot bạn (không còn <code>&lt;TBD&gt;</code>) và nêu bằng chứng cho từng ngưỡng.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="4.4-co-ban-ve-gnss-va-rtk.html">Bài 4.4</a> (loại fix, σ, tuổi hiệu chỉnh), <a href="4.3-fusion-imu-va-odometry.html">bài 4.3</a> (hiệp phương sai, Mahalanobis, khóa chết), <a href="4.2-odometry-nen-tang.html">bài 4.2</a> (trôi odometry %), <a href="../../../03-nav2/export/lessons/3.8-an-toan-va-phuc-hoi-trong-nav2.html">bài 3.8</a> (dừng an toàn và khởi động lại).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-bảng-chính-sách">4.1 Bảng chính sách</h3>
+<table>
+<thead>
+<tr>
+<th>Trạng thái</th>
+<th>Điều kiện vào (ví dụ)</th>
+<th>Hành vi fusion</th>
+<th>Hành vi điều hướng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>G0 Tốt</strong></td>
+<td>RTK Fixed, tuổi hiệu chỉnh &lt; 5 s, σ &lt; 0.05 m</td>
+<td>Hợp nhất GNSS, hiệp phương sai chặt (sàn 2 cm)</td>
+<td>Tốc độ và dung sai tuyến bình thường</td>
+</tr>
+<tr>
+<td><strong>G1 Suy giảm</strong></td>
+<td>RTK Float hoặc Fixed với tuổi hiệu chỉnh 5–30 s, σ &lt; 0.5 m</td>
+<td>Hợp nhất với hiệp phương sai <strong>nở ra</strong> (×4); gating nghiêm hơn</td>
+<td>Giảm tốc (×0.5); mở rộng dung sai hành lang theo chính sách</td>
+</tr>
+<tr>
+<td><strong>G2 Kém</strong></td>
+<td>DGPS/standalone, hoặc σ ≥ 0.5 m, hoặc tuổi hiệu chỉnh &gt; 30 s</td>
+<td>Không hợp nhất (chỉ kiểm tra thô)</td>
+<td>Tiếp tục bằng ước lượng cục bộ <strong>trong ngân sách trôi</strong> (×0.25 tốc độ), hoặc dừng ở điểm an toàn kế</td>
+</tr>
+<tr>
+<td><strong>G3 Mất</strong></td>
+<td>Không fix, hoặc GNSS bị gating loại &gt; 10 s</td>
+<td>Không hợp nhất</td>
+<td>Dừng khi vượt ngân sách; yêu cầu người vận hành</td>
+</tr>
+</tbody>
+</table>
+<p>Các con số trên là <strong>ví dụ khởi điểm</strong> để LAB-04-07 chạy; bạn phải thay bằng ngưỡng đo được (xem mục 4.2). Quy tắc thiết kế:</p>
+<ol>
+<li><strong>Điều kiện xấu đi áp dụng ngay</strong>; <strong>tốt lên cần giữ ổn định</strong> <code>hold_up</code> (ví dụ 5 s). Nếu không, một nghiệm Fixed thoáng qua đưa hệ về G0 và hiệp phương sai chặt hợp nhất vào một nghiệm sắp biến mất.</li>
+<li>Trạng thái dựa trên <strong>nhiều tín hiệu</strong> (loại fix, σ, tuổi hiệu chỉnh, kết quả gating, số vệ tinh), không chỉ một.</li>
+<li>Chuyển trạng thái ghi log kèm lý do (cho kiểm toán và LAB-04-08).</li>
+</ol>
+<h3 id="42-lấy-ngưỡng-từ-đo-đạc">4.2 Lấy ngưỡng từ đo đạc</h3>
+<table>
+<thead>
+<tr>
+<th>Ngưỡng</th>
+<th>Cách đo</th>
+<th>Gợi ý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>σ cho G0/G1</td>
+<td>Chạy ở điểm khảo sát biết trước (T3): phân phối sai số thật theo σ báo cáo</td>
+<td>σ báo cáo ứng với p95 sai số thật ≤ dung sai ngang/2</td>
+</tr>
+<tr>
+<td>Tuổi hiệu chỉnh</td>
+<td>Ghi <code>age</code> và trạng thái fix khi cắt hiệu chỉnh có chủ ý</td>
+<td>Tuổi mà Fixed bắt đầu tụt về Float</td>
+</tr>
+<tr>
+<td><code>loss_timeout</code></td>
+<td>Thời lượng mất GNSS tự nhiên (dưới cây, mái che) trên tuyến</td>
+<td>Lớn hơn độ dài mất nhỏ, nhỏ hơn ngân sách trôi thời gian</td>
+</tr>
+<tr>
+<td><code>hold_up</code></td>
+<td>Phân phối thời gian &quot;chớp&quot; giữa Float/Fixed</td>
+<td>Phủ p95 độ dài chớp</td>
+</tr>
+<tr>
+<td>Hệ số nở <code>×k</code></td>
+<td>Thực nghiệm: NIS ≈ bậc tự do ở G1</td>
+<td>Chỉnh để NIS trung bình ≈ <code>m</code></td>
+</tr>
+</tbody>
+</table>
+<p>Hàm cho <code>σ_phương_sai = max(σ_báo_cáo, sàn_theo_fix)²</code> (sàn ví dụ 0.02/0.3/1/3 m cho Fixed/Float/DGPS/standalone) là bước đầu để hiệp phương sai không bao giờ lạc quan hơn vật lý của loại fix.</p>
+<h3 id="43-ngân-sách-trôi">4.3 Ngân sách trôi</h3>
+<p>Ước lượng cục bộ (odometry + IMU, hoặc LIO) trôi theo quãng đường với tỉ lệ <code>p</code> (phần trăm, đo ở LAB-04-01 và LAB-02-04). Sai số ngang sau quãng đường <code>d</code> kể từ lần cuối có GNSS tốt: <code>ε(d) ≈ σ_fix + (p/100)·d</code>. Dung sai ngang của tuyến <code>τ</code> (hành lang robot được phép lệch): yêu cầu <code>ε(d) ≤ τ</code>, suy ra</p>
+<p><strong><code>D_budget = (τ − σ_fix)/(γ · p/100)</code></strong>, với hệ số an toàn <code>γ ≥ 1.5</code>.</p>
+<p>Dung sai <code>τ</code> suy từ hình học hành lang: <code>τ = W_hành_lang/2 − W_robot/2</code> (khi đó <code>τ − σ_fix</code> chính là khoảng hở ngang còn lại <code>M_lat</code> ở <code>CURRICULUM.md</code> mục 4.5). <code>γ</code> che phần mô hình tuyến tính bỏ qua: trôi yaw làm sai số tăng nhanh hơn tỉ lệ với <code>d</code>.</p>
+<p>Ví dụ: <code>τ = 0.5 m</code>, <code>σ_fix = 0.05 m</code>, <code>p = 1 %</code>, <code>γ = 1.5</code> ⇒ <code>D = 0.45/0.015 = 30 m</code>; nếu cải thiện trôi xuống <code>p = 0.5 %</code> thì <code>60 m</code>. Với tốc độ 0.9 m/s: <strong>thời gian</strong> <code>30/0.9 ≈ 33 s</code>. Dùng lề an toàn (ví dụ 90 % ngân sách) vì <code>p</code> là trung bình, không phải xấu nhất: dùng <code>p</code> ở p95. Ghi rõ cách suy ra trong tài liệu thiết kế (sản phẩm bàn giao). Ngân sách phụ thuộc điều kiện: trên mặt trơn hoặc khi quay nhiều <code>p</code> lớn hơn; ngân sách nên <strong>co lại</strong> khi có nhiều chuyển động góc.</p>
+<p><code>DriftMonitor</code> (LAB-04-07) cộng dồn quãng đường kể từ lần GNSS tốt cuối, phát <code>stop</code> khi chạm lề ngân sách; reset khi GNSS tốt trở lại.</p>
+<h3 id="44-xử-lý-nhảy-khi-gnss-quay-lại">4.4 Xử lý nhảy khi GNSS quay lại</h3>
+<p>Khi GNSS trở lại sau lúc mất, bộ ước lượng toàn cục (bài 4.6) sẽ dịch <code>map → odom</code> để bù trôi tích lũy: nếu robot đã trôi 0.45 m, đó là cú nhảy 0.45 m. Ba chiến lược:</p>
+<table>
+<thead>
+<tr>
+<th>Chiến lược</th>
+<th>Ưu</th>
+<th>Nhược</th>
+<th>Dùng khi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Áp dụng ngay</strong></td>
+<td>Đúng ngay</td>
+<td>Robot &quot;bị dịch&quot; trong <code>map</code>: planner thấy đường cắt chướng ngại, controller đổi hướng đột ngột</td>
+<td>Đang đứng yên; hệ chịu được nhảy</td>
+</tr>
+<tr>
+<td><strong>Làm mượt</strong> (giới hạn tốc độ thay đổi <code>map → odom</code>, ví dụ 0.1 m/s và 0.02 rad/s)</td>
+<td>Không có bước nhảy lớn</td>
+<td>Sai lệch tồn tại thêm vài giây; kéo dài lệch tuyến</td>
+<td>Chuyển động bình thường</td>
+</tr>
+<tr>
+<td><strong>Chỉ khi đứng yên</strong></td>
+<td>Không gây nhiễu điều hướng</td>
+<td>Có thể trì hoãn rất lâu nếu robot không dừng</td>
+<td>Nhảy lớn, nhiệm vụ cho phép dừng</td>
+</tr>
+</tbody>
+</table>
+<p>Phản ứng của Nav2: <strong>local costmap</strong> (khung <code>odom</code>) không đổi nên controller an toàn; <strong>global costmap/planner</strong> (khung <code>map</code>) thấy robot dịch → lập kế hoạch lại (bài 3.6: <code>RateController</code>); <code>goal</code> trong <code>map</code> giữ nguyên. Nếu nhảy lớn hơn ngưỡng (ví dụ &gt; 1 m) coi là <strong>nghi vấn</strong>, chuyển G2 chờ kiểm tra chéo thay vì áp dụng. LAB-04-05 cài <code>MapOdomFilter</code> với ba chính sách và đo bước nhảy tối đa mỗi giây.</p>
+<h3 id="45-giám-sát-và-an-toàn">4.5 Giám sát và an toàn</h3>
+<ul>
+<li>Giám sát <strong>tuổi dữ liệu GNSS</strong> riêng (watchdog): không có tin nhắn ≠ tin xấu mà là <strong>mất nguồn</strong>.</li>
+<li>Kiểm chéo GNSS với odometry cục bộ (nhất quán <code>d²</code>, bài 4.1 mục 4.6) để bắt <strong>Fixed sai</strong> hoặc đa đường (σ nhỏ nhưng lệch).</li>
+<li>Chính sách này là <strong>phần mềm điều hướng</strong>, không phải an toàn chức năng (bài 3.8): vùng nguy hiểm cần chặn phần cứng/hàng rào địa lý (geofence) độc lập.</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>/gps/fix + trạng thái RTK + tuổi hiệu chỉnh
+        │
+        ▼
+ gnss_quality_monitor ──► /gnss/quality (G0..G3 + lý do)
+        │                        │
+        │                        ├─► ekf_global: chọn nạp/hiệp phương sai (hệ số nở)
+        │                        ├─► speed limiter / Nav2 (SpeedFilter, goal checker)
+        └─► DriftMonitor ───────►└─► BT: dừng, báo người vận hành
+</code></pre>
+<ul>
+<li>Node chính sách đọc <code>NavSatFix</code> + trường RTK; xuất trạng thái, lý do và <code>diagnostic_msgs</code> (bài 4.8).</li>
+<li>Nav2: dùng <strong>speed filter</strong> (bài 3.2) hoặc cập nhật <code>max_velocity</code> động; điều kiện BT <code>IsGnssOk</code> (bài LAB-03-08) để chặn goal khi G3.</li>
+<li>Tham số hóa toàn bộ ngưỡng trong YAML, <strong>không</strong> hard-code; ghi phiên bản chính sách vào log.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>D = (τ − σ_fix)/(p/100)</code></td>
+<td>Ngân sách trôi</td>
+<td>Trôi không tuyến tính (quay nhiều, mặt trơn); <code>p</code> đo ở điều kiện khác</td>
+</tr>
+<tr>
+<td><code>R = max(σ_báo_cáo, sàn)²</code></td>
+<td>Hiệp phương sai không lạc quan</td>
+<td>Fix sai (σ nhỏ, lệch lớn)</td>
+</tr>
+<tr>
+<td>Điều kiện tốt lên giữ <code>hold_up</code></td>
+<td>Chống chập chờn</td>
+<td><code>hold_up</code> quá dài làm giảm khả dụng</td>
+</tr>
+<tr>
+<td>Nhảy <code>Δ = ‖T_mới − T_cũ‖</code></td>
+<td>Kích thước chỉnh trôi</td>
+<td>GNSS sai cho ra <code>Δ</code> giả</td>
+</tr>
+<tr>
+<td>Dung sai tuyến <code>τ</code> có ý nghĩa</td>
+<td>Hành lang an toàn</td>
+<td>Môi trường không có hành lang rõ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Trôi odometry vừa; ngân sách thường 30–100 m; dừng được ngay</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Trôi lớn khi quay: ngân sách ngắn hơn; dùng IMU; cú nhảy lúc quay gây trượt</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Chạy nhanh: ngân sách tính theo thời gian ngắn; dừng cần quãng phanh (bài 3.8): <code>D_budget</code> phải trừ quãng dừng</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Trôi ngang lớn; ngân sách ngang ngắn; tuyến linh hoạt</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Trôi phụ thuộc dáng đi; có thể dừng &quot;đứng&quot; an toàn; chiến lược &quot;chờ&quot; thay &quot;đi tiếp&quot;</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li>Template: <a href="../../gnss-policy/policy-template.md"><code>gnss-policy/policy-template.md</code></a>.</li>
+<li>Mã nền: <code>reference/lab-04-07/gnss_policy.py</code> (<code>classify</code>, <code>GnssPolicy</code> với trễ nâng cấp, <code>fusion_policy</code>, <code>drift_budget</code>, <code>DriftMonitor</code>), <code>lab-04-07/sim_outage.py</code>; <code>reference/lab-04-05/map_odom.py</code> (<code>MapOdomFilter</code> ba chính sách nhảy).</li>
+<li>Nav2: <code>nav2_speed_filter</code> (speed zones), <code>nav2_collision_monitor</code> (bài 3.8).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot khựng/đi nhanh chập chờn</td>
+<td>Không có hysteresis; ngưỡng sát</td>
+<td>Đồ thị trạng thái theo thời gian; thêm <code>hold_up</code></td>
+</tr>
+<tr>
+<td>Lao theo cú nhảy 2 m</td>
+<td>Không gating, <code>R</code> lạc quan</td>
+<td>NIS; bật gating (bài 4.3)</td>
+</tr>
+<tr>
+<td>Đi mù 200 m chỉ odometry</td>
+<td>Không có ngân sách trôi</td>
+<td><code>DriftMonitor</code>; kiểm thử LAB-04-07</td>
+</tr>
+<tr>
+<td>Dừng ở mọi bóng cây</td>
+<td><code>loss_timeout</code> ngắn hơn khoảng mất thường gặp</td>
+<td>Thống kê độ dài mất trên tuyến</td>
+</tr>
+<tr>
+<td>Sau khi GNSS về, robot lệch tuyến</td>
+<td>Nhảy áp dụng ngay khi đang chạy</td>
+<td>Chiến lược làm mượt/khi đứng yên</td>
+</tr>
+<tr>
+<td>Trạng thái &quot;G0&quot; nhưng vị trí sai</td>
+<td>Fixed sai</td>
+<td>Kiểm chéo độc lập; điểm khảo sát</td>
+</tr>
+<tr>
+<td>Mất NTRIP không phát hiện</td>
+<td>Không có giám sát tuổi hiệu chỉnh</td>
+<td><code>age</code> vào chính sách; watchdog</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Chất lượng GNSS phải chuyển thành quyết định: phân loại có trễ, hợp nhất theo hiệp phương sai trung thực, điều hướng thích nghi, ngân sách trôi cho phần &quot;mù&quot;, và chiến lược nhảy khi quay lại. Ngưỡng đến từ đo đạc trên nền tảng của bạn.</p>
+<ol>
+<li>Vì sao điều kiện xấu đi áp dụng ngay nhưng tốt lên phải giữ ổn định?</li>
+<li>Tính <code>D_budget</code> cho <code>τ = 0.4 m</code>, <code>σ_fix = 0.04 m</code>, <code>p = 0.8 %</code>, <code>γ = 1.5</code>; thời gian ở 1.2 m/s.</li>
+<li>Vì sao dùng <code>p</code> ở p95 thay vì trung bình?</li>
+<li>So sánh ba chiến lược xử lý nhảy; chọn một cho robot đang chạy và nói vì sao.</li>
+<li>Phản ứng của global/local costmap khi <code>map → odom</code> nhảy 0.4 m?</li>
+<li>Vì sao σ báo cáo nhỏ không đủ để xếp G0? Nêu một kiểm tra bổ sung.</li>
+<li>Robot Ackermann chạy 3 m/s, phanh <code>d = 2 m/s²</code>, trễ 0.2 s: ngân sách <code>D</code> bao nhiêu nếu dung sai tính theo tổng đoạn &quot;mù&quot; phải gồm cả quãng dừng?</li>
+<li>Khi nào coi cú nhảy lớn là nghi vấn thay vì chấp nhận?</li>
+<li>Vì sao ngưỡng không thể sao chép từ tài liệu người khác?</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) Tránh áp hiệp phương sai chặt lên nghiệm Fixed thoáng qua; xấu đi cần phản ứng ngay vì an toàn. (2) <code>0.36/(1.5·0.008) = 30 m</code>; <code>30/1.2 = 25 s</code>. (3) Chính sách cần bao phủ trường hợp xấu, không phải trung bình. (4) Mượt cho robot đang chạy: không bước nhảy; ngay/đứng yên cho trường hợp phù hợp. (5) Local không đổi (khung <code>odom</code>); global thấy robot dịch → lập kế hoạch lại. (6) Fix sai và đa đường cho σ nhỏ nhưng lệch; kiểm chéo với odometry/scan matching bằng <code>d²</code>. (7) Quãng dừng <code>3·0.2 + 9/4 = 2.85 m</code>, trừ khỏi ngân sách tính theo lề dừng (ví dụ <code>D' = D − 2.85</code>). (8) Lớn hơn ngưỡng (ví dụ ≥ 1 m) hoặc không nhất quán với ước lượng độc lập khác. (9) Phụ thuộc nền tảng (trôi, tốc độ, dung sai), môi trường (cây, nhà) và ăng-ten.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Tài liệu bộ thu GNSS của bạn (trường chất lượng, tỉ số kiểm định RTK).</li>
+<li>Groves — <em>Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems</em> (tích hợp chặt/lỏng, giám sát toàn vẹn).</li>
+<li><a href="../../../03-nav2/export/lessons/3.8-an-toan-va-phuc-hoi-trong-nav2.html">Bài 3.8</a> về giới hạn an toàn phần mềm.</li>
+</ul>
+
+</body>
+</html>

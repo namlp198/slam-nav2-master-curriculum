@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-04-02 [P] — Cấu hình `robot_localization` với IMU và odometry nền tảng; so sánh có và không có IMU</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-04-02-p--cấu-hình-robot_localization-với-imu-và-odometry-nền-tảng-so-sánh-có-và-không-có-imu">LAB-04-02 [P] — Cấu hình <code>robot_localization</code> với IMU và odometry nền tảng; so sánh có và không có IMU</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/4.3-fusion-imu-va-odometry.html">4.3</a>, <a href="../lessons/4.2-odometry-nen-tang.html">4.2</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.9-tinh-nhat-quan-cua-bo-uoc-luong.html">1.9</a>, <a href="LAB-04-01.html">LAB-04-01</a> · <strong>Thời lượng:</strong> 8–12 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>ekf2d.py</code>, 13 test, mô phỏng <code>sim_fusion.py</code>) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn (cần <code>mini_linalg</code> của M01). Phần <strong><code>robot_localization</code> trên ROS 2</strong> (bước 6–8) chưa được tác giả chạy thử; tên tham số là điểm xuất phát, <strong>xác minh theo bản</strong>.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Cấu hình EKF cục bộ của <code>robot_localization</code> (<code>odom → base_link</code>) hợp nhất vận tốc twist nền tảng đã hiệu chuẩn + IMU; chứng minh tính trơn liên tục và chỉ số đổi mới NIS nằm trong ngưỡng <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x003C7;</mi><mn>2</mn></msup></mrow></math></span> <em>(tích lũy vào Dự án P08)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Hiểu hợp nhất bằng cách <strong>tự viết EKF phẳng</strong> <code>[x, y, yaw, v, ω]</code> (dự đoán, cập nhật dạng Joseph, bọc góc, loại ngoại lai Mahalanobis), chứng minh bằng thí nghiệm rằng (a) trên nền tảng trượt, gyro cứu yaw; (b) hiệp phương sai sai làm hỏng ước lượng; (c) gating bảo vệ trước nhảy GNSS; rồi cấu hình <code>robot_localization</code> tương ứng trên robot/mô phỏng của bạn và so sánh <strong>có/không có IMU</strong> bằng số đo.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền (P-SS cho thấy hiệu ứng rõ nhất)</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10; <code>mini_linalg</code> (M01 <code>implementations/common</code>)</td>
+</tr>
+<tr>
+<td>ROS 2 / <code>robot_localization</code></td>
+<td><em>ghim phiên bản (bước 6–8)</em></td>
+</tr>
+<tr>
+<td>IMU, tần số, bias đo được</td>
+<td><em>điền</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã chạy ở mọi nơi có Python. Phần ROS 2: bag hoặc mô phỏng có <code>/odom</code>, <code>/imu/data</code>, và (tùy chọn) GNSS/ground truth. Ground truth: mô phỏng, mocap, RTK hoặc mốc.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">04</span>-localization-fusion/implementations/lab-04-02<span class="w">   </span><span class="c1"># sim_fusion.py (cho sẵn), test_ekf2d.py (đặc tả); bạn viết ekf2d.py</span>
+<span class="nv">PYTHONPATH</span><span class="o">=</span>../../../01-estimation-slam-math/implementations/common<span class="w"> </span>python3<span class="w"> </span>test_ekf2d.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-04-02/ekf2d.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_fusion.make_run(seed, T, chi, gyro_bias, gnss_sigma, outliers, …)</code> → sự kiện <code>odom (v, ω)</code>, <code>gyro (ω)</code>, <code>gnss (x, y)</code> và <code>truth(t)</code>; <code>sim_fusion.replay(ekf, run, cfg)</code> chạy bộ lọc và trả sai số. Dữ liệu thật: bag của bạn (LAB-04-01), có hiệp phương sai thực.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Nền tảng EKF.</strong> Viết <code>wrap</code>, <code>mahalanobis2(innov, S)</code>, hằng <code>CHI2</code> (bậc 1: 3.841/6.635; bậc 2: 5.991/9.210; bậc 3: 7.815/11.345). Lớp <code>EKF2D(x0, P0, q)</code>: <code>predict(dt)</code> (điểm giữa, Jacobian <code>F</code>, <code>Q = diag(q·dt)</code>); <code>update(names, z, R, gate)</code> tuyến tính theo tập trạng thái (yaw bọc góc), dạng Joseph; trả <code>(chấp nhận, d²)</code>; các hàm tiện ích <code>update_odom</code>, <code>update_gyro</code>, <code>update_position</code>.</p>
+<p><strong>Bước 2 — Thí nghiệm &quot;có/không IMU&quot;.</strong> Dùng <code>make_run(1)</code> (skid <code>χ = 0.7</code>, bias 0.002 rad/s) và <code>replay</code>: so (a) chỉ odometry (v, ω), (b) odometry + gyro với <code>R_odom,ω</code> lớn, (c) chỉ ω từ gyro. Kỳ vọng: (a) RMS ~9 m, 36°; (b) ~0.5 m, 3°. Giải thích bằng trọng số <code>1/R</code>.</p>
+<p><strong>Bước 3 — Hiệp phương sai sai.</strong> Chạy cấu hình tốt rồi cấu hình &quot;tự tin sai&quot; (<code>r_odom_w = 10⁻⁶</code>, <code>r_gyro</code> lớn): sai số tăng &gt; 3×. Rút ra quy tắc cấu hình và vẽ NIS (trung bình <code>d²/m</code>) cho cả hai: NIS ≫ 1 với cấu hình sai.</p>
+<p><strong>Bước 4 — GNSS và Mahalanobis.</strong> Bật GNSS 1 Hz (σ = 5 cm), kiểm sai số &lt; 0.3 m; thêm cú nhảy <code>(+6, −6) m</code> tại 20 s: không gating sai số lớn nhất ~4 m; gating 99 % (9.21) giữ &lt; 0.5 m, loại ≥ 1 phép đo. Thử gating 95 % (5.99) và mô tả nguy cơ <strong>khóa chết</strong> (ghi số phép đo bị loại sau khi lệch); đề xuất cách chống (nở <code>P</code>, khởi tạo lại sau <code>k</code> lần loại).</p>
+<p><strong>Bước 5 — Độ nhạy.</strong> Quét một tham số một lần: <code>q</code> (v, ω), <code>R_gyro</code> (×0.1…×10), tần số GNSS (0.2…5 Hz), <code>σ</code> GNSS; lập bảng RMS. Chọn cấu hình cho profile; ghi lý do.</p>
+<p><strong>Bước 6 — <code>robot_localization</code> thật.</strong> Cấu hình hai node (xem bài 4.3 mục 5): <code>ekf_local</code> (<code>odom0</code> bánh với <code>odom0_config</code> chỉ <code>vx</code>, <code>vyaw</code>; <code>imu0</code> chỉ <code>vyaw</code> (và roll/pitch nếu cần); <code>two_d_mode: true</code>; <code>publish_tf: true</code>; <code>world_frame: odom</code>). Hiệp phương sai lấy từ LAB-04-01. Ghi YAML đầy đủ, mỗi giá trị khác mặc định có lý do.</p>
+<p><strong>Bước 7 — So sánh có/không IMU trên dữ liệu thật.</strong> Chạy bag hai lần (bỏ <code>imu0</code> ở lần hai); so quỹ đạo với ground truth: RMS vị trí, sai số yaw cuối, sai số đóng vòng (vòng kín quay về điểm xuất phát). Vẽ biểu đồ.</p>
+<p><strong>Bước 8 — Kiểm tra chẩn đoán.</strong> Trên bag/bản mô phỏng: kiểm tần số <code>/odometry/filtered</code>, độ trễ TF, không có hai nguồn phát <code>odom→base_link</code> (LAB-04-06), NIS từ innovation (nếu xuất được).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>test_ekf2d.py</code> → <code>OK</code> (13 test).</li>
+<li>Đồ thị so sánh: yaw/vị trí với và không IMU, với <code>R</code> đúng/sai, GNSS có/không gating.</li>
+<li>YAML <code>robot_localization</code> đã chứng minh tốt hơn cấu hình mặc định trên dữ liệu của bạn.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_ekf2d.py</code></td>
+<td>13/13</td>
+<td></td>
+</tr>
+<tr>
+<td>IMU giảm sai số (mô phỏng skid)</td>
+<td>Bước 2</td>
+<td>RMS vị trí giảm ≥ 10×</td>
+<td></td>
+</tr>
+<tr>
+<td>Cấu hình sai tệ hơn đúng</td>
+<td>Bước 3</td>
+<td>≥ 3×</td>
+<td></td>
+</tr>
+<tr>
+<td>Gating bảo vệ trước nhảy 8.5 m</td>
+<td>Bước 4</td>
+<td>sai số max &lt; 0.5 m</td>
+<td></td>
+</tr>
+<tr>
+<td>Dữ liệu thật: có vs không IMU</td>
+<td>Bước 7</td>
+<td>sai số đóng vòng giảm, báo cáo số</td>
+<td></td>
+</tr>
+<tr>
+<td>NIS trung bình</td>
+<td>Bước 3, 8</td>
+<td>≈ bậc tự do (±50 %) với cấu hình chọn</td>
+<td></td>
+</tr>
+<tr>
+<td>YAML có lý do từng giá trị</td>
+<td>Kiểm tra</td>
+<td>100 %</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yaw nhảy qua ±π</td>
+<td>Quên bọc góc innovation</td>
+<td><code>wrap</code> ở <code>ν</code> của yaw</td>
+</tr>
+<tr>
+<td><code>P</code> mất xác định dương</td>
+<td>Dạng Joseph chưa dùng; <code>R = 0</code></td>
+<td>Joseph; <code>R &gt; 0</code>; đối xứng hóa</td>
+</tr>
+<tr>
+<td>Không bao giờ nhận GNSS sau trôi</td>
+<td>Ngưỡng chặt, <code>P</code> không nở</td>
+<td>Nở <code>P</code>, khởi tạo lại sau <code>k</code> lần loại</td>
+</tr>
+<tr>
+<td>Odometry vẫn thắng dù có gyro</td>
+<td><code>R_odom,ω</code> quá nhỏ</td>
+<td>Tăng; xem covariance thực</td>
+</tr>
+<tr>
+<td>Hai TF <code>odom→base_link</code></td>
+<td>Driver và EKF cùng phát</td>
+<td>Tắt một nguồn</td>
+</tr>
+<tr>
+<td><code>robot_localization</code> cảnh báo timestamp</td>
+<td>Đồng hồ lệch/<code>use_sim_time</code></td>
+<td>Nhất quán đồng hồ; <code>sensor_timeout</code></td>
+</tr>
+<tr>
+<td>Tốt trong mô phỏng, tệ trên robot</td>
+<td>Hiệp phương sai chưa hiệu chuẩn</td>
+<td>Dùng LAB-04-01; đo NIS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>ekf2d.py</code> qua test (13/13).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Biểu đồ/bảng bước 2–5.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>ekf_local.yaml</code> (và <code>ekf_global.yaml</code> nếu làm) + lý do từng giá trị.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh có/không IMU trên dữ liệu thật (bước 7) và NIS.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: lựa chọn chế độ đo, hiệp phương sai, hạn chế. Đóng góp vào <strong>cấu hình sensor-fusion có biện minh</strong> (sản phẩm M04).</li>
+</ul>
+
+</body>
+</html>

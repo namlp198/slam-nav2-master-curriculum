@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 0.6 — Nền tảng ROS 2</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-06--nền-tảng-ros-2">Bài 0.6 — Nền tảng ROS 2</h1>
+<blockquote>
+<p><strong>Module:</strong> M00 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, làm theo ví dụ 3 giờ, LAB-00-04/05/06 4–5 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 0.6 · <strong>Bài trước:</strong> <a href="0.5-quy-uoc-frame.html">0.5</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-00-04.html">LAB-00-04 [P]</a>, <a href="../labs/LAB-00-05.html">LAB-00-05</a>, <a href="../labs/LAB-00-06.html">LAB-00-06</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Toán và mô hình (bài 0.1–0.5) chỉ có ích khi chạy được trên robot. ROS 2 là lớp <strong>trung gian</strong> (middleware) nối cảm biến, thuật toán và cơ cấu chấp hành thành một hệ thống phân tán. Phần lớn lỗi &quot;SLAM không chạy&quot;, &quot;Nav2 không nhận goal&quot; ở giai đoạn đầu <strong>không phải lỗi thuật toán</strong>, mà là lỗi nền tảng: QoS không khớp, timestamp lệch, TF thiếu, sai đơn vị hoặc frame ID, sai <code>use_sim_time</code>.</p>
+<p>Bài này cho bạn đủ nền ROS 2 để (1) kiểm tra dữ liệu cảm biến một cách có hệ thống, (2) mô tả robot bằng URDF/xacro và dựng cây TF, (3) ghi/phát lại dữ liệu bằng <code>rosbag2</code>, chuẩn bị cho SLAM và đánh giá từ M01 trở đi. Đây là bài cần thực hành nhiều nhất của M00: hãy gõ lệnh, đừng chỉ đọc.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt node, topic, service, action, parameter và chọn đúng cái cho từng loại giao tiếp.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn và giải thích profile QoS (reliability, durability, history, depth, deadline); chẩn đoán lỗi lệch QoS.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt thời gian hệ thống, thời gian ROS và thời gian mô phỏng; cấu hình <code>use_sim_time</code> đúng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dùng TF2: biến đổi tĩnh/động, <code>lookupTransform</code>, <code>MessageFilter</code>, <code>view_frames</code>, <code>tf2_echo</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đọc, kiểm tra các message <code>sensor_msgs</code> (Imu, LaserScan, PointCloud2, NavSatFix), <code>geometry_msgs</code>, <code>nav_msgs</code> (Odometry).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi, kiểm tra và phát lại dữ liệu với <code>rosbag2</code>; chọn định dạng và nén.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết URDF/xacro cho robot có đầy đủ frame cảm biến, chạy <code>robot_state_publisher</code>, xem trong RViz2.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết một node phân tích đơn giản (tần số, độ trễ, frame ID) bằng C++ hoặc Python.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.2 và 0.5 (frame, TF), thành thạo shell Linux.</li>
+<li>C++17 hoặc Python 3 cơ bản.</li>
+<li>Ubuntu 24.04 + ROS 2 Jazzy đã cài (xem <code>CURRICULUM.md</code> mục 10); Humble trên 22.04 chỉ khi phần cứng bắt buộc.</li>
+</ul>
+<h2 id="4-giải-thích-và-thực-hành">4. Giải thích và thực hành</h2>
+<h3 id="41-các-khái-niệm-cốt-lõi">4.1 Các khái niệm cốt lõi</h3>
+<table>
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Mô hình</th>
+<th>Khi nào dùng</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Node</strong></td>
+<td>Tiến trình/đơn vị tính toán với tên</td>
+<td>Mỗi chức năng một node (driver, odometry, planner)</td>
+<td><code>lidar_driver</code>, <code>ekf_filter_node</code></td>
+</tr>
+<tr>
+<td><strong>Topic</strong></td>
+<td>Publish/subscribe, nhiều-nhiều, không đồng bộ</td>
+<td>Luồng dữ liệu liên tục</td>
+<td><code>/scan</code>, <code>/imu/data</code>, <code>/odom</code>, <code>/tf</code></td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>Request/response, đồng bộ (gọi - trả lời)</td>
+<td>Truy vấn/lệnh ngắn, có kết quả ngay</td>
+<td><code>/slam_toolbox/save_map</code></td>
+</tr>
+<tr>
+<td><strong>Action</strong></td>
+<td>Mục tiêu dài, có phản hồi, hủy được</td>
+<td>Tác vụ kéo dài</td>
+<td><code>NavigateToPose</code></td>
+</tr>
+<tr>
+<td><strong>Parameter</strong></td>
+<td>Cấu hình theo node, đổi lúc chạy</td>
+<td>Giới hạn, tần số, tên frame</td>
+<td><code>use_sim_time</code>, <code>base_frame</code></td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc chọn: dữ liệu cảm biến/trạng thái liên tục → <strong>topic</strong>; truy vấn một lần → <strong>service</strong>; việc chạy lâu cần theo dõi/hủy (điều hướng, docking) → <strong>action</strong>; cấu hình → <strong>parameter</strong>. Đừng dùng service cho thứ cần tần số cao, đừng dùng topic để &quot;gọi hàm&quot;.</p>
+<p>Nhận biết nhanh hệ thống đang chạy:</p>
+<pre><code>ros2<span class="w"> </span>node<span class="w"> </span>list
+ros2<span class="w"> </span>topic<span class="w"> </span>list<span class="w"> </span>-t<span class="w">                  </span><span class="c1"># kèm kiểu message</span>
+ros2<span class="w"> </span>topic<span class="w"> </span>info<span class="w"> </span>/scan<span class="w"> </span>-v<span class="w">            </span><span class="c1"># publisher/subscriber và QoS của từng đầu</span>
+ros2<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>sensor_msgs/msg/Imu
+ros2<span class="w"> </span>param<span class="w"> </span>list<span class="w"> </span>/ekf_filter_node
+ros2<span class="w"> </span>doctor<span class="w"> </span>--report<span class="w">                </span><span class="c1"># chẩn đoán môi trường</span>
+</code></pre>
+<p>Môi trường: <code>ROS_DOMAIN_ID</code> (cô lập mạng ROS 2, 0–101 khuyên dùng), <code>RMW_IMPLEMENTATION</code> (mặc định là Fast DDS; Cyclone DDS thường ổn định hơn với một số cấu hình, dù vậy phải đo), <code>ROS_LOCALHOST_ONLY</code> (giới hạn vào máy cục bộ).</p>
+<h3 id="42-qos-quality-of-service">4.2 QoS (Quality of Service)</h3>
+<p>Mỗi publisher/subscriber khai báo QoS; kết nối chỉ thành công nếu QoS <strong>tương thích</strong>. Các tham số chính:</p>
+<table>
+<thead>
+<tr>
+<th>Tham số</th>
+<th>Giá trị</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reliability</td>
+<td><code>RELIABLE</code> / <code>BEST_EFFORT</code></td>
+<td>Gửi lại mất gói hay không</td>
+</tr>
+<tr>
+<td>Durability</td>
+<td><code>VOLATILE</code> / <code>TRANSIENT_LOCAL</code></td>
+<td>Subscriber đến muộn có nhận dữ liệu cũ không (cần cho <code>/map</code>, <code>/tf_static</code>)</td>
+</tr>
+<tr>
+<td>History</td>
+<td><code>KEEP_LAST(depth)</code> / <code>KEEP_ALL</code></td>
+<td>Số message giữ trong hàng đợi</td>
+</tr>
+<tr>
+<td>Deadline / Lifespan / Liveliness</td>
+<td>thời gian</td>
+<td>Giám sát tần số/tuổi/tồn tại của nguồn</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc tương thích: subscriber không thể yêu cầu <strong>mạnh hơn</strong> publisher.</p>
+<table>
+<thead>
+<tr>
+<th>Publisher \ Subscriber</th>
+<th><code>RELIABLE</code></th>
+<th><code>BEST_EFFORT</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RELIABLE</code></td>
+<td>OK</td>
+<td>OK</td>
+</tr>
+<tr>
+<td><code>BEST_EFFORT</code></td>
+<td><strong>Không kết nối</strong></td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<p>Tương tự <code>TRANSIENT_LOCAL</code> (pub) với <code>VOLATILE</code> (sub) là OK, còn ngược lại <strong>không</strong>. Đây là lỗi phổ biến: driver cảm biến phát <code>BEST_EFFORT</code> (profile <code>SensorDataQoS</code>) mà subscriber mặc định <code>RELIABLE</code> ⇒ <strong>không nhận được dữ liệu và không có lỗi rõ ràng</strong> (chỉ cảnh báo lệch QoS ở mức log). Triệu chứng: <code>ros2 topic hz</code> chạy được (vì tự khớp), còn node của bạn thì im lặng.</p>
+<p>Mẫu dùng:</p>
+<table>
+<thead>
+<tr>
+<th>Dữ liệu</th>
+<th>QoS khuyên dùng</th>
+<th>Lý do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cảm biến tần số cao (LiDAR, IMU, camera)</td>
+<td><code>SensorDataQoS</code> (BEST_EFFORT, depth nhỏ)</td>
+<td>Mất vài gói chấp nhận được; không để trễ tích lũy</td>
+</tr>
+<tr>
+<td><code>/tf</code></td>
+<td>Mặc định <code>RELIABLE</code>/<code>VOLATILE</code>, depth lớn</td>
+<td>Đủ tin cậy cho nội suy</td>
+</tr>
+<tr>
+<td><code>/tf_static</code>, <code>/map</code></td>
+<td><code>RELIABLE</code> + <code>TRANSIENT_LOCAL</code></td>
+<td>Subscriber đến sau vẫn nhận</td>
+</tr>
+<tr>
+<td>Lệnh <code>cmd_vel</code></td>
+<td><code>RELIABLE</code>, depth 1 hoặc nhỏ</td>
+<td>Không tích hàng đợi lệnh cũ</td>
+</tr>
+</tbody>
+</table>
+<p>Lệnh gỡ lỗi: <code>ros2 topic info -v /topic</code> (xem QoS từng endpoint), <code>ros2 run rqt_reconfigure rqt_reconfigure</code> (tham số), và log cảnh báo <code>incompatible QoS</code>.</p>
+<h3 id="43-thời-gian">4.3 Thời gian</h3>
+<p>Ba khái niệm thời gian:</p>
+<ol>
+<li><strong>Thời gian hệ thống</strong> (system time): đồng hồ của OS (<code>CLOCK_REALTIME</code>), có thể bị NTP/chrony điều chỉnh nhảy.</li>
+<li><strong>Thời gian ROS</strong> (<code>RCL_ROS_TIME</code>): bằng thời gian hệ thống <strong>hoặc</strong> thời gian mô phỏng nếu <code>use_sim_time = true</code>.</li>
+<li><strong>Thời gian mô phỏng</strong>: nguồn <code>/clock</code> do Gazebo hoặc <code>ros2 bag play --clock</code> phát; mọi node đều phải đặt <code>use_sim_time:=true</code> để dùng nó.</li>
+</ol>
+<p>Quy tắc vàng: <strong>cả hệ thống dùng chung một loại thời gian</strong>. Lỗi điển hình: phát lại bag (timestamp quá khứ) nhưng một node dùng đồng hồ thực ⇒ &quot;message quá cũ/quá mới&quot;, TF không tra được, costmap bỏ dữ liệu.</p>
+<pre><code>ros2<span class="w"> </span>bag<span class="w"> </span>play<span class="w"> </span>my_bag<span class="w"> </span>--clock<span class="w">                     </span><span class="c1"># phát /clock từ bag</span>
+ros2<span class="w"> </span>run<span class="w"> </span>&lt;pkg&gt;<span class="w"> </span>&lt;node&gt;<span class="w"> </span>--ros-args<span class="w"> </span>-p<span class="w"> </span>use_sim_time:<span class="o">=</span><span class="nb">true</span>
+</code></pre>
+<p>Đồng bộ nhiều máy (robot + máy trạm) bằng chrony/PTP; sai lệch giữa hai đồng hồ làm TF/<code>header.stamp</code> khó dùng. Timestamp của <strong>cảm biến</strong> nên là thời điểm <strong>đo</strong> (do driver gán từ phần cứng nếu có), không phải lúc nhận gói (bài 0.5, mục 6); với LiDAR quay, stamp thường là điểm đầu của một vòng quét (xem tài liệu driver).</p>
+<h3 id="44-tf2">4.4 TF2</h3>
+<p>TF2 giữ <strong>cây</strong> các biến đổi theo thời gian (buffer ~10 giây mặc định). Hai kênh:</p>
+<ul>
+<li><code>/tf</code>: biến đổi động; <code>/tf_static</code>: biến đổi tĩnh (QoS <code>TRANSIENT_LOCAL</code>).</li>
+<li>Mỗi biến đổi là <code>geometry_msgs/TransformStamped</code>: <code>header.frame_id</code> (cha), <code>child_frame_id</code> (con), <code>transform</code> (tịnh tiến và quaternion <code>(x, y, z, w)</code>), <code>header.stamp</code>.</li>
+</ul>
+<p>Công bố tĩnh nhanh từ dòng lệnh (hữu ích khi thử):</p>
+<pre><code>ros2<span class="w"> </span>run<span class="w"> </span>tf2_ros<span class="w"> </span>static_transform_publisher<span class="w"> </span>--x<span class="w"> </span><span class="m">0</span>.2<span class="w"> </span>--y<span class="w"> </span><span class="m">0</span><span class="w"> </span>--z<span class="w"> </span><span class="m">0</span>.35<span class="w"> </span>--yaw<span class="w"> </span><span class="m">0</span><span class="w"> </span>--pitch<span class="w"> </span><span class="m">0</span><span class="w"> </span>--roll<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--frame-id<span class="w"> </span>base_link<span class="w"> </span>--child-frame-id<span class="w"> </span>lidar_link
+</code></pre>
+<p>Tra cứu và quan sát:</p>
+<pre><code>ros2<span class="w"> </span>run<span class="w"> </span>tf2_ros<span class="w"> </span>tf2_echo<span class="w"> </span>map<span class="w"> </span>base_link<span class="w">          </span><span class="c1"># biến đổi mới nhất, in liên tục</span>
+ros2<span class="w"> </span>run<span class="w"> </span>tf2_tools<span class="w"> </span>view_frames<span class="w">                   </span><span class="c1"># xuất frames.pdf: cây TF</span>
+ros2<span class="w"> </span>topic<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>/tf_static<span class="w"> </span>--once
+</code></pre>
+<p>Tra TF trong code (Python, <code>rclpy</code>):</p>
+<pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">rclpy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.node</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.time</span><span class="w"> </span><span class="kn">import</span> <span class="n">Time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.duration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Duration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tf2_ros</span><span class="w"> </span><span class="kn">import</span> <span class="n">Buffer</span><span class="p">,</span> <span class="n">TransformListener</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Probe</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="s1">'tf_probe'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">buf</span> <span class="o">=</span> <span class="n">Buffer</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">listener</span> <span class="o">=</span> <span class="n">TransformListener</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">buf</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">create_timer</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">tick</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">tick</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">buf</span><span class="o">.</span><span class="n">lookup_transform</span><span class="p">(</span><span class="s1">'base_link'</span><span class="p">,</span> <span class="s1">'lidar_link'</span><span class="p">,</span> <span class="n">Time</span><span class="p">(),</span>
+                                          <span class="n">timeout</span><span class="o">=</span><span class="n">Duration</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">translation</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'lidar in base: </span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">x</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">y</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">z</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s1">'TF lookup failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+<span class="n">rclpy</span><span class="o">.</span><span class="n">init</span><span class="p">();</span> <span class="n">rclpy</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">Probe</span><span class="p">())</span>
+</code></pre>
+<p>Bốn lỗi TF phổ biến và nghĩa của chúng:</p>
+<table>
+<thead>
+<tr>
+<th>Thông báo</th>
+<th>Nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Could not find a connection between 'A' and 'B'</code></td>
+<td>Cây đứt: thiếu một cạnh, hoặc A, B nằm hai cây khác nhau</td>
+</tr>
+<tr>
+<td><code>Lookup would require extrapolation into the future</code></td>
+<td>Hỏi thời điểm mới hơn dữ liệu TF có: TF đến chậm/timestamp tương lai</td>
+</tr>
+<tr>
+<td><code>... into the past</code></td>
+<td>TF cũ quá, buffer đã bỏ: dữ liệu cảm biến trễ hoặc <code>use_sim_time</code> không khớp</td>
+</tr>
+<tr>
+<td><code>Frame [x] does not exist</code></td>
+<td>Chưa ai công bố frame đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dữ liệu cảm biến + TF</strong>: dùng <code>tf2_ros::MessageFilter</code> (C++) / <code>tf2_ros.MessageFilter</code> (Python) để chỉ xử lý message khi TF tại <code>header.stamp</code> đã sẵn sàng, thay vì dùng &quot;mới nhất&quot; (sai khi robot đang chạy nhanh). Đây là cơ chế Nav2 costmap dùng.</p>
+<p>Ví dụ biến đổi điểm (C++):</p>
+<pre><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;tf2_ros/buffer.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;tf2_geometry_msgs/tf2_geometry_msgs.hpp&gt;</span>
+<span class="c1">// ...</span>
+<span class="n">geometry_msgs</span><span class="o">::</span><span class="n">msg</span><span class="o">::</span><span class="n">PointStamped</span><span class="w"> </span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+<span class="n">in</span><span class="p">.</span><span class="n">header</span><span class="p">.</span><span class="n">frame_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"lidar_link"</span><span class="p">;</span>
+<span class="n">in</span><span class="p">.</span><span class="n">header</span><span class="p">.</span><span class="n">stamp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">msg</span><span class="o">-&gt;</span><span class="n">header</span><span class="p">.</span><span class="n">stamp</span><span class="p">;</span>
+<span class="n">in</span><span class="p">.</span><span class="n">point</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5.0</span><span class="p">;</span><span class="w"> </span><span class="n">in</span><span class="p">.</span><span class="n">point</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span><span class="p">;</span><span class="w"> </span><span class="n">in</span><span class="p">.</span><span class="n">point</span><span class="p">.</span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tf_buffer_</span><span class="o">-&gt;</span><span class="n">transform</span><span class="p">(</span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="s">"base_link"</span><span class="p">,</span><span class="w"> </span><span class="n">tf2</span><span class="o">::</span><span class="n">durationFromSec</span><span class="p">(</span><span class="mf">0.1</span><span class="p">));</span>
+</code></pre>
+<p>Kết quả phải khớp với ví dụ số ở bài 0.2, mục 4.2.</p>
+<h3 id="45-message-thường-gặp">4.5 Message thường gặp</h3>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Trường quan trọng</th>
+<th>Lưu ý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sensor_msgs/Imu</code></td>
+<td><code>orientation</code>, <code>angular_velocity</code> (rad/s), <code>linear_acceleration</code> (m/s²), 3 ma trận covariance</td>
+<td><code>orientation_covariance[0] = −1</code> = không có hướng; z lên đọc +9.81 (bài 0.5)</td>
+</tr>
+<tr>
+<td><code>sensor_msgs/LaserScan</code></td>
+<td><code>angle_min/max/increment</code>, <code>range_min/max</code>, <code>ranges</code>, <code>intensities</code>, <code>scan_time</code>, <code>time_increment</code></td>
+<td><code>inf</code>/<code>NaN</code> là giá trị hợp lệ (không có phản xạ); kiểm tra <code>range_max</code></td>
+</tr>
+<tr>
+<td><code>sensor_msgs/PointCloud2</code></td>
+<td><code>fields</code>, <code>point_step</code>, <code>row_step</code>, <code>data</code>, <code>is_dense</code></td>
+<td>Có thể chứa NaN (<code>is_dense=false</code>); đọc bằng <code>sensor_msgs_py.point_cloud2</code> hoặc PCL; dữ liệu có <code>time</code> mỗi điểm phục vụ bù chuyển động (M02)</td>
+</tr>
+<tr>
+<td><code>sensor_msgs/NavSatFix</code></td>
+<td><code>latitude</code>, <code>longitude</code>, <code>altitude</code>, <code>status</code>, <code>position_covariance</code></td>
+<td>Dùng <code>status.status</code> (−1…2) để biết có fix; covariance ENU</td>
+</tr>
+<tr>
+<td><code>nav_msgs/Odometry</code></td>
+<td><code>pose.pose</code> + covariance 6×6 (trong <code>header.frame_id</code>, thường <code>odom</code>); <code>twist.twist</code> + covariance (trong <code>child_frame_id</code>, thường <code>base_link</code>)</td>
+<td>Pose ở frame cha, <strong>twist ở frame con</strong>; thường nhầm</td>
+</tr>
+<tr>
+<td><code>geometry_msgs/Twist</code> / <code>TwistStamped</code></td>
+<td><code>linear.x/y/z</code>, <code>angular.x/y/z</code></td>
+<td>Trong Nav2 gần đây dùng <code>TwistStamped</code> ở một số nhánh (kiểm tra bản của bạn)</td>
+</tr>
+</tbody>
+</table>
+<p>Công cụ quan sát: <code>ros2 topic echo /imu --once</code>, <code>ros2 topic hz /scan</code>, <code>ros2 topic bw /points</code>, <code>ros2 topic delay /scan</code> (khi có <code>header</code>), <code>ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist &quot;{linear: {x: 0.1}}&quot;</code>.</p>
+<h3 id="46-rosbag2">4.6 rosbag2</h3>
+<pre><code>ros2<span class="w"> </span>bag<span class="w"> </span>record<span class="w"> </span>-o<span class="w"> </span>run01<span class="w"> </span>/scan<span class="w"> </span>/imu/data<span class="w"> </span>/odom<span class="w"> </span>/tf<span class="w"> </span>/tf_static<span class="w">   </span><span class="c1"># ghi các topic chỉ định</span>
+ros2<span class="w"> </span>bag<span class="w"> </span>record<span class="w"> </span>-a<span class="w"> </span>-o<span class="w"> </span>all_topics<span class="w">                                 </span><span class="c1"># ghi tất cả (cẩn thận dung lượng)</span>
+ros2<span class="w"> </span>bag<span class="w"> </span>info<span class="w"> </span>run01<span class="w">                                              </span><span class="c1"># tóm tắt: thời lượng, topic, số message, QoS</span>
+ros2<span class="w"> </span>bag<span class="w"> </span>play<span class="w"> </span>run01<span class="w"> </span>--clock<span class="w"> </span>--rate<span class="w"> </span><span class="m">1</span>.0<span class="w"> </span>--loop
+ros2<span class="w"> </span>bag<span class="w"> </span>play<span class="w"> </span>run01<span class="w"> </span>--topics<span class="w"> </span>/scan<span class="w"> </span>/tf<span class="w"> </span>/tf_static<span class="w"> </span>--clock
+ros2<span class="w"> </span>bag<span class="w"> </span>reindex<span class="w"> </span>run01
+</code></pre>
+<p>Điểm cần biết:</p>
+<ul>
+<li><strong>Lưu trữ</strong>: SQLite3 (<code>.db3</code>, mặc định của Humble trở về trước) hoặc <strong>MCAP</strong> (<code>.mcap</code>, nhanh hơn, mặc định từ Iron nên Jazzy đã dùng sẵn): <code>-s mcap</code>. Cả hai bị <code>.gitignore</code> ở repo này; chỉ lưu danh mục và checksum vào <code>datasets/</code>.</li>
+<li><strong>Nén</strong>: <code>--compression-mode file --compression-format zstd</code>; giảm dung lượng đáng kể (đổi lấy CPU).</li>
+<li><strong>QoS khi ghi</strong>: để ghi đúng topic <code>BEST_EFFORT</code>, <code>rosbag2</code> thích nghi QoS theo publisher (từ Humble); topic <code>TRANSIENT_LOCAL</code> như <code>/tf_static</code> phải được ghi <strong>lúc</strong> có người công bố; dùng <code>--qos-profile-overrides-path</code> khi cần.</li>
+<li><strong>Khi phát lại</strong>: đừng phát cả <code>/tf</code> từ bag lẫn <code>robot_state_publisher</code> đang chạy: hai nguồn cùng cạnh TF (bài 0.5).</li>
+<li><strong>Chất lượng dữ liệu</strong>: ghi <code>/tf_static</code>, ghi <code>header.stamp</code> gốc, ghi thông số (URDF, YAML) và phiên bản phần mềm (git commit) cạnh bag; bag không có chúng gần như không dùng lại được cho đánh giá (T3).</li>
+</ul>
+<h3 id="47-rviz2">4.7 RViz2</h3>
+<ul>
+<li>Đặt <code>Fixed Frame</code> (thường <code>odom</code> hoặc <code>map</code>, khi gỡ lỗi cảm biến dùng <code>base_link</code>).</li>
+<li>Hiển thị: <code>TF</code>, <code>RobotModel</code>, <code>LaserScan</code>, <code>PointCloud2</code>, <code>Odometry</code>, <code>Path</code>, <code>Map</code>, <code>Pose</code>; chọn <strong>QoS phù hợp</strong> ở từng display (Reliability: Best Effort nếu nguồn là sensor data).</li>
+<li>Dùng <code>Add &gt; By topic</code>, lưu cấu hình <code>.rviz</code> trong repo (<code>platform/</code>).</li>
+<li>Dấu hiệu lỗi: robot &quot;bay&quot;/xoay (TF sai), điểm LiDAR dính nhau hoặc mờ (stamp/TF sai), display báo &quot;No transform from...&quot; (cây đứt), &quot;Message Filter dropping message&quot; (timestamp lệch hoặc TF chậm).</li>
+<li>Đừng dùng RViz2 trên robot thiếu tài nguyên; chạy trên máy trạm hoặc dùng Foxglove.</li>
+</ul>
+<h3 id="48-urdfxacro-và-robot_state_publisher">4.8 URDF/xacro và robot_state_publisher</h3>
+<p>URDF mô tả robot bằng cây <code>link</code> (phần cứng, hình học, quán tính) và <code>joint</code> (nối <code>parent → child</code>, kiểu <code>fixed</code>/<code>continuous</code>/<code>revolute</code>/<code>prismatic</code>, <code>origin xyz rpy</code>). Xacro là URDF có macro, tham số và biểu thức, tránh lặp.</p>
+<p>Khung tối thiểu cho robot vi sai (rút gọn, dùng xacro):</p>
+<pre><code><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="nt">&lt;robot</span><span class="w"> </span><span class="na">xmlns:xacro=</span><span class="s">"http://www.ros.org/wiki/xacro"</span><span class="w"> </span><span class="na">name=</span><span class="s">"my_robot"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;xacro:property</span><span class="w"> </span><span class="na">name=</span><span class="s">"wheel_radius"</span><span class="w"> </span><span class="na">value=</span><span class="s">"0.1"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;xacro:property</span><span class="w"> </span><span class="na">name=</span><span class="s">"track"</span><span class="w">        </span><span class="na">value=</span><span class="s">"0.4"</span><span class="nt">/&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"base_link"</span><span class="nt">/&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"chassis"</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;visual&gt;&lt;geometry&gt;&lt;box</span><span class="w"> </span><span class="na">size=</span><span class="s">"0.6 0.4 0.15"</span><span class="nt">/&gt;&lt;/geometry&gt;&lt;/visual&gt;</span>
+<span class="w">    </span><span class="nt">&lt;collision&gt;&lt;geometry&gt;&lt;box</span><span class="w"> </span><span class="na">size=</span><span class="s">"0.6 0.4 0.15"</span><span class="nt">/&gt;&lt;/geometry&gt;&lt;/collision&gt;</span>
+<span class="w">    </span><span class="nt">&lt;inertial&gt;&lt;mass</span><span class="w"> </span><span class="na">value=</span><span class="s">"12.0"</span><span class="nt">/&gt;&lt;inertia</span><span class="w"> </span><span class="na">ixx=</span><span class="s">"0.2"</span><span class="w"> </span><span class="na">ixy=</span><span class="s">"0"</span><span class="w"> </span><span class="na">ixz=</span><span class="s">"0"</span><span class="w"> </span><span class="na">iyy=</span><span class="s">"0.4"</span><span class="w"> </span><span class="na">iyz=</span><span class="s">"0"</span><span class="w"> </span><span class="na">izz=</span><span class="s">"0.5"</span><span class="nt">/&gt;&lt;/inertial&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/link&gt;</span>
+<span class="w">  </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"base_to_chassis"</span><span class="w"> </span><span class="na">type=</span><span class="s">"fixed"</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"base_link"</span><span class="nt">/&gt;&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"chassis"</span><span class="nt">/&gt;&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 0 0.1"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/joint&gt;</span>
+
+<span class="w">  </span><span class="cm">&lt;!-- cảm biến: extrinsic = origin của joint (hiệu chuẩn ở M02) --&gt;</span>
+<span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"lidar_link"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"base_to_lidar"</span><span class="w"> </span><span class="na">type=</span><span class="s">"fixed"</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"base_link"</span><span class="nt">/&gt;&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"lidar_link"</span><span class="nt">/&gt;&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0.2 0 0.35"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/joint&gt;</span>
+<span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"imu_link"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"base_to_imu"</span><span class="w"> </span><span class="na">type=</span><span class="s">"fixed"</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"base_link"</span><span class="nt">/&gt;&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"imu_link"</span><span class="nt">/&gt;&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 0 0.12"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/joint&gt;</span>
+<span class="nt">&lt;/robot&gt;</span>
+</code></pre>
+<p>Chạy:</p>
+<pre><code>xacro<span class="w"> </span>my_robot.urdf.xacro<span class="w"> </span>&gt;<span class="w"> </span>my_robot.urdf
+check_urdf<span class="w"> </span>my_robot.urdf<span class="w">                      </span><span class="c1"># kiểm tra cú pháp và cây liên kết</span>
+urdf_to_graphviz<span class="w"> </span>my_robot.urdf<span class="w">                </span><span class="c1"># vẽ đồ thị link/joint</span>
+ros2<span class="w"> </span>run<span class="w"> </span>robot_state_publisher<span class="w"> </span>robot_state_publisher<span class="w"> </span>--ros-args<span class="w"> </span>-p<span class="w"> </span>robot_description:<span class="o">=</span><span class="s2">"</span><span class="k">$(</span>xacro<span class="w"> </span>my_robot.urdf.xacro<span class="k">)</span><span class="s2">"</span>
+</code></pre>
+<p><code>robot_state_publisher</code> đọc <code>robot_description</code>, <strong>công bố <code>/tf_static</code></strong> cho khớp <code>fixed</code> và <code>/tf</code> cho khớp động (theo <code>/joint_states</code>). Nó <strong>không</strong> công bố <code>odom → base_link</code> (đó là việc của odometry).</p>
+<p>Mẹo thiết kế:</p>
+<ul>
+<li>Giữ <code>base_link</code> là link &quot;không hình học&quot; (frame tham chiếu), gắn thân robot và cảm biến vào nó (bài 0.5).</li>
+<li>Đặt tham số (kích thước, vị trí cảm biến) trong <code>xacro:property</code> hoặc tệp YAML, đồng bộ với <code>platform/profile.yaml</code> để có <strong>một nguồn sự thật</strong>; kiểm tra footprint trong URDF khớp footprint trong Nav2.</li>
+<li>Tách xacro theo cảm biến (<code>lidar.xacro</code>, <code>imu.xacro</code>) để thay đổi cấu hình theo Platform Profile.</li>
+<li><code>origin</code> của cảm biến là <strong>giá trị hiệu chuẩn danh định</strong>; cập nhật sau khi hiệu chuẩn thực tế (M02, T2) và ghi vào <code>platform/calibration/</code>.</li>
+<li>Với robot chân: dùng URDF của nhà sản xuất cho phần chân nếu có; navigation chỉ cần <code>base_link</code> và các cảm biến.</li>
+</ul>
+<h3 id="49-gói-ros-2-và-công-cụ-build">4.9 Gói ROS 2 và công cụ build</h3>
+<pre><code>mkdir<span class="w"> </span>-p<span class="w"> </span>~/ws/src<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/ws/src
+ros2<span class="w"> </span>pkg<span class="w"> </span>create<span class="w"> </span>--build-type<span class="w"> </span>ament_cmake<span class="w"> </span>my_robot_description<span class="w">    </span><span class="c1"># hoặc ament_python</span>
+<span class="nb">cd</span><span class="w"> </span>~/ws<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install<span class="w"> </span>--cmake-args<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release
+<span class="nb">source</span><span class="w"> </span>install/setup.bash
+ros2<span class="w"> </span>launch<span class="w"> </span>my_robot_description<span class="w"> </span>display.launch.py
+</code></pre>
+<p>Quy ước: một package mô tả robot (<code>*_description</code>) chứa <code>urdf/</code>, <code>meshes/</code>, <code>launch/</code>, <code>rviz/</code>, <code>config/</code>. Mọi phiên bản (OS, ROS 2, driver) ghi vào báo cáo lab (CURRICULUM.md mục 0.2). Tệp <code>build/</code>, <code>install/</code>, <code>log/</code> đã nằm trong <code>.gitignore</code>.</p>
+<h3 id="410-quy-trình-kiểm-tra-dữ-liệu-cảm-biến-checklist-lab-00-06">4.10 Quy trình kiểm tra dữ liệu cảm biến (checklist LAB-00-06)</h3>
+<p>Với mỗi topic cảm biến, kiểm tra theo thứ tự:</p>
+<ol>
+<li><strong>Có dữ liệu không?</strong> <code>ros2 topic list</code>, <code>ros2 topic hz</code>. Nếu <code>hz</code> có mà node không nhận → nghi QoS.</li>
+<li><strong>Tần số đúng không?</strong> So với danh định trong datasheet; đo độ lệch (jitter) và mất gói. Ví dụ LiDAR 10 Hz, IMU 200 Hz.</li>
+<li><strong><code>header.frame_id</code> đúng không?</strong> Khớp URDF; không rỗng; không có tiền tố thừa.</li>
+<li><strong><code>header.stamp</code></strong>: tăng đơn điệu; gần <code>now()</code> (độ trễ = <code>now − stamp</code>); không nhảy; cùng loại thời gian (hệ thống hay mô phỏng).</li>
+<li><strong>Đơn vị và giá trị hợp lý?</strong> IMU nằm yên đọc ≈ <code>(0, 0, 9.81)</code>; LaserScan <code>range</code> trong <code>[range_min, range_max]</code>; không toàn NaN.</li>
+<li><strong>Covariance</strong> có điền không, có hợp lý không (bài 0.3).</li>
+<li><strong>TF</strong>: có đường từ <code>frame_id</code> của cảm biến đến <code>base_link</code>, tra được tại <code>stamp</code>.</li>
+</ol>
+<p>Một node phân tích tần số/độ trễ rất ngắn (Python) bạn nên tự viết ở LAB-00-06:</p>
+<pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">rclpy</span><span class="o">,</span><span class="w"> </span><span class="nn">statistics</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.node</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.qos</span><span class="w"> </span><span class="kn">import</span> <span class="n">qos_profile_sensor_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sensor_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LaserScan</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Stat</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="s1">'scan_stat'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span> <span class="o">=</span> <span class="p">[];</span> <span class="bp">self</span><span class="o">.</span><span class="n">lat</span> <span class="o">=</span> <span class="p">[];</span> <span class="bp">self</span><span class="o">.</span><span class="n">frame</span> <span class="o">=</span> <span class="s1">''</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">create_subscription</span><span class="p">(</span><span class="n">LaserScan</span><span class="p">,</span> <span class="s1">'/scan'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cb</span><span class="p">,</span> <span class="n">qos_profile_sensor_data</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">create_timer</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">report</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cb</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_clock</span><span class="p">()</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">nanoseconds</span> <span class="o">*</span> <span class="mf">1e-9</span>
+        <span class="n">stamp</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">stamp</span><span class="o">.</span><span class="n">sec</span> <span class="o">+</span> <span class="n">m</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">stamp</span><span class="o">.</span><span class="n">nanosec</span> <span class="o">*</span> <span class="mf">1e-9</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">now</span><span class="p">);</span> <span class="bp">self</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="n">stamp</span><span class="p">);</span> <span class="bp">self</span><span class="o">.</span><span class="n">frame</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">frame_id</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span> <span class="k">return</span>
+        <span class="n">dt</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="mi">1</span><span class="p">:])]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'rate=</span><span class="si">{</span><span class="mi">1</span><span class="o">/</span><span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">Hz jitter=</span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">pstdev</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span><span class="o">*</span><span class="mf">1e3</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">ms '</span>
+            <span class="sa">f</span><span class="s1">'latency=</span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lat</span><span class="p">)</span><span class="o">*</span><span class="mf">1e3</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">ms frame=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">frame</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">clear</span><span class="p">();</span> <span class="bp">self</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+<span class="n">rclpy</span><span class="o">.</span><span class="n">init</span><span class="p">();</span> <span class="n">rclpy</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">Stat</span><span class="p">())</span>
+</code></pre>
+<p>Trong LAB-00-06 bạn mở rộng node này cho IMU và PointCloud2 và thêm các kiểm tra stamp (đơn điệu, nhảy) và <code>frame_id</code> so với URDF.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
+<pre><code> phần cứng ─► driver ─► /scan, /imu/data, /points, /fix  (header.stamp, frame_id, QoS sensor data)
+                                  │
+ URDF/xacro ─► robot_state_publisher ─► /tf_static (base_link → *_link), /tf (khớp)
+ encoder   ─► odometry ───────────► /odom + TF odom → base_link
+                                  │
+                         [rosbag2 record] ──► bag ──► [rosbag2 play --clock] ──► các node (use_sim_time:=true)
+                                  │
+                              RViz2 / Foxglove / script phân tích
+</code></pre>
+<p>Kiến trúc này còn đúng cho toàn giáo trình: mọi module sau chỉ <strong>thêm node</strong> vào sơ đồ (định vị, Nav2, mission), còn quy ước TF, QoS, thời gian ở đây không đổi.</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Giả định / quy tắc</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QoS pub/sub tương thích (pub không yếu hơn sub)</td>
+<td>Kết nối được</td>
+<td><code>BEST_EFFORT</code> pub với <code>RELIABLE</code> sub; <code>VOLATILE</code> pub với <code>TRANSIENT_LOCAL</code> sub</td>
+</tr>
+<tr>
+<td>Một loại thời gian cho toàn hệ thống</td>
+<td>Stamp/TF so sánh được</td>
+<td>Một node quên <code>use_sim_time:=true</code> khi phát lại bag</td>
+</tr>
+<tr>
+<td><code>header.stamp</code> = thời điểm đo</td>
+<td>Tra TF đúng thời điểm</td>
+<td>Driver đóng dấu lúc nhận gói; trễ ≥ vài chục ms</td>
+</tr>
+<tr>
+<td>TF là cây; mỗi cạnh có một chủ</td>
+<td>Tra cứu duy nhất</td>
+<td>Hai nguồn cùng cạnh, hoặc phát <code>/tf</code> từ bag và <code>robot_state_publisher</code></td>
+</tr>
+<tr>
+<td>Frame ID và URDF khớp nhau</td>
+<td>Dữ liệu đưa về frame đúng</td>
+<td>Driver cấu hình tên khác (<code>laser</code> thay <code>lidar_link</code>)</td>
+</tr>
+<tr>
+<td>Độ trễ cảm biến ≪ chu kỳ điều khiển</td>
+<td>Vòng điều khiển ổn định</td>
+<td>Mạng/USB nghẽn; xử lý nặng gây hàng đợi tăng</td>
+</tr>
+<tr>
+<td>Buffer TF đủ dài</td>
+<td>Tra được dữ liệu trễ</td>
+<td>Dữ liệu trễ hơn buffer (10 s) hoặc node khởi động muộn</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt về nền tảng ROS 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td><code>diff_drive_controller</code> (ros2_control) công bố <code>/odom</code> và TF; kiểm tra <code>wheel_separation</code>, <code>wheel_radius</code>. URDF có hai khớp bánh <code>continuous</code> và caster.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Cùng <code>diff_drive_controller</code> với <code>wheel_separation_multiplier</code> (χ, bài 0.4); IMU là nguồn yaw chính: đảm bảo TF <code>base_link → imu_link</code> và QoS đúng.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td><code>ackermann_steering_controller</code>; khớp lái <code>revolute</code>, bánh sau/trước <code>continuous</code>; <code>base_link</code> ở trục sau; lưu ý topic lệnh có thể là <code>AckermannDrive</code> thay <code>Twist</code>.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td><code>mecanum_drive_controller</code>; <code>cmd_vel</code> có <code>linear.y</code>; URDF 4 bánh với hướng con lăn nếu mô phỏng.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Driver của nhà sản xuất (API riêng, có thể ROS 2 wrapper): kiểm tra frame, đơn vị, tần số, timeout lệnh. TF thân có dao động; IMU/LiDAR gắn trên thân cần TF đáng tin. Băng thông nhiều dữ liệu (camera nhiều góc) cần QoS, nén.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Đọc và lần theo, ghi vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>rclcpp / rclpy</strong>: vòng đời node, <code>create_subscription</code>, <code>qos_profile_sensor_data</code>, <code>create_timer</code>; lớp <code>Clock</code>/<code>Time</code> và cách <code>use_sim_time</code> đổi nguồn thời gian.</li>
+<li><strong>tf2 / tf2_ros</strong>: <code>Buffer</code>, <code>TransformListener</code>, <code>MessageFilter</code>; cấu trúc dữ liệu <code>TimeCache</code> (nội suy, buffer).</li>
+<li><strong>robot_state_publisher</strong>: cách đọc <code>robot_description</code>, tách khớp <code>fixed</code> (static) và khớp động.</li>
+<li><strong>rosbag2</strong>: <code>rosbag2_storage_mcap</code>, <code>rosbag2_transport</code> (QoS adaptation khi ghi, <code>--clock</code>).</li>
+<li><strong>ros2_controllers</strong>: <code>diff_drive_controller</code> (ghi lại thông số trong YAML và cách chúng ánh xạ vào URDF).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node của tôi không nhận dữ liệu nhưng <code>ros2 topic hz</code> thấy</td>
+<td>Lệch QoS (BEST_EFFORT vs RELIABLE)</td>
+<td><code>ros2 topic info -v</code>; đổi QoS subscriber thành <code>SensorDataQoS</code></td>
+</tr>
+<tr>
+<td>Nhận <code>/map</code> trễ hoặc không nhận</td>
+<td>Subscriber <code>VOLATILE</code> với publisher <code>TRANSIENT_LOCAL</code>, hoặc ngược lại</td>
+<td>Đặt <code>TRANSIENT_LOCAL</code> cho subscriber map</td>
+</tr>
+<tr>
+<td><code>Lookup would require extrapolation</code> liên tục khi phát bag</td>
+<td><code>use_sim_time</code> không đồng nhất, hoặc thiếu <code>--clock</code></td>
+<td><code>ros2 param get &lt;node&gt; use_sim_time</code> cho từng node</td>
+</tr>
+<tr>
+<td>TF nhảy/nhấp nháy khi phát bag</td>
+<td>Bag chứa <code>/tf</code> và <code>robot_state_publisher</code> cũng phát</td>
+<td>Lọc <code>/tf</code> khi phát (<code>--topics</code>) hoặc tắt nguồn trùng</td>
+</tr>
+<tr>
+<td>RViz2 báo &quot;Message Filter dropping message: frame 'x' ... timestamp&quot;</td>
+<td>Stamp ngoài buffer TF hoặc không có TF</td>
+<td><code>ros2 topic delay</code>; <code>view_frames</code>; tăng độ trễ cho phép</td>
+</tr>
+<tr>
+<td>Bag phát nhưng node không phản ứng</td>
+<td>Node không nhận <code>/clock</code>; <code>use_sim_time</code> sai; QoS không khớp</td>
+<td><code>ros2 topic echo /clock</code>; kiểm tra tham số</td>
+</tr>
+<tr>
+<td>Mất dữ liệu khi ghi bag</td>
+<td>Ổ đĩa chậm, thiếu <code>-b</code> bộ đệm, CPU cao</td>
+<td><code>ros2 bag info</code>; ghi MCAP+zstd; dùng SSD; giảm topic ghi</td>
+</tr>
+<tr>
+<td>LiDAR/điểm &quot;xoay&quot; trong RViz khi robot quay</td>
+<td>Stamp trễ so với TF (không dùng MessageFilter), hoặc extrinsic sai</td>
+<td>So stamp/TF, kiểm tra <code>base_link → lidar_link</code></td>
+</tr>
+<tr>
+<td><code>colcon build</code> lỗi thiếu package</td>
+<td>Chưa <code>rosdep install</code> hoặc chưa <code>source</code></td>
+<td><code>rosdep install --from-paths src -y --ignore-src</code>; <code>source /opt/ros/jazzy/setup.bash</code></td>
+</tr>
+<tr>
+<td>Hai máy không thấy nhau</td>
+<td><code>ROS_DOMAIN_ID</code> khác, tường lửa, multicast bị chặn</td>
+<td><code>ros2 multicast</code>, kiểm tra mạng; cân nhắc discovery server</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> ROS 2 gồm node nói chuyện qua topic/service/action/parameter; QoS phải tương thích (cảm biến dùng <code>BEST_EFFORT</code>, map/<code>tf_static</code> dùng <code>TRANSIENT_LOCAL</code>). Dùng đúng một loại thời gian cho cả hệ thống (<code>use_sim_time</code> khi phát bag). TF2 giữ cây biến đổi theo thời gian, mỗi cạnh một chủ; tra TF tại <code>header.stamp</code> của dữ liệu. <code>rosbag2</code> ghi/phát lại dữ liệu kèm TF tĩnh, cấu hình và phiên bản. URDF/xacro + <code>robot_state_publisher</code> cung cấp TF tĩnh cho mọi cảm biến. Kiểm tra mọi cảm biến theo checklist (tần số, frame, stamp, đơn vị, covariance, TF) trước khi dùng cho SLAM hay điều hướng.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Một LiDAR driver phát <code>/scan</code> với <code>BEST_EFFORT</code>. Subscriber của bạn tạo bằng QoS mặc định (<code>RELIABLE</code>). Điều gì xảy ra? Hai cách sửa? Làm sao xác nhận bằng dòng lệnh?</li>
+<li>Giải thích vì sao <code>/tf_static</code> dùng <code>TRANSIENT_LOCAL</code>. Chuyện gì xảy ra nếu dùng <code>VOLATILE</code> và node khởi động sau <code>robot_state_publisher</code>?</li>
+<li>Bạn phát bag với <code>--clock</code> nhưng bỏ <code>use_sim_time:=true</code> ở node định vị. Liệt kê ba triệu chứng quan sát được.</li>
+<li>Viết lệnh <code>static_transform_publisher</code> cho IMU đặt tại <code>(0.0, 0.0, 0.12)</code> trong <code>base_link</code>, lật 180° quanh trục x. Đọc <code>linear_acceleration</code> ở trạng thái nằm yên sẽ thế nào nếu bạn <strong>quên</strong> công bố phép lật?</li>
+<li>Vì sao <code>ros2 topic hz</code> có kết quả mà node của bạn không nhận được message? Vì sao <code>ros2 topic hz</code> &quot;có vẻ đúng&quot; lại không chứng minh dữ liệu dùng được cho SLAM?</li>
+<li>Sự khác nhau giữa <code>pose</code> và <code>twist</code> trong <code>nav_msgs/Odometry</code> về frame tham chiếu; tại sao quan trọng khi bạn viết fusion?</li>
+<li>Thiết kế quy trình ghi bag cho một lần chạy hiện trường (topic nào, định dạng, nén, metadata kèm theo, đặt tên) để người khác có thể tái lập đánh giá ATE/RPE sau này (T3).</li>
+<li>Dựng URDF/xacro cho Platform Profile của bạn với LiDAR, IMU, camera, GNSS; xuất <code>view_frames</code>. Kiểm tra cây có đúng một cha cho mỗi frame và không còn frame mồ côi (LAB-00-04).</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>00-foundations/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Tài liệu ROS 2 Jazzy: Concepts (nodes, topics, services, actions, parameters), &quot;About QoS settings&quot;, &quot;Using <code>use_sim_time</code>&quot;, tf2 tutorials, URDF tutorials, rosbag2 tutorials.</li>
+<li>REP-103, REP-105, REP-145 (xem bài 0.5).</li>
+<li>Macenski et al. — <em>Robot Operating System 2: Design, architecture, and uses in the wild</em> (Science Robotics, 2022).</li>
+<li>Tài liệu <code>ros2_control</code>, <code>robot_state_publisher</code>, <code>rosbag2</code> (MCAP).</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-04-08 — Bộ giám sát sức khỏe định vị xuất `diagnostic_msgs` và trạng thái tóm tắt</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-04-08--bộ-giám-sát-sức-khỏe-định-vị-xuất-diagnostic_msgs-và-trạng-thái-tóm-tắt">LAB-04-08 — Bộ giám sát sức khỏe định vị xuất <code>diagnostic_msgs</code> và trạng thái tóm tắt</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/4.6-kien-truc-dinh-vi-da-cam-bien.html">4.6</a>, <a href="../lessons/4.1-co-ban-ve-dinh-vi.html">4.1</a>, <a href="../lessons/4.3-fusion-imu-va-odometry.html">4.3</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.9-tinh-nhat-quan-cua-bo-uoc-luong.html">1.9</a> · <strong>Thời lượng:</strong> 6–10 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>health_monitor.py</code>, 8 test) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Phần <strong>node ROS 2 xuất <code>diagnostic_msgs</code> thật</strong> (bước 5–7) chưa được tác giả chạy thử.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Viết node <code>LocalizationHealthMonitor</code> xuất bản tin <code>diagnostic_msgs/DiagnosticArray</code> cùng trạng thái sức khỏe định vị tổng hợp (<code>HEALTHY</code>, <code>DEGRADED</code>, <code>DRIFT_BUDGET</code>, <code>LOST</code>) để cây hành vi Nav2 và Trình quản lý Nhiệm vụ sử dụng <em>(tích lũy vào Dự án P09)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Xây <strong>bộ giám sát sức khỏe định vị</strong>: gộp bốn kiểm tra (hiệp phương sai, nhất quán NIS, nhảy <code>map→odom</code>, tuổi dữ liệu) thành một trạng thái máy đọc được theo mức <code>diagnostic_msgs</code> (<code>OK=0</code>, <code>WARN=1</code>, <code>ERROR=2</code>, <code>STALE=3</code>) và một trạng thái tóm tắt (<code>HEALTHY/DEGRADED/LOST</code>) cho điều hướng; có <strong>debounce</strong> để không chớp. Sau đó nối vào ROS 2 (<code>/diagnostics</code>), thử bằng lỗi có chủ ý và chỉnh ngưỡng bằng dữ liệu thật.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>ROS 2 / <code>diagnostic_updater</code></td>
+<td><em>ghim phiên bản (bước 5–7)</em></td>
+</tr>
+<tr>
+<td>Nguồn tín hiệu</td>
+<td><em>hiệp phương sai từ bộ lọc, innovation/NIS, TF, header stamp các nguồn</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: Python. Phần ROS 2: hệ định vị đang chạy (LAB-04-02/05), có bag với các tình huống lỗi (hoặc gây lỗi trong mô phỏng), <code>rqt_robot_monitor</code>/<code>diagnostic_aggregator</code> để xem.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">04</span>-localization-fusion/implementations/lab-04-08<span class="w">   </span><span class="c1"># test_health_monitor.py (đặc tả); bạn viết health_monitor.py</span>
+python3<span class="w"> </span>test_health_monitor.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-04-08/health_monitor.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>HealthMonitor.update(cov_trace, nis, dof, jump, ages)</code> được gọi mỗi chu kỳ (1–10 Hz): <code>cov_trace</code> = vết hiệp phương sai vị trí (m²); <code>nis</code> = <code>νᵀS⁻¹ν</code> của innovation gần nhất (hoặc <code>None</code>); <code>jump</code> = bước nhảy lớn nhất gần đây của <code>map→odom</code> (m); <code>ages</code> = <code>{nguồn: tuổi dữ liệu (s)}</code>. Cấu hình mặc định: <code>cov_warn = 0.25</code>, <code>cov_error = 1.0</code>, <code>nis_warn_ratio = 2</code>, <code>nis_error_ratio = 4</code>, <code>nis_window = 20</code>, <code>jump_error = 0.5</code>, <code>age_warn = 0.5</code>, <code>age_stale = 2.0</code>, <code>debounce = 3</code>.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Hằng và tóm tắt.</strong> <code>OK, WARN, ERROR, STALE = 0, 1, 2, 3</code> (khớp <code>DiagnosticStatus</code>); <code>summary(level)</code> → <code>HEALTHY</code> (OK), <code>DEGRADED</code> (WARN), <code>LOST</code> (ERROR/STALE).</p>
+<p><strong>Bước 2 — Debounce.</strong> Mức <strong>xấu hơn</strong> chỉ báo sau <code>debounce</code> lần liên tiếp; <strong>tốt lên</strong> áp dụng ngay. Viết <code>_debounce(name, raw)</code> và kiểm test <code>test_covariance_levels_with_debounce</code> và <code>test_recovers_immediately</code>.</p>
+<p><strong>Bước 3 — Bốn kiểm tra.</strong> (a) hiệp phương sai theo hai ngưỡng; (b) nhất quán: trung bình trượt <code>NIS/dof</code> trên cửa sổ, cần ≥ nửa cửa sổ dữ liệu trước khi đánh giá (kỳ vọng ≈ 1; ≥ 2 WARN; ≥ 4 ERROR); (c) nhảy &gt; <code>jump_error</code> ⇒ ERROR; (d) tuổi dữ liệu lớn nhất ⇒ OK/WARN/STALE.</p>
+<p><strong>Bước 4 — Gộp.</strong> Mức tổng = max các kiểm tra; <code>message</code> liệt kê tên các kiểm tra ở mức tổng (không liệt kê kiểm tra khác); <code>checks</code> trả đủ bốn mức. Kiểm test &quot;worst-of&quot;.</p>
+<p><strong>Bước 5 — Node ROS 2.</strong> Bọc lõi thành node: đăng ký <code>/odometry/filtered</code> (hiệp phương sai), topic innovation/NIS (nếu bộ lọc xuất; nếu không, tự tính từ AMCL/ GNSS so với ước lượng — bài 4.1 mục 4.6), <code>/tf</code> (bước nhảy <code>map→odom</code>), header stamp các nguồn; xuất <code>diagnostic_msgs/DiagnosticArray</code> bằng <code>diagnostic_updater</code> với <code>hardware_id</code>, <code>name</code>, <code>level</code>, <code>message</code>, <code>values</code> (cặp khóa-giá trị: <code>cov_trace</code>, <code>nis_ratio</code>, <code>jump</code>, <code>age_&lt;nguồn&gt;</code>) và topic tóm tắt <code>/localization/health</code>.</p>
+<p><strong>Bước 6 — Gây lỗi và quan sát.</strong> Với mỗi lỗi, dự đoán mức, gây, đối chiếu: (a) che LiDAR/ngắt <code>/scan</code> ⇒ tuổi → STALE; (b) tăng nhiễu odometry/tắt IMU ⇒ hiệp phương sai và NIS tăng; (c) AMCL nhảy (kidnapped, LAB-03-03) ⇒ <code>jump</code>; (d) hiệp phương sai khai báo quá nhỏ ⇒ NIS ≫ 1 (WARN/ERROR &quot;consistency&quot;); (e) mất GNSS (LAB-04-07). Ghi thời gian từ lúc lỗi tới lúc báo (độ trễ phát hiện).</p>
+<p><strong>Bước 7 — Chỉnh ngưỡng bằng dữ liệu.</strong> Trên bag bình thường dài ≥ 30 phút: phân phối <code>cov_trace</code>, <code>NIS/dof</code>, <code>jump</code>, tuổi; đặt ngưỡng WARN ở ~p99 của hành vi bình thường và ERROR theo hậu quả; đo tỉ lệ báo động giả (mục tiêu &lt; 1 lần/giờ) và độ trễ phát hiện lỗi thật.</p>
+<p><strong>Bước 8 — Nối vào điều hướng.</strong> Hành động theo <code>summary</code>: DEGRADED ⇒ giảm tốc (speed filter); LOST ⇒ dừng và báo; điều kiện BT chặn goal khi LOST (LAB-03-08); <strong>không tự khởi động lại</strong> khi còn LOST. Thử trong mô phỏng và ghi hành vi.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_health_monitor.py</code> → <code>OK</code> (8 test).</li>
+<li>Node xuất <code>/diagnostics</code> và <code>/localization/health</code> có <code>values</code> đủ; mỗi lỗi bước 6 báo đúng mức, trễ phát hiện đo được, báo động giả thấp.</li>
+<li>Bảng ngưỡng bạn chọn với bằng chứng từ dữ liệu bình thường.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_health_monitor.py</code></td>
+<td>8/8</td>
+<td></td>
+</tr>
+<tr>
+<td>Mức khớp <code>diagnostic_msgs</code></td>
+<td>Kiểm tra mã</td>
+<td>0/1/2/3</td>
+<td></td>
+</tr>
+<tr>
+<td>Phát hiện lỗi gây có chủ ý</td>
+<td>Bước 6</td>
+<td>≥ 4/5, đúng loại</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ trễ phát hiện (trung vị)</td>
+<td>Bước 6</td>
+<td>≤ <code>debounce</code> chu kỳ + 1</td>
+<td></td>
+</tr>
+<tr>
+<td>Báo động giả</td>
+<td>Bước 7, ≥ 30 phút</td>
+<td>&lt; 1 lần/giờ</td>
+<td></td>
+</tr>
+<tr>
+<td>NIS/dof bình thường</td>
+<td>Bước 7</td>
+<td>≈ 1 (0.5–2)</td>
+<td></td>
+</tr>
+<tr>
+<td>Điều hướng phản ứng đúng</td>
+<td>Bước 8</td>
+<td>DEGRADED giảm tốc, LOST dừng</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cảnh báo chớp</td>
+<td>Không debounce</td>
+<td><code>debounce</code> ≥ 3; hysteresis cho mức</td>
+</tr>
+<tr>
+<td>Không bao giờ ERROR</td>
+<td>Ngưỡng quá lỏng/NIS tính sai</td>
+<td>Đối chiếu với lỗi gây có chủ ý</td>
+</tr>
+<tr>
+<td>NIS luôn ≫ 1</td>
+<td><code>R</code>/<code>Q</code> lạc quan; innovation sai khung</td>
+<td>Chỉnh hiệp phương sai (LAB-04-02)</td>
+</tr>
+<tr>
+<td>Báo STALE khi chạy mô phỏng</td>
+<td>Dùng thời gian thật thay vì sim time</td>
+<td>Nhất quán <code>use_sim_time</code></td>
+</tr>
+<tr>
+<td><code>jump</code> luôn 0</td>
+<td>Chỉ đọc một mẫu TF</td>
+<td>Giữ lịch sử, tính bước nhảy liên tiếp</td>
+</tr>
+<tr>
+<td>Mức tổng sai</td>
+<td>Dùng trung bình thay vì max</td>
+<td>Worst-of</td>
+</tr>
+<tr>
+<td>Tự chạy lại khi vừa hết lỗi</td>
+<td>Không có trạng thái chốt</td>
+<td>Chốt LOST đến reset tường minh</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>health_monitor.py</code> qua test (8/8).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Node ROS 2 (hoặc đặc tả giao diện) xuất <code>diagnostic_msgs</code> + tóm tắt; ảnh chụp <code>rqt_robot_monitor</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng lỗi gây có chủ ý – mức – độ trễ phát hiện (bước 6).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng ngưỡng với phân phối từ dữ liệu bình thường và tỉ lệ báo động giả (bước 7).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: hành động điều hướng theo từng mức.</li>
+</ul>
+
+</body>
+</html>

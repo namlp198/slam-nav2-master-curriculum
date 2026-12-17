@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-02-05 [P] — Bring-up driver LiDAR và IMU, hiệu chuẩn extrinsic LiDAR–IMU và kiểm tra đồng bộ thời gian</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-02-05-p--bring-up-driver-lidar-và-imu-hiệu-chuẩn-extrinsic-lidarimu-và-kiểm-tra-đồng-bộ-thời-gian">LAB-02-05 [P] — Bring-up driver LiDAR và IMU, hiệu chuẩn extrinsic LiDAR–IMU và kiểm tra đồng bộ thời gian</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/2.1-co-ban-ve-lidar.html">2.1</a>, <a href="../lessons/2.2-anh-huong-cua-nen-tang-len-cam-bien.html">2.2</a>, <a href="../lessons/2.5-lidar-inertial-odometry-lio.html">2.5</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.5-mo-hinh-imu-va-preintegration.html">1.5</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.7-scan-matching.html">1.7</a> · <strong>Thời lượng:</strong> 8–12 giờ · <strong>Track:</strong> T2 (driver chạy trên máy đích)</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> bước 1–3 (thuật toán hiệu chuẩn <code>li_calib.py</code>) có mã nền và test, đã chạy với lời giải tham khảo trên dữ liệu <strong>mô phỏng</strong>. Bước 4–9 cần phần cứng thật của bạn; <strong>chưa được tác giả chạy thử</strong>. Đây là lab <strong>[P]</strong>: phải hoàn thành trên Platform Profile chính của bạn (phần cứng thật hoặc mô phỏng có cảm biến).</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): <em>Mode H:</em> Khởi tạo trình điều khiển LiDAR 3D và IMU thật trên máy tính mục tiêu (T2), cấu hình đồng bộ PTP/thời gian, hiệu chuẩn ngoại LiDAR-IMU và thiết lập bộ lọc tự thân (self-filter). <em>Mode S:</em> Xác thực cây TF ngoại tham số, lọc tự thân và độ lệch nhãn thời gian trên một rosbag phần cứng thô khớp Hồ sơ Nền tảng + cảm biến mô phỏng Gazebo Harmonic <em>(tích lũy vào Dự án P05)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>(1) Cài đặt hai bộ ước lượng cốt lõi của hiệu chuẩn LiDAR–IMU: <strong>lệch thời gian <code>t_d</code></strong> (tương quan chéo <code>‖ω‖</code>, tinh chỉnh dưới chu kỳ mẫu) và <strong>extrinsic quay <code>R_IL</code></strong> (căn chỉnh vận tốc góc, Horn/Kabsch), cùng kiểm tra <strong>kích thích</strong> (chuyển động có đủ trục không). (2) Đưa driver LiDAR và IMU của riêng bạn lên <strong>máy tính đích</strong> với tần số, đơn vị, hệ trục, QoS và timestamp đã kiểm chứng. (3) Hiệu chuẩn thật, kiểm tra độ ổn định của <code>t_d</code>, đối chiếu độc lập (hướng trọng lực so với mặt phẳng sàn), và đo tài nguyên lần đầu (T2).</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; kiểu chuyển động của profile quyết định cách tạo kích thích (bước 5)</em></td>
+</tr>
+<tr>
+<td>OS / Python</td>
+<td>Ubuntu 24.04, Python ≥ 3.10 (bước 1–3 chỉ thư viện chuẩn)</td>
+</tr>
+<tr>
+<td>Máy tính đích</td>
+<td><em>CPU/RAM, kernel, đồng hồ (chrony/PTP), cổng mạng cho LiDAR</em></td>
+</tr>
+<tr>
+<td>LiDAR</td>
+<td><em>model, firmware, chế độ, nguồn timestamp (nội bộ/PTP/GPS)</em></td>
+</tr>
+<tr>
+<td>IMU</td>
+<td><em>model, dải đo, tần số, giao tiếp (USB/UART/SPI), nguồn timestamp</em></td>
+</tr>
+<tr>
+<td>Driver (repo, nhánh, <strong>commit</strong>)</td>
+<td><em>điền theo bài 2.7 mục 4.5</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Bước 1–3: không cần phần cứng. Bước 4–9: LiDAR 3D và IMU gắn <strong>cứng</strong> vào cùng khung robot (ghi vị trí và hướng cơ khí), máy tính đích, nguồn, mạng riêng cho LiDAR, bãi trống có sàn phẳng và tường để kiểm tra chéo.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/curriculum/02-lidar-visual-lio/implementations/lab-02-05<span class="w">      </span><span class="c1"># sim_li.py, test_li_calib.py có sẵn</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>../common:../../../01-estimation-slam-math/implementations/common
+python3<span class="w"> </span>test_li_calib.py<span class="w"> </span>-v<span class="w">          </span><span class="c1"># bạn viết li_calib.py trong thư mục này</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_li.py</code>: <code>make_data(R_IL, t_d, T, rate_imu, lidar_hz, sig_g, sig_rot, seed, axes)</code> trả <code>imu = [(t, ω_đo)]</code> (200 Hz), <code>lidar = [(t_s, R_W_L)]</code> (10 Hz; hướng của LiDAR odometry) và <code>truth</code>. Mẫu LiDAR có nhãn <code>t_s</code> nhưng đo ở <code>t_s + t_d</code> (quy ước bài 2.5 mục 4.6). <code>axes='full'</code> quay đủ ba trục, <code>'yaw'</code> chỉ quay yaw.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đặc tả API</strong> (<code>li_calib.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>omega_from_rotations(rots)</code></td>
+<td><code>[(t, R)]</code> → <code>[(t_giữa, ω)]</code> với <code>ω = Log(R_kᵀR_{k+1})/Δt</code> (khung thân), nhãn thời gian ở giữa khoảng</td>
+</tr>
+<tr>
+<td><code>estimate_time_offset(imu, lidar_omega, max_shift=0.1, step=0.001)</code></td>
+<td><code>t_d</code> sao cho <code>‖ω_L‖(t) ≈ ‖ω_I‖(t + t_d)</code>: quét lưới rồi <strong>nội suy parabol</strong> quanh cực tiểu</td>
+</tr>
+<tr>
+<td><code>excitation(omegas)</code></td>
+<td>Trị riêng (giảm dần, tổng = 1) của <code>Σ ωωᵀ</code></td>
+</tr>
+<tr>
+<td><code>has_enough_excitation(omegas, min_ratio=0.05)</code></td>
+<td><code>λ₂/λ₁ ≥ min_ratio</code> (quay ≥ 2 trục độc lập)</td>
+</tr>
+<tr>
+<td><code>estimate_extrinsic_rotation(imu, lidar_omega, t_d)</code></td>
+<td><code>R_IL</code> với <code>ω_I = R_IL ω_L</code> (ghép <code>ω_L(t)</code> với <code>ω_I(t + t_d)</code> nội suy, rồi <code>geo3d.horn_rotation</code>); <code>ValueError</code> nếu không đủ kích thích</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bước 2 — Chạy test</strong> đến khi qua toàn bộ (9 test). Tự dẫn xuất vì sao <code>‖ω‖</code> không phụ thuộc <code>R_IL</code> (bài 2.5 mục 4.6) và vì sao dữ liệu chỉ quay yaw cho <code>rank(H) = 1</code>.</p>
+<p><strong>Bước 3 — Thí nghiệm trên mô phỏng.</strong></p>
+<ol>
+<li><strong>Lệch thời gian:</strong> <code>t_d ∈ {−60, −20, 0, 20, 60} ms</code>, nhiễu <code>sig_g ∈ {0, 0.01, 0.05}</code>, <code>sig_rot ∈ {0, 0.002, 0.01}</code>; 10 seed. Báo cáo sai số <code>t̂_d</code> (trung vị, tối đa). So sánh bước lưới thô (<code>step = 5 ms</code>) với tinh chỉnh parabol.</li>
+<li><strong>Tác động của <code>t_d</code> bị bỏ qua:</strong> ước lượng <code>R_IL</code> với <code>t_d</code> đúng và với <code>t_d = 0</code> khi thật là <code>60 ms</code>; vẽ sai số góc theo <code>t_d</code> thật.</li>
+<li><strong>Kích thích:</strong> so sánh <code>axes='full'</code> và <code>'yaw'</code>: trị riêng <code>excitation</code>, và việc <code>estimate_extrinsic_rotation</code> từ chối. Thử chỉ quay hai trục với biên độ rất không cân bằng (ví dụ <code>ω_z</code> nhỏ hơn 20 lần): sai số roll/pitch/yaw của <code>R_IL</code> theo từng trục (dùng <code>Log(R̂ᵀR)</code>).</li>
+<li><strong>Thời lượng:</strong> quy tắc dữ liệu: 5, 10, 20 s: sai số <code>R_IL</code> và <code>t_d</code> theo độ dài.</li>
+<li><strong>Tác động lên LIO (ước lượng giấy):</strong> từ sai số góc <code>δφ</code> của <code>R_IL</code> bạn đo ở 3, tính gia tốc trọng lực giả <code>g sin δφ</code> và vị trí lệch sau 10 s nếu bộ lọc không sửa được (bài 2.5: <code>1° ≈ 8.6 m</code>).</li>
+</ol>
+<p><strong>Bước 4 — Bring-up driver và kiểm tra sức khỏe dữ liệu (trên máy đích).</strong></p>
+<p><em>LiDAR:</em> cấu hình mạng (IP tĩnh, MTU, bộ đệm UDP lớn: <code>net.core.rmem_max</code>), cài driver (ghim commit), chạy; kiểm tra <code>ros2 topic hz</code>, <code>ros2 topic info -v</code> (QoS), <code>header.frame_id</code>, trường point cloud, cột thời gian từng điểm (LAB-02-01). <em>IMU:</em> tần số thật (không chỉ cấu hình), đơn vị (<code>rad/s</code>, <code>m/s²</code>), hệ trục (đặt phẳng: <code>a_z ≈ +9.81</code> hay <code>−9.81</code>?), ổn định lúc đứng yên: trung bình gyro (bias), độ lệch chuẩn gyro và accel, tính đến mật độ nhiễu. Ghi <strong>bảng kiểm tra</strong> (tần số, khoảng trống, jitter, đơn vị, dấu).</p>
+<p><strong>Bước 5 — Ghi bag hiệu chuẩn.</strong> 90–120 s: 5 s đứng yên đầu và cuối; sau đó chuyển động <strong>kích thích đủ trục</strong> và trơn: quay quanh ba trục (lắc roll, pitch, quay yaw; hình số 8 nếu cảm biến cầm tay hoặc gắn trên robot nhấc lên/chân), cộng tịnh tiến nhẹ; tránh va chạm và rung mạnh. Với profile bánh: kết hợp quay tại chỗ, đi hình số 8 và nghiêng nhẹ (đệm dưới bánh hoặc dốc) để có roll/pitch; ghi nhận hạn chế kích thích của profile bạn (bài 2.5 mục 7). Ghi <code>/points</code>, <code>/imu</code>, <code>/tf_static</code>, và <strong>cả thời gian nhận của host</strong> nếu driver cho phép.</p>
+<p><strong>Bước 6 — Đồng bộ thời gian.</strong> (a) Xác định nguồn thời gian của từng cảm biến và đồng hồ chủ (chrony/PTP/GPS/PPS; bài 2.5 mục 4.7). (b) Đo <strong>jitter</strong>: <code>header.stamp</code> so với thời gian nhận (host) cho IMU và LiDAR; báo cáo p50/p95/p99/max (dùng công cụ LAB-02-06 hoặc tự viết); jitter không cố định ⇒ không bù được bằng một <code>t_d</code>. (c) Với PTP: <code>pmc</code>/log <code>ptp4l</code> offset; với chrony: <code>chronyc tracking</code>. (d) Ghi cấu hình đồng bộ vào báo cáo.</p>
+<p><strong>Bước 7 — Hiệu chuẩn thật.</strong></p>
+<ol>
+<li>Chạy LiDAR odometry (KISS-ICP, LAB-02-04) trên bag để lấy chuỗi <code>R_W_L</code> có nhãn thời gian; hoặc dùng ICP liên tiếp của bạn (LAB-01-04). Trích <code>ω_L</code> bằng <code>omega_from_rotations</code>.</li>
+<li>Đọc IMU thành <code>[(t, ω)]</code>; áp <code>estimate_time_offset</code> (kiểm tra <code>max_shift</code> đủ rộng), rồi <code>estimate_extrinsic_rotation</code>.</li>
+<li><strong>Độ ổn định:</strong> lặp ≥ 5 bag độc lập (hoặc 5 đoạn): báo cáo trung bình và độ lệch chuẩn của <code>t_d</code> và của góc <code>R_IL</code> (<code>Log</code> quanh trung bình). Độ lệch chuẩn <code>t_d</code> &gt; vài ms ⇒ đồng bộ chưa ổn (quay lại bước 6).</li>
+<li><strong>Kiểm tra độc lập:</strong> lúc đứng yên, <code>a_I/‖a_I‖</code> là hướng &quot;lên&quot; trong khung IMU; pháp tuyến mặt sàn khớp từ point cloud là hướng &quot;lên&quot; trong khung LiDAR (khớp mặt phẳng, RANSAC hoặc bình phương tối thiểu). Hai hướng phải liên hệ bởi <code>R_IL</code>: báo cáo sai khác góc (độ). Đây là kiểm chứng không dùng dữ liệu chuyển động.</li>
+<li><strong>So sánh với cơ khí:</strong> extrinsic đo từ CAD/thước (rotation và translation) so với hiệu chuẩn; chênh lệch bao nhiêu độ?</li>
+</ol>
+<p><strong>Bước 8 — Extrinsic tịnh tiến (<code>p_IL</code>) và tác động.</strong> (a) Lấy <code>p_IL</code> từ CAD/thước (ghi sai số ±). (b) Với <code>ω = 2 rad/s</code>, <code>α = 10 rad/s²</code>: sai số <code>p_IL</code> 2 cm tạo sai số gia tốc cỡ nào (bài 2.5 mục 4.6)? (c) Tùy chọn: chạy công cụ hiệu chuẩn LiDAR–IMU/<code>extrinsic_est_en</code> của FAST-LIO2 và so với (a).</p>
+<p><strong>Bước 9 — Đánh giá hệ quả.</strong> Chạy FAST-LIO2 (hoặc LIO tương đương) trên một bag có vòng kín với: (i) extrinsic hiệu chuẩn, (ii) extrinsic đo cơ khí thô, (iii) extrinsic hiệu chuẩn nhưng cộng sai <code>+1°</code> yaw/roll. Báo cáo sai khép vòng/ATE (LAB-02-04) và nhận xét. Đo <strong>CPU/RAM/độ trễ</strong> driver và LIO trên máy đích lần đầu (T2; công cụ LAB-02-06).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Test qua toàn bộ; trên mô phỏng không nhiễu <code>t̂_d</code> sai &lt; 1 ms, <code>R̂_IL</code> sai &lt; 0.5°.</li>
+<li>Dữ liệu chỉ quay yaw bị từ chối khi ước lượng <code>R_IL</code>, nhưng vẫn ước lượng được <code>t_d</code> (vì dùng <code>‖ω‖</code>).</li>
+<li>Với phần cứng thật: bảng kiểm tra driver đạt; <code>t_d</code> ổn định (độ lệch chuẩn nhỏ vài ms hoặc ít hơn); kiểm tra hướng trọng lực khớp trong vài độ; LIO tốt hơn rõ khi dùng extrinsic hiệu chuẩn.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test <code>test_li_calib.py</code></td>
+<td>Chạy toàn bộ</td>
+<td>9/9 qua</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số <code>t̂_d</code> mô phỏng (không nhiễu)</td>
+<td>Bước 3.1</td>
+<td>&lt; 1 ms</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số <code>R̂_IL</code> mô phỏng (không nhiễu)</td>
+<td>Bước 3.3</td>
+<td>&lt; 0.5°</td>
+<td></td>
+</tr>
+<tr>
+<td>Từ chối dữ liệu không kích thích</td>
+<td>Bước 3.3</td>
+<td><code>ValueError</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Tần số IMU/LiDAR thực</td>
+<td>Bước 4</td>
+<td>khớp cấu hình (±1 %), không có khoảng trống &gt; 2 chu kỳ</td>
+<td></td>
+</tr>
+<tr>
+<td>Jitter <code>header.stamp</code> vs nhận (p99)</td>
+<td>Bước 6</td>
+<td>báo cáo; mục tiêu &lt; 1 ms (phần cứng/PTP)</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ lệch chuẩn <code>t_d</code> qua ≥ 5 lần</td>
+<td>Bước 7.3</td>
+<td>&lt; 2 ms</td>
+<td></td>
+</tr>
+<tr>
+<td>Khác biệt hướng trọng lực (IMU vs sàn LiDAR)</td>
+<td>Bước 7.4</td>
+<td>&lt; 1–2°</td>
+<td></td>
+</tr>
+<tr>
+<td>Cải thiện LIO (ATE/khép vòng)</td>
+<td>Bước 9</td>
+<td>báo cáo; ba cấu hình</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t̂_d</code> nhảy giữa hai bag</td>
+<td>Đồng bộ phần mềm, jitter</td>
+<td>Dùng timestamp phần cứng/PTP; xem bước 6</td>
+</tr>
+<tr>
+<td><code>t̂_d</code> chạm biên <code>max_shift</code></td>
+<td>Biên quá hẹp hoặc nguồn <code>ω_L</code> sai (đơn vị, khung)</td>
+<td>Mở rộng; kiểm tra ω LiDAR bằng cách vẽ cạnh ω IMU</td>
+</tr>
+<tr>
+<td><code>R̂_IL</code> quay 180° quanh một trục</td>
+<td>Dấu/thứ tự trục IMU khác giả định (hệ tay phải/trái)</td>
+<td>Kiểm tra a_z khi đặt phẳng; kiểm tra hệ trục datasheet</td>
+</tr>
+<tr>
+<td>Sai yaw nhưng roll/pitch tốt</td>
+<td>Không có quay quanh trục đó</td>
+<td>Tăng kích thích (bước 5)</td>
+</tr>
+<tr>
+<td>ω_L nhiễu lớn</td>
+<td>LiDAR odometry kém trên cảnh nghèo cấu trúc</td>
+<td>Hiệu chuẩn trong cảnh nhiều cấu trúc; giảm tốc</td>
+</tr>
+<tr>
+<td>Hướng trọng lực không khớp sàn</td>
+<td>Sàn nghiêng, nhiễu mặt phẳng, <code>R_IL</code> sai</td>
+<td>Chọn sàn phẳng; kiểm tra hướng <code>a_I</code> lúc đứng yên (lọc nhiễu)</td>
+</tr>
+<tr>
+<td>LIO tệ hơn sau hiệu chuẩn</td>
+<td><code>t_d</code> sai dấu (quy ước <code>t + t_d</code>)</td>
+<td>Đối chiếu quy ước ở bài 2.5 mục 4.6 và ở tham số của LIO bạn dùng</td>
+</tr>
+<tr>
+<td>IMU bão hòa khi quay</td>
+<td>Dải đo nhỏ</td>
+<td>Dùng dải lớn hơn; giảm tốc độ quay hiệu chuẩn</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>li_calib.py</code> và kết quả <code>python3 test_li_calib.py -v</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng thí nghiệm mô phỏng (bước 3).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng kiểm tra driver LiDAR/IMU (bước 4), mô tả đồng bộ thời gian và jitter (bước 6).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Báo cáo hiệu chuẩn cảm biến</strong> (M02): <code>R_IL</code>, <code>p_IL</code> (và sai số), <code>t_d</code> (mean ± std qua ≥ 5 lần), phương pháp, phần dư, ngày, kiểm tra độc lập (bước 7.4), tác động lên LIO (bước 9).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cấu hình TF cảm biến→base có tài liệu (lý do lắp đặt, vùng mù; bài 2.2) và <code>version-pin.yaml</code> cho driver.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Số đo CPU/RAM/độ trễ lần đầu trên máy đích (T2).</li>
+</ul>
+
+</body>
+</html>

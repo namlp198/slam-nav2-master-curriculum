@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 3.3 — Lập kế hoạch toàn cục</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-33--lập-kế-hoạch-toàn-cục">Bài 3.3 — Lập kế hoạch toàn cục</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, dẫn xuất 2 giờ, LAB-03-05 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 3.3 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a>, <a href="3.1-kien-truc-nav2.html">3.1</a>, <a href="3.2-costmap.html">3.2</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-03-05.html">LAB-03-05</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Global planner trả lời một câu hỏi: <em>có đường đi nào từ tư thế hiện tại đến goal không, và đường nào &quot;tốt&quot;?</em> Câu trả lời là <code>nav_msgs/Path</code>, một chuỗi tư thế mà controller (bài 3.4) sẽ bám. Hai điều kiện làm bài toán khó hơn vẻ ngoài:</p>
+<ol>
+<li><strong>Chi phí không đồng nhất.</strong> Đường ngắn nhất sát tường thường không phải đường tốt nhất; planner phải cân độ dài với chi phí costmap (bài 3.2).</li>
+<li><strong>Đường phải khả thi với robot.</strong> Một planner chỉ xét <code>(x, y)</code> có thể sinh đường quay 90° tại chỗ; robot Ackermann không đi được. Đường &quot;tối ưu&quot; mà robot không thể bám thì vô dụng và controller sẽ vật lộn hoặc dừng.</li>
+</ol>
+<p>Bài này đi từ tìm kiếm trên lưới (Dijkstra, A*) đến tìm kiếm trong không gian trạng thái có hướng (Hybrid-A*, State Lattice), nêu <strong>vì sao</strong> từng thuật toán sinh ra đường như thế, cách ràng buộc động học (bán kính quay tối thiểu), và cách làm mượt đường đi. Mục tiêu: chọn và cấu hình planner dựa trên <strong>ràng buộc của nền tảng</strong>, rồi chứng minh bằng số đo (LAB-03-05).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cài đặt (trên giấy hoặc mã) Dijkstra và A* trên lưới 8-liên thông; giải thích tính tối ưu và vai trò heuristic chấp nhận được.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích vì sao đường trên lưới có lỗi hướng 45° và độ dài dư tối đa ≈ 8.2 %, và cách Theta* và smoother khắc phục.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả NavFn, Smac Planner 2D, Smac Hybrid-A* (Dubins, Reeds–Shepp), State Lattice, Theta*: không gian trạng thái, hàm chi phí, ưu nhược.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính bán kính quay tối thiểu từ hình học lái; kiểm tra tính khả thi (U-turn, đường chữ S) với một bán kính cho trước.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Hiểu vai trò của độ phân giải costmap và số bin hướng đối với Hybrid-A*.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả Smoother Server (Simple, Savitzky–Golay, Constrained) và tác dụng/giới hạn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Biết các chế độ lỗi: không có đường, đường nhảy giữa các lần lập lại, đường đi xuyên vùng không an toàn, quá chậm.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn planner cho một Platform Profile và nêu chỉ số kiểm chứng.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.4 (mô hình chuyển động; vi sai, Ackermann, ràng buộc không trượt), bài 3.2 (costmap, inscribed, footprint), cơ bản về đồ thị và tìm kiếm.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-tìm-kiếm-trên-đồ-thị-dijkstra-và-a">4.1 Tìm kiếm trên đồ thị: Dijkstra và A*</h3>
+<p>Lưới costmap là đồ thị: mỗi ô là nút, cạnh nối ô kề (4 hoặc 8 láng giềng) với chi phí cạnh <code>w(u, v)</code>. Dijkstra mở rộng nút theo thứ tự <code>g(n)</code> (chi phí đã đi) tăng dần bằng hàng đợi ưu tiên; độ phức tạp <code>O(N log N)</code>. A* mở rộng theo <code>f(n) = g(n) + h(n)</code>, với <code>h</code> là ước lượng chi phí còn lại.</p>
+<ul>
+<li><strong>Tính tối ưu:</strong> A* cho đường tối ưu nếu <code>h</code> <strong>chấp nhận được</strong> (<code>h(n) ≤</code> chi phí thật còn lại) và, để không mở lại nút, <strong>nhất quán</strong> (<code>h(u) ≤ w(u,v) + h(v)</code>).</li>
+<li>Với chi phí cạnh ≥ khoảng cách hình học, <code>h</code> = khoảng cách Euclid tới goal là chấp nhận được. Chi phí costmap <strong>cộng thêm</strong> vào cạnh nên heuristic Euclid vẫn chấp nhận được (nhưng lỏng hơn, A* mở rộng nhiều nút hơn so với trên lưới thuần).</li>
+<li>Dijkstra khám phá hình tròn quanh start; A* khám phá hình elip hẹp hướng về goal. Trên bản đồ lớn nhiều chướng ngại, lợi thế A* giảm; trên bản đồ trống, lớn.</li>
+<li><strong>Chi phí cạnh theo costmap.</strong> Một dạng điển hình: <code>w = d · (1 + α·c/254)</code> hoặc <code>w = d·(c_neutral + c_factor·c)</code>. NavFn dùng dạng &quot;neutral + factor × cost&quot; (giá trị cụ thể xác minh trong mã <code>navfn.cpp</code>). Hệ số lớn làm planner né chi phí mạnh hơn, đổi lại đường dài hơn.</li>
+</ul>
+<h3 id="42-lỗi-hướng-của-lưới-và-độ-dài-dư">4.2 Lỗi hướng của lưới và độ dài dư</h3>
+<p>Trên lưới 8-liên thông, đường chỉ gồm các bước 0°, 45°, 90°… Với đích ở góc <code>θ</code> so với trục lưới, độ dài tối ưu trên lưới (khoảng cách &quot;octile&quot;) so với Euclid là</p>
+<pre><code> L_grid / L_Euclid = cos θ + (√2 − 1)·sin θ       (0 ≤ θ ≤ 45°)
+</code></pre>
+<p>Cực đại tại <code>θ = 22.5°</code>: <code>0.9239 + 0.4142 × 0.3827 = 1.082</code>, tức <strong>dư tối đa ≈ 8.2 %</strong> và đường có dạng zig-zag. Các cách khắc phục:</p>
+<ol>
+<li><strong>Theta</strong>* (và tương tự): cho phép cha của một nút là <strong>bất kỳ nút nào nhìn thấy nhau</strong> (line-of-sight), nên đường đi theo mọi góc, không bị khóa vào hướng của lưới. Đổi lại cần kiểm tra line-of-sight (tốn hơn) và đường sát vật cản.</li>
+<li><strong>Làm mượt hậu kỳ</strong> (mục 4.7).</li>
+<li><strong>Planner có hướng</strong> (Hybrid-A*, lattice): đường là chuỗi cung tròn/đoạn thẳng nên trơn tự nhiên.</li>
+</ol>
+<h3 id="43-navfn-và-smac-planner-2d">4.3 NavFn và Smac Planner 2D</h3>
+<ul>
+<li><strong>NavFn:</strong> Dijkstra (mặc định) hoặc A* (<code>use_astar</code>) trên lưới 8-liên thông (lan truyền sóng); đường trích bằng bước giảm dốc trên hàm chi phí. Nhẹ, ổn định, <strong>không biết</strong> hướng hay giới hạn quay: đường có thể có góc nhọn. Phù hợp P-DD khi controller xử lý quay.</li>
+<li><strong>Smac Planner 2D:</strong> A* trên lưới 4 hoặc 8 láng giềng (<code>connection_type</code>), có hệ số <code>cost_travel_multiplier</code> thay cho các hằng số cố định, <code>allow_unknown</code>, <code>tolerance</code> quanh goal, <code>downsample_costmap</code> để giảm kích thước tìm kiếm, và <code>max_iterations</code>/<code>max_planning_time</code>. Về cơ bản là NavFn-A* hiện đại và tham số hóa tốt hơn.</li>
+</ul>
+<p>Hai tham số dễ gây hiểu nhầm: <code>tolerance</code> (planner chấp nhận goal lệch bao nhiêu mét nếu goal nằm trong ô lethal/inflated) và <code>allow_unknown</code> (đi qua ô <code>NO_INFORMATION</code>). Đặt <code>allow_unknown: true</code> ở SLAM đang chạy có thể làm robot đi vào vùng chưa biết.</p>
+<h3 id="44-hybrid-a-không-gian-trạng-thái-có-hướng">4.4 Hybrid-A*: không gian trạng thái có hướng</h3>
+<p>Hybrid-A* tìm trong <code>(x, y, θ)</code>: <strong>liên tục</strong> trong ô, nhưng chỉ cho phép <strong>một nút mỗi ô × bin hướng</strong> (rời rạc hóa để khóa trùng lặp). Mỗi nút mở rộng bằng các <strong>primitive chuyển động</strong> khả thi (đi thẳng, rẽ trái, rẽ phải với bán kính tối thiểu <code>R_min</code>, cộng lùi nếu Reeds–Shepp).</p>
+<ul>
+<li><strong>Dubins:</strong> chỉ tiến; đường ngắn nhất giữa hai tư thế gồm cung–thẳng–cung (CSC) hoặc ba cung (CCC) với bán kính <code>R_min</code>.</li>
+<li><strong>Reeds–Shepp:</strong> cho phép lùi (có điểm đổi chiều/cusp); luôn ngắn hơn hoặc bằng Dubins; hợp với xe Ackermann cần đỗ/quay đầu.</li>
+<li><strong>Mở rộng giải tích (analytic expansion):</strong> định kỳ thử nối thẳng nút hiện tại tới goal bằng đường Dubins/RS (miễn không va chạm), giúp kết thúc đúng tư thế goal.</li>
+<li><strong>Heuristic:</strong> lấy <strong>lớn nhất</strong> của hai ước lượng chấp nhận được: (a) chi phí Dubins/RS không xét vật cản (tôn trọng giới hạn quay, nhưng không thấy tường); (b) khoảng cách 2D có xét vật cản (không thấy giới hạn quay). Lấy max vẫn chấp nhận được và chặt hơn từng cái.</li>
+<li><strong>Hàm chi phí:</strong> độ dài cung cộng các phạt: <code>cost_penalty</code> (chi phí costmap), <code>reverse_penalty</code> (đi lùi), <code>change_penalty</code> (đổi hướng lái), <code>non_straight_penalty</code> (rẽ), <code>retrospective_penalty</code> (ưu tiên nút sâu hơn để giảm khám phá). Tên và giá trị mặc định thay đổi theo bản, xác minh ở file YAML mẫu.</li>
+<li><strong>Kiểm tra va chạm theo footprint</strong>: nút phải tránh va chạm cho <strong>đa giác footprint tại hướng θ</strong> (bài 3.2), nên robot dài đi qua chỗ hẹp đúng hơn so với chỉ xét tâm.</li>
+</ul>
+<p><strong>Bán kính quay tối thiểu</strong> của xe lái trước (mô hình xe đạp, chiều dài cơ sở <code>L</code>, góc lái tối đa <code>δ_max</code>):</p>
+<pre><code> R_min = L / tan δ_max           ví dụ L = 0.5 m:  δ_max = 20° → 1.37 m;  30° → 0.87 m;  35° → 0.71 m
+</code></pre>
+<p>(bán kính tính cho điểm giữa trục sau; các điểm khác của thân quét bán kính lớn hơn: thân thực cần khoảng trống rộng hơn <code>R_min</code>).</p>
+<p><strong>Độ phân giải và số bin.</strong> Mỗi bước mở rộng nên dài vào cỡ <code>√2</code> ô để thoát ô hiện tại; góc cung ứng với bước đó là <code>Δθ ≈ 2·asin(√2·res / (2R))</code>. Ví dụ <code>R = 0.866 m</code>, <code>res = 0.05 m</code> (17.3 ô): <code>Δθ ≈ 4.7°</code>, gần bằng một bin của 72 bin (5°). Với <code>R = 0.3 m</code>, <code>res = 0.1 m</code> (3 ô): <code>Δθ ≈ 27°</code> (6 bin): hướng bị lượng tử hóa thô và đường kém trơn. Quy tắc: giữ <code>R_min</code> bằng ít nhất <strong>vài chục ô</strong> nếu cần đường trơn; nếu không, giảm độ phân giải costmap của planner (hoặc dùng <code>downsample_costmap</code>) <em>cẩn thận</em>, vì cửa hẹp có thể khép lại. Implementation của Smac chọn chiều dài/góc primitive theo <code>R_min</code> và kích thước bin, nên đối chiếu <code>node_hybrid.cpp</code> của bản bạn.</p>
+<h3 id="45-state-lattice">4.5 State Lattice</h3>
+<p>State Lattice không sinh primitive trên đường: nó <strong>tải từ file</strong> một tập primitive đã tính sẵn (ví dụ bằng công cụ sinh primitive), mỗi primitive nối một tư thế lưới đến tư thế lưới khác, đã tính trước với <strong>động học thật</strong> (vi sai, Ackermann hay omni). Ưu điểm: (1) primitive có thể mô hình ràng buộc động học tùy ý (bán kính quay, đi lùi, quay tại chỗ, di chuyển ngang) mà không viết lại planner; (2) chi phí/va chạm tính trên primitive (vài điểm mỗi primitive) nhanh. Nhược: phải sinh/điều chỉnh file primitive cho từng robot (độ phân giải heading, số primitive mỗi hướng), và chọn lại khi đổi <code>R_min</code>.</p>
+<p>So sánh nhanh:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>NavFn / Smac 2D</th>
+<th>Theta*</th>
+<th>Hybrid-A*</th>
+<th>State Lattice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Không gian</td>
+<td><code>(x, y)</code></td>
+<td><code>(x, y)</code></td>
+<td><code>(x, y, θ)</code></td>
+<td><code>(x, y, θ)</code> rời rạc</td>
+</tr>
+<tr>
+<td>Hướng/quay</td>
+<td>Không biết</td>
+<td>Không biết</td>
+<td>Có (Dubins/RS)</td>
+<td>Có (tùy primitive)</td>
+</tr>
+<tr>
+<td>Footprint</td>
+<td>Qua inflation</td>
+<td>Qua inflation</td>
+<td>Kiểm tra đa giác</td>
+<td>Kiểm tra đa giác</td>
+</tr>
+<tr>
+<td>Động học</td>
+<td>Không</td>
+<td>Không</td>
+<td>Xe lái trước/vi sai</td>
+<td>Bất kỳ (primitive)</td>
+</tr>
+<tr>
+<td>Chi phí</td>
+<td>Thấp</td>
+<td>Thấp–trung bình</td>
+<td>Cao hơn</td>
+<td>Cao hơn (tùy tập primitive)</td>
+</tr>
+<tr>
+<td>Dùng cho</td>
+<td>P-DD, P-OM</td>
+<td>Đường trơn trên lưới</td>
+<td>P-AK, P-SS có hạn chế quay</td>
+<td>P-AK, P-OM, P-LG</td>
+</tr>
+</tbody>
+</table>
+<h3 id="46-khả-thi-động-học-và-các-kiểm-tra-nhanh">4.6 Khả thi động học và các kiểm tra nhanh</h3>
+<p>Trước khi tin một planner cho robot của bạn, làm ba kiểm tra bằng tay (hoặc script):</p>
+<ol>
+<li><strong>U-turn.</strong> Xe Dubins cần hành lang rộng ít nhất <code>2·R_min + (phần thân vượt quá)</code>. Với <code>R_min = 0.87 m</code>: <code>≥ 1.73 m</code> cho điểm giữa trục sau, thực tế ~<code>2.2 m</code> với thân 0.5 m; nửa vòng dài <code>π·R = 2.72 m</code>. Nếu hành lang hẹp hơn, Dubins không có nghiệm; Reeds–Shepp cho phép quay đầu bằng cách tiến–lùi (cusp).</li>
+<li><strong>Chuyển làn (S-curve).</strong> Dịch ngang 1 m với hai cung bằng nhau: mỗi cung lệch <code>0.5 m</code>, cần <code>R(1 − cos φ) = 0.5</code> nên <code>φ ≈ 65°</code>, tổng dịch dọc <code>2R sin φ = 1.57 m</code> (với <code>R = 0.87</code>). Controller phải bám đường này với sai số ngang nhỏ hơn khoảng trống cho phép; nếu hành lang chỉ rộng hơn xe 0.3 m, chuyển làn 1 m là không thể.</li>
+<li><strong>Điểm cusp.</strong> Reeds–Shepp tạo điểm đổi chiều; robot phải dừng, đổi chiều lái; controller và adapter phải hỗ trợ (bài 3.4, 3.7). Nếu không hỗ trợ lùi, dùng Dubins.</li>
+</ol>
+<p>Với robot vi sai: bán kính tối thiểu 0 (quay tại chỗ) nên planner 2D hợp lệ về động học, nhưng quay tại chỗ có thể bị cấm hoặc tốn kém (P-SS: trượt, hao mòn; bài 3.5): thêm <code>non_straight_penalty</code> hoặc dùng Hybrid-A* với <code>R_min</code> nhỏ nhưng khác 0.</p>
+<h3 id="47-làm-mượt-đường-đi-smoother-server">4.7 Làm mượt đường đi (Smoother Server)</h3>
+<p>Đường lưới có góc nhọn và bước nhảy; controller thích đường trơn. <strong>Smoother Server</strong> (hoặc smoother tích hợp trong planner) hậu xử lý:</p>
+<ul>
+<li><strong>Simple Smoother:</strong> giảm gradient của hàm <code>Σ ‖p_i − p_i^{orig}‖² (khớp dữ liệu) + w·Σ ‖p_{i−1} − 2p_i + p_{i+1}‖² (độ cong)</code>; tham số <code>w_data</code>, <code>w_smooth</code>, <code>tolerance</code>, <code>max_its</code>, <code>do_refinement</code> (chia nhỏ đoạn). Kiểm tra va chạm: dừng làm mượt nếu đường đi vào vùng cấm.</li>
+<li><strong>Savitzky–Golay Smoother:</strong> lọc đa thức cục bộ trên cửa sổ; nhanh, giữ hình dạng, không có ràng buộc vật cản (cần kiểm tra thêm).</li>
+<li><strong>Constrained Smoother</strong> (dựa tối ưu phi tuyến có ràng buộc): tôn trọng <strong>bán kính quay tối thiểu</strong> và khoảng cách tới vật cản trong khi làm trơn; nặng nhất.</li>
+</ul>
+<p>Hai giới hạn quan trọng: (1) smoother không <strong>sửa</strong> được đường vi phạm động học nếu không có ràng buộc; (2) làm mượt có thể kéo đường <strong>về phía</strong> vật cản (cắt góc). Luôn kiểm tra lại sau làm mượt: va chạm theo footprint, độ cong tối đa <code>κ_max = 1/R_min</code>.</p>
+<h3 id="48-lập-kế-hoạch-lại-và-tính-ổn-định">4.8 Lập kế hoạch lại và tính ổn định</h3>
+<p>BT thường gọi lại planner ở ~1 Hz (bài 3.6). Hai vấn đề:</p>
+<ul>
+<li><strong>Nhảy giữa các đồng luân (homotopy).</strong> Hai đường gần bằng chi phí quanh một vật cản; mỗi lần lập lại chọn một đường khác nên controller lắc. Giảm bằng: chi phí phân biệt đủ lớn, lập lại chỉ khi cần (đường bị chặn hoặc goal đổi: các node BT như <code>IsPathValid</code>, <code>GoalUpdated</code>, kiểm tra thời hạn), và &quot;stickiness&quot; (tăng chi phí đi lệch đường cũ: xem tham số/biến thể nếu có).</li>
+<li><strong>Thời gian lập kế hoạch.</strong> Đặt <code>expected_planner_frequency</code> và <code>max_planning_time</code>; planner chậm hơn chu kỳ sẽ làm BT đợi hoặc bỏ kết quả. Đo thời gian lập kế hoạch cho cặp (start, goal) xa nhất của môi trường (LAB-03-05).</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> goal (map) ──► BT: ComputePathToPose ──► planner_server
+                                           │ costmap TOÀN CỤC (lớp static + obstacle + inflation, bài 3.2)
+                                           │ plugin: NavFn | Smac2D | SmacHybrid | SmacLattice | ThetaStar
+                                           ▼
+                                        nav_msgs/Path (frame map)
+                          (tùy chọn) SmoothPath ─► smoother_server ─► Path mượt
+                                           ▼
+                                  FollowPath ─► controller_server (bài 3.4)
+ /plan (Path) ─► RViz để quan sát;  /received_global_plan (ở controller)
+</code></pre>
+<p>Cấu hình theo cặp khai báo plugin:</p>
+<pre><code><span class="nt">planner_server</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ros__parameters</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">planner_plugins</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"GridBased"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">GridBased</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">plugin</span><span class="p">:</span><span class="w"> </span><span class="s">"nav2_smac_planner/SmacPlannerHybrid"</span><span class="w">      </span><span class="c1"># tên plugin: xác minh theo bản</span>
+<span class="w">      </span><span class="nt">minimum_turning_radius</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.87</span><span class="w">                       </span><span class="c1"># R_min thật của robot (m)</span>
+<span class="w">      </span><span class="nt">motion_model_for_search</span><span class="p">:</span><span class="w"> </span><span class="s">"REEDS_SHEPP"</span><span class="w">             </span><span class="c1"># hoặc "DUBIN"</span>
+<span class="w">      </span><span class="nt">angle_quantization_bins</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">72</span>
+<span class="w">      </span><span class="c1"># ... các hệ số phạt và max_iterations: đọc YAML mẫu của bản bạn</span>
+</code></pre>
+<p>Công cụ kiểm tra độc lập: gọi trực tiếp action <code>ComputePathToPose</code> (bài 3.1), xuất <code>Path</code>, vẽ trong RViz và đo (a) độ dài, (b) độ cong cực đại <code>max κ</code>, (c) khoảng cách tối thiểu đến vật cản, (d) thời gian lập kế hoạch, (e) số điểm cusp. Một script nhỏ đọc <code>nav_msgs/Path</code> và tính các số này nên là công cụ của bạn trong LAB-03-05.</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>f(n) = g(n) + h(n)</code>, <code>h</code> chấp nhận được</td>
+<td>A* tối ưu</td>
+<td>Heuristic có hệ số &gt; 1 (weighted A*) đổi độ tối ưu lấy tốc độ</td>
+</tr>
+<tr>
+<td><code>L_grid / L_Euclid ≤ 1.082</code> (8-liên thông)</td>
+<td>Độ dài dư tối đa của đường lưới</td>
+<td>Chi phí costmap làm đường lệch khỏi hình học</td>
+</tr>
+<tr>
+<td><code>R_min = L / tan δ_max</code></td>
+<td>Giới hạn quay của xe lái trước</td>
+<td>Trượt, lốp mềm, chi phí lái thấp; điểm khác trên thân quét bán kính lớn hơn</td>
+</tr>
+<tr>
+<td>Primitive khả thi ⇒ đường khả thi</td>
+<td>Planner có hướng</td>
+<td>Controller không bám được (độ trễ, giới hạn gia tốc)</td>
+</tr>
+<tr>
+<td>Chi phí costmap phản ánh rủi ro</td>
+<td>Đường &quot;tốt&quot; ⇒ an toàn</td>
+<td>Costmap thiếu vật cản, footprint sai</td>
+</tr>
+<tr>
+<td>Lập kế hoạch lại không đổi đồng luân</td>
+<td>Đường ổn định</td>
+<td>Hai đường chi phí gần nhau</td>
+</tr>
+<tr>
+<td>Tìm kiếm kết thúc trong <code>max_planning_time</code></td>
+<td>Không treo BT</td>
+<td>Bản đồ lớn, goal không tới được</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Quay tại chỗ có sẵn: NavFn hoặc Smac 2D đủ cho phần lớn môi trường; Hybrid-A* khi độ cong quan trọng (xe chở nặng, hành khách). Đường nhiều góc nhọn vẫn bám được nếu controller có Rotation Shim hoặc RPP có xoay về hướng.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Quay tại chỗ gây trượt và sai số odometry (bài 4.2): ưu tiên Smac 2D có phạt rẽ hoặc Hybrid-A* với <code>R_min</code> nhỏ (không bằng 0), nhằm giảm số lần quay tại chỗ. Footprint chữ nhật quét <code>r_circ</code> khi quay.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Không có quay tại chỗ: <strong>bắt buộc</strong> planner có hướng với <code>R_min</code> thật (Hybrid-A* Reeds–Shepp nếu được lùi, State Lattice nếu cần primitive riêng); đường 2D bị loại. Kiểm tra bằng U-turn và S-curve (mục 4.6). Cần controller hỗ trợ cusp nếu dùng lùi.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Di chuyển ngang: planner 2D hợp lệ và hướng robot có thể tách khỏi hướng đường (định hướng <code>use_final_approach_orientation</code>); State Lattice omni nếu cần; cân nhắc phạt di chuyển ngang nếu hiệu năng ngang kém.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Thường coi gần-omni ở tốc độ thấp: Smac 2D hoặc lattice omni; chi phí địa hình từ costmap (bài 5.2, 5.4) đi vào chi phí cạnh; planner phải tránh vùng robot không vượt được (cầu thang, đá lớn); quay tại chỗ có thể chậm.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit; chọn một planner và lần theo đường gọi <code>createPlan</code>:</p>
+<ul>
+<li><code>nav2_navfn_planner/</code> (<code>navfn_planner.cpp</code>, thư viện <code>navfn.cpp</code>: <code>calcNavFnDijkstra</code>, <code>calcNavFnAstar</code>, <code>calcPath</code>), <code>nav2_smac_planner/</code> (<code>smac_planner_2d.cpp</code>, <code>smac_planner_hybrid.cpp</code>, <code>smac_planner_lattice.cpp</code>, <code>a_star.cpp</code>, <code>node_hybrid.cpp</code>, <code>node_2d.cpp</code>, <code>node_lattice.cpp</code>, <code>collision_checker.cpp</code>, <code>smoother.cpp</code>), <code>nav2_theta_star_planner/</code>.</li>
+<li><code>nav2_smoother/</code> (<code>simple_smoother.cpp</code>, <code>savitzky_golay_smoother.cpp</code>), <code>nav2_constrained_smoother/</code>.</li>
+<li>Tìm: nơi Smac chọn heuristic (<code>getHeuristicCost</code>), tính <code>analytic expansion</code>, kiểm tra va chạm footprint; cách <code>max_iterations</code> kết thúc tìm kiếm; cách <code>nav2_core::GlobalPlanner</code> được kế thừa.</li>
+<li>Tài liệu: Nav2 Configuration Guide (Planner Server, NavFn, Smac Planner, Theta*, Smoothers) và bài báo Smac.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Failed to create a plan&quot;</td>
+<td>Goal trong ô inflated/lethal; start trong vùng cấm; <code>tolerance</code> nhỏ; bản đồ chưa nạp</td>
+<td>Đọc costmap tại goal/start; thử <code>tolerance</code> lớn hơn; xem log</td>
+</tr>
+<tr>
+<td>Đường đi xuyên cửa hẹp rồi controller kẹt</td>
+<td>Planner xét tâm; footprint không kiểm tra</td>
+<td>Dùng planner kiểm tra footprint; thêm lề</td>
+</tr>
+<tr>
+<td>Đường lắc giữa hai lối</td>
+<td>Nhảy đồng luân</td>
+<td>So hai đường qua lần lập lại; giảm tần số/thêm &quot;stickiness&quot;</td>
+</tr>
+<tr>
+<td>Đường zig-zag 45°</td>
+<td>Planner lưới 8-liên thông</td>
+<td>Theta*, smoother, planner có hướng</td>
+</tr>
+<tr>
+<td>Hybrid-A* không tìm được đường nhưng 2D tìm được</td>
+<td><code>R_min</code> quá lớn/không gian hẹp; bin quá thô; <code>max_iterations</code></td>
+<td>Thử <code>R_min</code> nhỏ; nới <code>max_iterations</code>; kiểm tra U-turn bằng tay</td>
+</tr>
+<tr>
+<td>Planner quá chậm</td>
+<td>Bản đồ lớn, độ phân giải mịn, nhiều bin</td>
+<td>Giảm độ phân giải/<code>downsample_costmap</code>; cắt bản đồ; đo thời gian</td>
+</tr>
+<tr>
+<td>Đường chạm vật cản sau làm mượt</td>
+<td>Smoother cắt góc</td>
+<td>Kiểm tra va chạm sau smoother; dùng Constrained Smoother</td>
+</tr>
+<tr>
+<td>Robot quay tại chỗ nhiều (P-SS)</td>
+<td>Planner 2D không phạt rẽ</td>
+<td>Thêm phạt rẽ; planner có hướng</td>
+</tr>
+<tr>
+<td>Đường đi qua vùng chưa biết</td>
+<td><code>allow_unknown: true</code></td>
+<td>Đặt <code>false</code> khi không cần</td>
+</tr>
+<tr>
+<td>Đường vòng vô lý</td>
+<td>Hệ số chi phí quá lớn; inflation quá rộng</td>
+<td>Giảm hệ số hoặc <code>r_infl</code>; đồ thị chi phí (bài 3.2)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Global planner tìm đường trên costmap toàn cục. Dijkstra/A* trên lưới cho đường tối ưu theo chi phí nhưng khóa vào hướng lưới (dư tới 8.2 %); Theta* và smoother khắc phục một phần. Smac 2D và NavFn bỏ qua hướng và động học; Hybrid-A* tìm trong <code>(x, y, θ)</code> với primitive Dubins/Reeds–Shepp, kiểm tra footprint và tôn trọng <code>R_min = L/tan δ_max</code>; State Lattice dùng primitive tính trước cho động học bất kỳ. Khả thi động học kiểm bằng U-turn và S-curve. Smoother làm trơn nhưng không thay ràng buộc. Độ ổn định lập kế hoạch lại và độ phân giải/bin quyết định chất lượng thực. Chọn planner theo ràng buộc của nền tảng và chứng minh bằng số đo.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Chứng minh heuristic Euclid chấp nhận được trên lưới 8-liên thông với chi phí cạnh bằng khoảng cách. Heuristic Manhattan có chấp nhận được không? Vì sao?</li>
+<li>Tính độ dài đường lưới 8-liên thông tới đích cách <code>(20 m, 8.28 m)</code> (≈ 22.5°) so với Euclid; nó dư bao nhiêu mét?</li>
+<li>Xe Ackermann <code>L = 0.6 m</code>, <code>δ_max = 28°</code>. Tính <code>R_min</code>, độ rộng hành lang tối thiểu cho U-turn (điểm giữa trục sau) và chiều dài nửa vòng. Reeds–Shepp thay đổi điều gì?</li>
+<li>Với <code>R_min = 1.0 m</code> và costmap 0.05 m, tính <code>Δθ</code> của mỗi bước <code>√2</code> ô. Điều gì xảy ra nếu độ phân giải thô thành 0.2 m?</li>
+<li>Giải thích vì sao heuristic của Hybrid-A* lấy max của hai ước lượng; cho ví dụ cảnh mà mỗi ước lượng một mình sai lệch lớn.</li>
+<li>Một robot P-AK dùng Smac 2D rồi làm mượt bằng Savitzky–Golay. Chỉ ra ba cách đường cuối vẫn không bám được và cách kiểm tra.</li>
+<li>Thiết kế thí nghiệm đo &quot;độ ổn định lập kế hoạch lại&quot;: chỉ số, kịch bản, ngưỡng.</li>
+<li>Chọn planner cho kho hàng với P-SS và hành lang rộng 2.0 m có kệ: biện luận theo mục 4.5–4.6 và đo bằng gì?</li>
+<li>Đề xuất bộ năm chỉ số đo đường đi (độ dài, <code>max κ</code>, khoảng cách tối thiểu, thời gian lập kế hoạch, số cusp) và ngưỡng chấp nhận cho profile của bạn.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào ghi chú bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Hart, Nilsson, Raphael — <em>A Formal Basis for the Heuristic Determination of Minimum Cost Paths</em> (A*).</li>
+<li>Dolgov et al. — <em>Practical Search Techniques in Path Planning for Autonomous Driving</em> (Hybrid-A*); Dubins (1957); Reeds &amp; Shepp (1990).</li>
+<li>Pivtoraiko, Knepper, Kelly — <em>Differentially Constrained Mobile Robot Motion Planning in State Lattices</em>.</li>
+<li>Daniel et al. — <em>Theta*: Any-Angle Path Planning on Grids</em>.</li>
+<li>Macenski et al. — <em>Open-Source, Cost-Aware Kinematically Feasible Planning for Mobile and Surface Robotics</em> (Smac Planner).</li>
+<li>Tài liệu Nav2: Navigation Plugins, Smoothers, &quot;Tuning Guide&quot;.</li>
+</ul>
+
+</body>
+</html>

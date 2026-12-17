@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-00-06 — Kiểm tra timestamp, frame ID, QoS và tần số message; phát hiện lỗi chèn có chủ đích</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-00-06--kiểm-tra-timestamp-frame-id-qos-và-tần-số-message-phát-hiện-lỗi-chèn-có-chủ-đích">LAB-00-06 — Kiểm tra timestamp, frame ID, QoS và tần số message; phát hiện lỗi chèn có chủ đích</h1>
+<blockquote>
+<p><strong>Module:</strong> M00 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/0.6-nen-tang-ros-2.html">0.6</a>, <a href="../lessons/0.5-quy-uoc-frame.html">0.5</a>, <a href="../lessons/0.3-xac-suat-va-uoc-luong.html">0.3</a> · <strong>Thời lượng:</strong> 3–5 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Viết node/kịch bản chẩn đoán cảm biến tự động kiểm tra nhãn thời gian, <code>frame_id</code>, tính tương thích QoS và tần số bản tin; phát hiện chính xác một lỗi lệch QoS và một lỗi trễ đồng hồ 150 ms được cố tình tiêm vào <em>(tích lũy vào Dự án P02)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Xây thói quen và công cụ <strong>kiểm tra dữ liệu cảm biến trước khi dùng</strong>: tần số, jitter, độ trễ <code>header.stamp</code>, tính đơn điệu, <code>frame_id</code>, tương thích QoS và khả năng tra TF tại <code>stamp</code>. Dùng bộ kiểm tra này để <strong>phát hiện và chẩn đoán đúng</strong> từng lỗi được chèn có chủ đích bằng <code>fault_injector.py</code>, rồi mở rộng cho IMU và PointCloud2.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td>Không phụ thuộc cho phần chèn lỗi; phần 6.8 chạy trên topic thật của profile của bạn</td>
+</tr>
+<tr>
+<td>Ubuntu / ROS 2</td>
+<td>24.04 / Jazzy</td>
+</tr>
+<tr>
+<td>Gói</td>
+<td><code>rclpy</code>, <code>tf2_ros</code>, <code>sensor_msgs</code>; không cần Gazebo</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Chỉ cần máy dựng bằng <code>env/</code>. Bộ kiểm tra viết sẵn và có test thuần Python (<code>test_audit_core.py</code>) nên chạy được cả không có ROS. Cần ≥ 2 cửa sổ terminal.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">source</span><span class="w"> </span>/opt/ros/jazzy/setup.bash
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/labs/lab-00-06<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/labs/lab-00-06
+cp<span class="w"> </span>~/curriculum/00-foundations/implementations/lab-00-06/*.py<span class="w"> </span>.
+python3<span class="w"> </span>test_audit_core.py<span class="w">          </span><span class="c1"># lõi phân tích: phải qua</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<ul>
+<li><code>fault_injector.py</code>: LiDAR 2D giả lập 10 Hz, frame đúng <code>lidar_link</code>, kèm <code>/tf</code> (<code>odom → base_link</code>) và <code>/tf_static</code> (<code>base_link → lidar_link</code>). Tham số <code>fault</code> chọn lỗi.</li>
+<li>Một bag ngắn do bạn ghi từ injector ở bước 5 (kịch bản phát lại sai <code>use_sim_time</code>).</li>
+</ul>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đọc mã bộ kiểm tra (30 phút).</strong> Đọc <code>audit_core.py</code> và <code>sensor_audit.py</code>; vẽ sơ đồ luồng dữ liệu (nhận message → mẫu <code>(t_nhận, stamp, frame)</code> → phân tích → báo cáo). Trả lời: (a) vì sao tính jitter từ <code>t_nhận</code> còn độ trễ từ <code>t_nhận − stamp</code>? (b) vì sao tra TF được hoãn 0.3 s (<code>TF_SETTLE_S</code>)? (c) hàm <code>compat</code> mã hóa quy tắc QoS nào?</p>
+<p><strong>Bước 2 — Đường cơ sở (không lỗi).</strong> Terminal A: <code>python3 fault_injector.py --ros-args -p fault:=none</code>. Terminal B:</p>
+<pre><code>python3<span class="w"> </span>sensor_audit.py<span class="w"> </span>--topic<span class="w"> </span>/scan<span class="w"> </span>--hz<span class="w"> </span><span class="m">10</span><span class="w"> </span>--frame<span class="w"> </span>lidar_link<span class="w"> </span>--target<span class="w"> </span>odom<span class="w"> </span>--duration<span class="w"> </span><span class="m">10</span>
+</code></pre>
+<p>Kỳ vọng <code>KẾT QUẢ: ĐẠT</code>, ~10 Hz, trễ stamp &lt; 20 ms. Nếu không đạt: sửa môi trường trước khi chèn lỗi.</p>
+<p><strong>Bước 3 — Chèn từng lỗi.</strong> Với mỗi dòng, dừng injector cũ, chạy lỗi mới, chạy auditor, ghi <strong>mã báo cáo</strong>, <strong>nguyên nhân thật</strong>, <strong>cách sửa</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Lệnh injector</th>
+<th>Lệnh auditor</th>
+<th>Kỳ vọng thấy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>-p fault:=qos</code></td>
+<td>thêm <code>--qos reliable</code></td>
+<td><code>NO_DATA</code>, <code>QOS</code> (publisher BEST_EFFORT, subscriber RELIABLE), 0 message</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>-p fault:=stamp_old</code></td>
+<td>mặc định</td>
+<td><code>STAMP_OLD</code> (~500 ms)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>-p fault:=stamp_future</code></td>
+<td>mặc định</td>
+<td><code>STAMP_FUTURE</code> (~2000 ms) và <code>TF</code> (extrapolation)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>-p fault:=stamp_zero</code></td>
+<td>mặc định</td>
+<td><code>STAMP_ZERO</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>-p fault:=frame</code></td>
+<td>mặc định</td>
+<td><code>FRAME_ID</code> (<code>laser</code>) và <code>TF</code> (frame không tồn tại)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>-p fault:=rate</code></td>
+<td>mặc định</td>
+<td><code>RATE</code> (~3 Hz)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>-p fault:=jump</code></td>
+<td><code>--duration 12</code></td>
+<td><code>STAMP_JUMP</code> (và thường kèm <code>STAMP_NONMONOTONIC</code>/<code>STAMP_FUTURE</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Đối với #1, <strong>tự chứng minh bằng lệnh tay</strong> (không dùng auditor): <code>ros2 topic info -v /scan</code> (xem QoS của publisher), <code>ros2 topic hz /scan</code> (có kết quả vì <code>hz</code> tự khớp QoS), rồi <code>ros2 topic echo /scan --qos-reliability reliable</code> (không nhận) và <code>--qos-reliability best_effort</code> (nhận). Giải thích vì sao <code>ros2 topic hz</code> &quot;có vẻ đúng&quot; lại không chứng minh node của bạn nhận được dữ liệu.</p>
+<p>Cho mỗi lỗi, thêm <strong>một câu về hậu quả nếu lỗi này lọt vào hệ thống thật</strong> (ví dụ: costmap bỏ dữ liệu, SLAM lệch, TF nhấp nháy).</p>
+<p><strong>Bước 4 — Quan sát bằng RViz2/TF.</strong> Chạy injector <code>fault:=stamp_future</code> và <code>fault:=frame</code>; mở RViz2 (<code>Fixed Frame = odom</code>, thêm <code>LaserScan</code> với topic <code>/scan</code>). Ghi lại thông báo của display (&quot;Message Filter dropping message…&quot;). Đối chiếu với báo cáo của auditor.</p>
+<p><strong>Bước 5 — Phát lại bag sai <code>use_sim_time</code>.</strong> Ghi một bag ngắn từ injector không lỗi, rồi phát lại với đồng hồ mô phỏng:</p>
+<pre><code>python3<span class="w"> </span>fault_injector.py<span class="w"> </span>--ros-args<span class="w"> </span>-p<span class="w"> </span>fault:<span class="o">=</span>none<span class="w"> </span><span class="p">&amp;</span>
+ros2<span class="w"> </span>bag<span class="w"> </span>record<span class="w"> </span>-s<span class="w"> </span>mcap<span class="w"> </span>-o<span class="w"> </span>scan_none<span class="w"> </span>/scan<span class="w"> </span>/tf<span class="w"> </span>/tf_static<span class="w"> </span><span class="p">&amp;</span><span class="w"> </span><span class="nv">REC</span><span class="o">=</span><span class="nv">$!</span><span class="p">;</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">20</span><span class="p">;</span><span class="w"> </span><span class="nb">kill</span><span class="w"> </span>-INT<span class="w"> </span><span class="nv">$REC</span><span class="p">;</span><span class="w"> </span><span class="nb">wait</span><span class="w"> </span><span class="nv">$REC</span>
+<span class="nb">kill</span><span class="w"> </span>%1<span class="w">                                         </span><span class="c1"># dừng injector, rồi phát lại:</span>
+ros2<span class="w"> </span>bag<span class="w"> </span>play<span class="w"> </span>scan_none<span class="w"> </span>--clock
+</code></pre>
+<p>Chạy auditor <strong>không</strong> <code>use_sim_time</code> (mặc định): kỳ vọng <code>STAMP_OLD</code> với độ trễ rất lớn (stamp là thời gian lúc ghi, đồng hồ thật đã đi xa). Chạy lại với <code>--ros-args -p use_sim_time:=true</code> (auditor đã lọc đối số ROS): kỳ vọng độ trễ ≈ 0 và đạt (bag chạy ở 1.0x, 20 s nên dùng <code>--duration 10</code>). Ghi bảng so sánh hai lần chạy.</p>
+<p><strong>Bước 6 — Mở rộng auditor cho IMU và PointCloud2.</strong> Thêm tham số <code>--type {scan,imu,cloud}</code> (hoặc script mới) sao cho:</p>
+<ul>
+<li>IMU: kiểm tra thêm gia tốc nằm yên ≈ <code>(0, 0, +9.81)</code>, <code>orientation_covariance[0] = −1</code> hay hợp lệ, covariance có điền (không toàn 0), tần số kỳ vọng ~200 Hz.</li>
+<li>PointCloud2: kiểm tra <code>is_dense</code>, tỉ lệ NaN, <code>point_step</code>/<code>fields</code> có <code>x,y,z</code>, số điểm mỗi frame ổn định, có trường thời gian từng điểm (nếu LiDAR hỗ trợ).</li>
+<li>Dùng lại <code>audit_core.analyze</code>; thêm test mới vào <code>test_audit_core.py</code> <strong>trước</strong> khi sửa code. Chạy với <code>sim_sensors.py</code> (LAB-00-05): kỳ vọng đạt; sửa <code>sim_sensors.py</code> cho sai (ví dụ <code>z = −9.81</code>, hoặc <code>frame_id</code> lệch) và xác nhận auditor bắt được.</li>
+</ul>
+<p><strong>Bước 7 — Gán ngưỡng có cơ sở (liên hệ bài 0.3).</strong> Với 5 phút dữ liệu thật (hoặc giả lập) ở trạng thái bình thường, ước lượng <code>σ</code> của chu kỳ và của trễ stamp. Đặt ngưỡng <code>RATE</code>, <code>JITTER</code>, <code>STAMP_OLD</code> dựa trên số đo (ví dụ trung bình ± 5σ) thay vì số tùy ý; ghi lập luận và so với ngưỡng mặc định.</p>
+<p><strong>Bước 8 — Áp dụng vào robot của bạn.</strong> Chạy auditor (đã mở rộng) trên các topic thật của <strong>profile của bạn</strong> (LiDAR, IMU, odometry hoặc encoder). Ghi phát hiện thật (nếu có) và sửa nguyên nhân gốc ở driver/cấu hình. Đưa checklist vào <code>tracks/t2-hardware-compute/</code> làm bước bring-up bắt buộc.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>test_audit_core.py</code> qua; mở rộng có test.</li>
+<li>Bảng 7 lỗi: mỗi lỗi được phát hiện bằng đúng mã, kèm nguyên nhân, cách sửa và hậu quả.</li>
+<li>Chứng minh bằng lệnh tay lỗi QoS #1.</li>
+<li>Auditor mở rộng bắt được lỗi cố ý trên IMU/PointCloud2.</li>
+<li>Ghi chú ≤ 1 trang: những lỗi nào bạn tin sẽ gặp nhiều nhất trên robot của mình và cách phòng.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đường cơ sở đạt</td>
+<td>Bước 2</td>
+<td><code>ĐẠT</code>, ~10 Hz, trễ &lt; 20 ms</td>
+<td></td>
+</tr>
+<tr>
+<td>Phát hiện đúng 7/7 lỗi chèn</td>
+<td>Bước 3</td>
+<td>7/7 đúng mã, 0 báo nhầm ở đường cơ sở</td>
+<td></td>
+</tr>
+<tr>
+<td>Tỉ lệ báo nhầm</td>
+<td>10 lần chạy đường cơ sở</td>
+<td>0/10</td>
+<td></td>
+</tr>
+<tr>
+<td>Thời gian từ khởi động đến kết luận</td>
+<td>Đo</td>
+<td>≤ <code>duration</code> + 1 s</td>
+<td></td>
+</tr>
+<tr>
+<td>Chẩn đoán QoS bằng lệnh tay</td>
+<td>Bước 3 #1</td>
+<td>giải thích đúng, có bằng chứng lệnh</td>
+<td></td>
+</tr>
+<tr>
+<td>Phát lại sai <code>use_sim_time</code> bị bắt</td>
+<td>Bước 5</td>
+<td>có, sau đó đạt khi sửa</td>
+<td></td>
+</tr>
+<tr>
+<td>Mở rộng IMU/PointCloud2</td>
+<td>Bước 6</td>
+<td>≥ 3 kiểm tra mới, mỗi cái có test</td>
+<td></td>
+</tr>
+<tr>
+<td>Ngưỡng dựa trên số đo</td>
+<td>Bước 7</td>
+<td>có số liệu mẫu 5 phút</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Auditor báo <code>NO_DATA</code> cả ở đường cơ sở</td>
+<td>Chưa chạy injector, sai tên topic, hoặc <code>ROS_DOMAIN_ID</code> khác</td>
+<td><code>ros2 topic list</code>; kiểm tra biến môi trường ở cả hai terminal</td>
+</tr>
+<tr>
+<td>Báo <code>TF</code> nhấp nháy ở đường cơ sở</td>
+<td>Kiểm tra TF ngay khi nhận message (race với <code>/tf</code>)</td>
+<td>Giữ độ hoãn <code>TF_SETTLE_S</code>; tăng nếu máy chậm</td>
+</tr>
+<tr>
+<td><code>ModuleNotFoundError: audit_core</code></td>
+<td>Chạy ngoài thư mục chứa các file</td>
+<td><code>cd ~/labs/lab-00-06</code> hoặc đặt <code>PYTHONPATH</code></td>
+</tr>
+<tr>
+<td><code>STAMP_OLD</code> khi dùng bag</td>
+<td>Quên <code>--clock</code> hoặc <code>use_sim_time</code></td>
+<td>Bước 5</td>
+</tr>
+<tr>
+<td><code>get_publishers_info_by_topic</code> trống</td>
+<td>Auditor chạy trước publisher hoặc khác domain</td>
+<td>Chờ discovery, kiểm tra domain</td>
+</tr>
+<tr>
+<td>Jitter lớn trên WSL/VM</td>
+<td>Lập lịch thời gian thực kém</td>
+<td>Đo trên máy thật; ghi chú trong báo cáo, nới ngưỡng có lập luận</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>audit_core.py</code>, <code>sensor_audit.py</code> mở rộng (IMU/PointCloud2) và test mới.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng 7 lỗi (mã, nguyên nhân, sửa, hậu quả) và bảng mục 8 đã điền.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bằng chứng lệnh tay cho lỗi QoS và cho kịch bản <code>use_sim_time</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ngưỡng dựa trên số đo (bước 7) và kết quả chạy trên robot của bạn (bước 8).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang trong <code>00-foundations/notes/</code>; checklist bring-up trong <code>tracks/t2-hardware-compute/</code>.</li>
+</ul>
+
+</body>
+</html>

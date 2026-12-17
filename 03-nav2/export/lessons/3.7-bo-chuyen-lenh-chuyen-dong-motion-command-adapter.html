@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 3.7 — Bộ chuyển lệnh chuyển động (Motion Command Adapter)</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-37--bộ-chuyển-lệnh-chuyển-động-motion-command-adapter">Bài 3.7 — Bộ chuyển lệnh chuyển động (Motion Command Adapter)</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, dẫn xuất và thiết kế 3 giờ, LAB-03-09 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 3.7 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a>, <a href="3.1-kien-truc-nav2.html">3.1</a>, <a href="3.4-dieu-khien-cuc-bo.html">3.4</a>, <a href="3.5-ghep-nav2-voi-nen-tang.html">3.5</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-03-09.html">LAB-03-09</a>, <a href="../labs/LAB-03-07.html">LAB-03-07</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Nav2 là <strong>framework điều hướng</strong>, không phải bộ điều khiển chuyển động. Đầu ra của nó là một dòng <code>cmd_vel</code>: &quot;hãy đi tiến <code>vx</code>, ngang <code>vy</code>, quay <code>wz</code>&quot;. Robot thật không nhận <code>cmd_vel</code>. Robot vi sai nhận tốc độ hai bánh; xe Ackermann nhận <strong>góc lái và tốc độ</strong>; robot chân nhận <strong>lệnh locomotion</strong> với chế độ dáng đi và giới hạn riêng; robot omni nhận bốn tốc độ bánh. Giữa Nav2 và cơ cấu chấp hành phải có một lớp <strong>chuyển đổi, bảo vệ và giám sát</strong>: <em>Motion Command Adapter</em>.</p>
+<p>Lớp này dễ bị coi nhẹ (&quot;chỉ là một node chuyển Twist&quot;) nhưng là nơi: (1) chặn lệnh nguy hiểm (vượt giới hạn, NaN, kích thước bước), (2) xử lý phi tuyến của nền tảng (vùng chết, bão hòa góc lái), (3) <strong>dừng robot khi mất lệnh</strong> (watchdog), (4) quản lý chế độ (bật động cơ, chế độ điều khiển tay, dáng đi), (5) báo trạng thái thực về hệ thống. Rất nhiều sự cố nghiêm trọng (robot chạy tiếp sau khi Nav2 treo) không do thuật toán mà do thiếu watchdog ở đây. Ranh giới trách nhiệm phải rõ ràng: <strong>điều hướng quyết định đi đâu; lớp chuyển động quyết định có thực hiện được và thực hiện thế nào</strong>.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Vẽ chuỗi lệnh từ Nav2 đến cơ cấu chấp hành và nêu trách nhiệm của mỗi tầng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất chuyển đổi <code>(vx, wz)</code> → góc lái (Ackermann), <code>(vx, wz)</code> → tốc độ hai bánh (vi sai, có hệ số trượt), <code>(vx, vy, wz)</code> → bốn bánh (mecanum), và lệnh locomotion cho robot chân; nêu các điểm kỳ dị và cách xử lý.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế giới hạn: bão hòa, giới hạn tốc độ thay đổi (slew rate), bảo toàn độ cong khi co giãn, vùng chết.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế watchdog/timeout: các mức dừng (giảm tốc có kiểm soát, dừng khẩn) và cách chọn timeout.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả máy trạng thái chế độ của adapter (khởi tạo, sẵn sàng, tự động, tay, lỗi, dừng khẩn) và quy tắc chuyển.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả phản hồi trạng thái thực và lỗi từ phía chuyển động về điều hướng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế kiểm thử cho adapter (đơn vị, hardware-in-the-loop, ca hỏng).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt dừng khẩn <strong>phần mềm</strong> và <strong>phần cứng</strong> (T1) và vị trí của adapter trong đó.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.4 (mô hình động học: vi sai, xe đạp/Ackermann, omni), 3.4 (giới hạn vận tốc, smoother), 3.5 (đặc tính chuyển động), cơ bản lập trình node ROS 2 (bài 0.6).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-chuỗi-lệnh-và-ranh-giới-trách-nhiệm">4.1 Chuỗi lệnh và ranh giới trách nhiệm</h3>
+<pre><code> Nav2 Planner / Controller
+        │
+        ▼  cmd_vel_nav (TwistStamped khi enable_stamped_cmd_vel: true; Jazzy mặc định Twist)
+ Velocity Smoother ──► giới hạn gia tốc, vận tốc            (nằm TRONG Nav2, cùng khung robot)
+        │
+        ▼  cmd_vel_smoothed
+ Collision Monitor ──► dừng/giảm tốc/giới hạn theo vùng      (bài 3.8)
+        │
+        ▼  cmd_vel
+ ┌─ MOTION COMMAND ADAPTER (bài này) ────────────────────────────────────────────────────┐
+ │ kiểm tra hợp lệ → giới hạn cứng nền tảng → chuyển đổi động học → bù phi tuyến → slew   │
+ │ watchdog (timeout) · máy trạng thái chế độ · ghi đè tay · phản hồi trạng thái          │
+ └───────────────────────────────────────────────────────────────────────────────────────┘
+        │  lệnh gốc: tốc độ bánh | (tốc độ, góc lái) | lệnh locomotion
+        ▼
+ Giao diện chuyển động (driver động cơ | ECU xe | API locomotion)
+        ▼
+ Bộ điều khiển mức thấp (vòng tốc độ, vòng lái, dáng đi) ──► Robot
+        ▲
+        └── phản hồi: odometry, trạng thái động cơ/lái/gait, mã lỗi, nút dừng khẩn
+</code></pre>
+<p>Phân vai:</p>
+<table>
+<thead>
+<tr>
+<th>Tầng</th>
+<th>Quyết định</th>
+<th>Không nên làm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nav2 (planner/controller)</td>
+<td>Hướng đi mong muốn</td>
+<td>Giả định nền tảng thực hiện đúng</td>
+</tr>
+<tr>
+<td>Velocity Smoother</td>
+<td>Làm trơn theo gia tốc</td>
+<td>Thay thế giới hạn của nền tảng</td>
+</tr>
+<tr>
+<td>Collision Monitor</td>
+<td>Cắt/hạ tốc theo vùng nguy hiểm</td>
+<td>Điều khiển chuyển động</td>
+</tr>
+<tr>
+<td><strong>Adapter</strong></td>
+<td>Có thực hiện được không, và thực hiện thế nào</td>
+<td>Quyết định đường đi</td>
+</tr>
+<tr>
+<td>Điều khiển mức thấp</td>
+<td>Vòng phản hồi ở tần số cao</td>
+<td>Phụ thuộc điều hướng để an toàn</td>
+</tr>
+<tr>
+<td>An toàn phần cứng (T1)</td>
+<td>Cắt nguồn khi cần</td>
+<td>Chờ phần mềm</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-kiểm-tra-hợp-lệ-và-giới-hạn-cứng">4.2 Kiểm tra hợp lệ và giới hạn cứng</h3>
+<p>Mọi lệnh đi vào adapter phải qua kiểm tra trước khi chuyển đổi:</p>
+<ol>
+<li><strong>Hữu hạn:</strong> từ chối <code>NaN</code>, <code>Inf</code>.</li>
+<li><strong>Đơn vị và dấu:</strong> <code>m/s</code>, <code>rad/s</code>; <code>wz &gt; 0</code> quay ngược chiều kim đồng hồ khi nhìn từ trên (REP-103). Kiểm tra bằng lệnh thử nhỏ có kiểm soát (LAB-00-05).</li>
+<li><strong>Giới hạn cứng nền tảng:</strong> <code>|vx| ≤ v_max</code>, <code>|wz| ≤ ω_max</code>, và giới hạn theo trạng thái (ví dụ tốc độ tối đa thấp hơn khi pin yếu, ở chế độ trong nhà hoặc ở dáng đi hiện tại).</li>
+<li><strong>Ràng buộc kết hợp:</strong> Ackermann <code>|wz| ≤ |vx| tan δ_max / L</code>; vi sai <code>|vL|, |vR| ≤ v_wheel,max</code>; omni tổng tốc độ bánh.</li>
+<li><strong>Kích thước bước:</strong> nếu lệnh đến nhảy lớn hơn <code>a_max·Δt</code> (bước nhảy), áp slew rate (mục 4.4) thay vì phản ứng ngay; phát cảnh báo nếu vượt thường xuyên (dấu hiệu smoother cấu hình sai).</li>
+</ol>
+<p>Giới hạn cứng ở adapter <strong>bằng hoặc rộng hơn</strong> giới hạn của controller/smoother (bài 3.4 mục 4.7); chúng là lưới an toàn cuối, không phải bộ điều chỉnh hiệu năng.</p>
+<h3 id="43-chuyển-đổi-động-học">4.3 Chuyển đổi động học</h3>
+<p><strong>Vi sai</strong> (khoảng cách hai bánh <code>b</code>, có thể có hệ số trượt <code>χ ≥ 1</code> cho skid-steer, <code>b_eff = χ·b</code>):</p>
+<pre><code> v_L = v − ω·b_eff/2          v_R = v + ω·b_eff/2
+</code></pre>
+<p>Nếu <code>max(|v_L|, |v_R|) &gt; v_wheel,max</code>, <strong>co giãn cả hai</strong> cùng hệ số <code>s = v_wheel,max / max(|v_L|, |v_R|)</code> để giữ <strong>bán kính cong</strong> (<code>v/ω</code>) thay vì cắt từng bánh (cắt riêng làm đổi quỹ đạo). Ví dụ <code>b = 0.4</code>, <code>v_wheel,max = 0.8</code>: lệnh <code>(v = 0.5, ω = 1.0)</code> cho <code>(0.3, 0.7)</code>: hợp lệ. Với <code>χ = 1.5</code>: <code>b_eff = 0.6</code> ⇒ <code>(0.2, 0.8)</code>: sát giới hạn. Lệnh quay tại chỗ <code>(0, 2.0)</code> với <code>χ = 1.5</code>: <code>(−0.6, 0.6)</code>; nếu <code>v_wheel,max = 0.5</code> thì <code>s = 0.83</code> và <code>ω</code> thực hiện được <code>1.67 rad/s</code>. <strong>Hiệu chuẩn χ</strong> (bài 3.5): <code>χ ≈ ω_lệnh / ω_IMU</code> lúc quay tại chỗ và bù ở đây.</p>
+<p><strong>Ackermann / xe đạp</strong> (chiều dài cơ sở <code>L</code>, góc lái <code>δ</code>):</p>
+<pre><code> δ = atan( L·ω / v )           (hay  κ = ω/v = tan δ / L )
+</code></pre>
+<p>Ba điểm kỳ dị phải xử lý:</p>
+<ol>
+<li><strong><code>v → 0</code>:</strong> <code>L·ω/v</code> bùng nổ. Robot không thể quay ở <code>v = 0</code>. Dưới ngưỡng <code>v_eps</code> (ví dụ 0.05 m/s): giữ góc lái hiện tại hoặc về 0, <strong>không</strong> nội suy theo <code>ω/v</code>; báo <code>no_turn_at_rest</code>.</li>
+<li><strong>Bão hòa góc lái:</strong> nếu <code>|δ| &gt; δ_max</code>, cắt <code>δ = ±δ_max</code>. Ví dụ <code>L = 0.5</code>, <code>δ_max = 30°</code>: lệnh <code>(v = 0.3, ω = 0.6)</code> cần <code>δ = atan(1.0) = 45°</code> &gt; 30° ⇒ cắt, robot đi theo cung <code>R_min = 0.87 m</code> thay vì <code>0.5 m</code>. Hệ quả: controller tin robot quay <code>ω = 0.6</code> mà thực tế <code>ω = v/R_min = 0.35 rad/s</code>. Báo cờ <code>saturated</code> về Nav2 (mục 4.8); cách khác: giới hạn <code>ω_cmd ≤ v tan δ_max / L</code> ngay ở controller (bài 3.4).</li>
+<li><strong>Lùi:</strong> <code>v &lt; 0</code> thì dấu của <code>δ</code> cho cùng <code>ω</code> đổi; kiểm tra hướng của cơ cấu lái và dấu.</li>
+</ol>
+<p><strong>Lái trước và lái sau.</strong> Công thức trên cho điểm tại trục sau; nếu <code>base_link</code> đặt ở giữa xe (cho footprint đối xứng), phép chiếu <code>v</code>, <code>ω</code> phải được dời về trục sau (bài 0.5). Sai điểm tham chiếu là lý do phổ biến của hiện tượng &quot;robot lái quá/thiếu&quot;.</p>
+<p><strong>Omni (mecanum, 4 bánh):</strong> với bán kính bánh <code>r</code>, nửa cơ sở <code>l_x</code>, <code>l_y</code>:</p>
+<pre><code> ω_FL = (1/r)·( vx − vy − (l_x + l_y)·wz )     ω_FR = (1/r)·( vx + vy + (l_x + l_y)·wz )
+ ω_RL = (1/r)·( vx + vy − (l_x + l_y)·wz )     ω_RR = (1/r)·( vx − vy + (l_x + l_y)·wz )
+</code></pre>
+<p>(dấu theo cách đánh số và hướng con lăn: <strong>xác minh theo robot của bạn</strong>). Bão hòa: co giãn cả bốn cùng hệ số để giữ hướng chuyển động; nhớ rằng chuyển động ngang kém chính xác hơn (trượt con lăn): có thể giảm <code>vy_max</code> thực.</p>
+<p><strong>Robot chân (locomotion):</strong> API thường nhận <code>(vx, vy, wz)</code> nhưng:</p>
+<ul>
+<li>Có <strong>chế độ</strong> (đứng, đi, trot, leo cầu thang) và lệnh chuyển chế độ; lệnh vận tốc chỉ hợp lệ trong chế độ đi.</li>
+<li>Giới hạn <strong>phụ thuộc chế độ</strong> (ví dụ <code>vy_max ≪ vx_max</code>, <code>wz_max</code> giảm khi đi nhanh).</li>
+<li>Có <strong>độ trễ</strong> và <strong>bước</strong> (rời rạc theo chu kỳ dáng đi): lệnh bậc thang gây đổi dáng; cần slew và tần số cập nhật theo API (thường 10–50 Hz).</li>
+<li>Phản hồi trạng thái: gait hiện tại, lỗi (té, quá nhiệt, pin), điều kiện chạm đất.</li>
+</ul>
+<p>Adapter ánh xạ <code>cmd_vel</code> → lệnh của API <strong>trong giới hạn của chế độ hiện tại</strong>, và nếu không ở chế độ đi thì chặn lệnh, yêu cầu chuyển chế độ qua quy trình riêng (không tự động chuyển nếu không an toàn).</p>
+<h3 id="44-bù-phi-tuyến-vùng-chết-vận-tốc-tối-thiểu-slew-rate">4.4 Bù phi tuyến: vùng chết, vận tốc tối thiểu, slew rate</h3>
+<ul>
+<li><strong>Vùng chết/tốc độ tối thiểu hiệu lực.</strong> Nhiều động cơ không chuyển động dưới một ngưỡng PWM. Ánh xạ lại để lệnh nhỏ nhưng khác 0 vẫn tạo chuyển động:</li>
+</ul>
+<pre><code> v_out = sign(v)·( v_min + (v_max − v_min)·|v|/v_max )   với v ≠ 0;     v_out = 0 khi v = 0
+</code></pre>
+<p>Ví dụ <code>v_min = 0.1</code>, <code>v_max = 0.8</code>: lệnh <code>0.01</code> cho <code>0.109</code>, lệnh <code>0.8</code> cho <code>0.8</code>. Đánh đổi: tốc độ tối thiểu hiệu lực <strong>phá vỡ</strong> hội tụ tại goal nếu ngưỡng goal nhỏ hơn quãng chạy dưới <code>v_min</code> (bài 3.4 mục 4.8); cân nhắc <code>|v| &lt; v_dead</code> ⇒ 0 rồi để controller xử lý hội tụ.</p>
+<ul>
+<li><strong>Giới hạn tốc độ thay đổi</strong> (slew) cho từng trục: <code>v_k = v_{k−1} + clip(v_cmd − v_{k−1}, −a·Δt, a·Δt)</code>. Ví dụ góc lái tốc độ <code>60°/s</code>, chu kỳ 20 ms: đi từ 0 đến 30° mất <code>0.5 s</code>. Slew ở adapter bảo vệ cơ cấu (lái, hộp số, gait) và <strong>không thay</strong> Velocity Smoother; giới hạn gia tốc thật của robot phải ở một nơi (bài 3.4).</li>
+<li><strong>Bù trễ (tùy chọn):</strong> nếu biết độ trễ <code>τ</code>, controller dùng <code>model_dt</code>/lookahead tương ứng; adapter chỉ ghi nhận <code>τ</code> đo được; đừng bù bằng &quot;dự đoán&quot; trong adapter nếu không có mô hình đã kiểm chứng.</li>
+</ul>
+<h3 id="45-watchdog-và-hành-vi-dừng">4.5 Watchdog và hành vi dừng</h3>
+<p><strong>Nguyên tắc:</strong> <em>không có lệnh mới ⇒ dừng</em>. Adapter ghi dấu thời gian lệnh cuối <code>t_cmd</code>. Ở mỗi chu kỳ, nếu <code>now − t_cmd &gt; T_timeout</code> thì chuyển sang <strong>dừng</strong>. Có hai mức:</p>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Khi nào</th>
+<th>Hành vi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mất lệnh</strong> (timeout mềm)</td>
+<td>Không nhận lệnh trong <code>T_timeout</code> (ví dụ 0.2–0.5 s)</td>
+<td>Giảm tốc có kiểm soát đến 0 với <code>d_max</code> (không vượt giới hạn của cơ cấu)</td>
+</tr>
+<tr>
+<td><strong>Lỗi nghiêm trọng</strong></td>
+<td>Lệnh không hợp lệ liên tục, mất phản hồi từ driver, điều kiện nguy hiểm</td>
+<td>Dừng nhanh nhất có thể (phanh động cơ, ngắt lái), chuyển trạng thái <code>FAULT</code> và chỉ thoát bằng thao tác rõ ràng</td>
+</tr>
+</tbody>
+</table>
+<p>Chọn <code>T_timeout</code>:</p>
+<ul>
+<li>Ngắn hơn <strong>chu kỳ lệnh tối đa</strong> thường gặp (controller 20 Hz → 50 ms; smoother, monitor và DDS có jitter) kèm biên: <code>T_timeout ≈ 3–10 × chu kỳ lệnh</code>, ví dụ 0.2–0.5 s. Quá ngắn ⇒ giật khi có jitter; quá dài ⇒ robot chạy xa sau khi Nav2 chết.</li>
+<li><strong>Quãng đi thêm khi mất lệnh:</strong> <code>s = v·T_timeout + v²/(2d)</code>. Ví dụ <code>v = 0.5 m/s</code>, <code>T_timeout = 0.2 s</code>, <code>d = 1 m/s²</code>: <code>0.1 + 0.125 = 0.225 m</code>; với <code>v = 1.0</code>: <code>0.2 + 0.5 = 0.7 m</code>. Con số này là một phần quãng dừng của hệ thống (bài 3.8) và phải nằm trong ngân sách an toàn.</li>
+<li>Watchdog nằm <strong>trong tiến trình/điểm gần cơ cấu chấp hành nhất có thể</strong>: lý tưởng ở firmware của bộ điều khiển động cơ (độc lập với máy tính điều hướng). Watchdog ở phần mềm ROS không cứu được trường hợp tiến trình adapter chết hoặc hệ điều hành treo.</li>
+</ul>
+<p><strong>Khởi động lại có kiểm soát.</strong> Sau khi dừng do timeout, lệnh mới không nên làm robot lao đi: yêu cầu lệnh đầu tiên có vận tốc nhỏ hoặc áp slew từ 0; sau <code>FAULT</code> yêu cầu xác nhận (bài 3.8).</p>
+<h3 id="46-máy-trạng-thái-chế-độ">4.6 Máy trạng thái chế độ</h3>
+<pre><code>        bật nguồn
+           ▼
+      INIT ──(driver sẵn sàng, tự kiểm)──► READY
+                                              │ enable
+                                              ▼
+   MANUAL ◄──(ghi đè tay: joystick/RC)── AUTO  ──(lỗi / timeout mức 2)──► FAULT ──(reset có xác nhận)──► READY
+      │                                      ▲                                │
+      └──(trả quyền, tay thả)──────────────────┘                                │
+   bất kỳ ──(dừng khẩn phần mềm / nút E-stop)──────────────────────────────────► ESTOP ──(giải phóng + reset)──► READY
+</code></pre>
+<p>Quy tắc:</p>
+<ul>
+<li><strong>Một nguồn lệnh tại một thời điểm.</strong> Ở <code>MANUAL</code> adapter bỏ qua <code>cmd_vel</code> của Nav2 (hoặc dùng bộ ghép lệnh ưu tiên: tay &gt; an toàn &gt; điều hướng).</li>
+<li><strong>Ghi đè tay luôn thắng</strong>; trả quyền lại cho AUTO cần thao tác rõ ràng (tránh robot tự chạy khi người vừa thả).</li>
+<li><strong>Bật động cơ/mở khóa phanh</strong> là bước riêng, có tiền điều kiện (không có lỗi, đã ở READY).</li>
+<li><strong>Với robot chân:</strong> thêm trạng thái cho chế độ locomotion (đứng/ngồi/đi); chuyển chế độ chỉ ở trạng thái an toàn.</li>
+<li>Mọi chuyển trạng thái được <strong>log</strong> kèm lý do và dấu thời gian.</li>
+</ul>
+<h3 id="47-phản-hồi-trạng-thái-và-lỗi">4.7 Phản hồi trạng thái và lỗi</h3>
+<p>Adapter không chỉ đẩy lệnh đi mà phải <strong>đưa trạng thái thật về</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Dữ liệu</th>
+<th>Đích</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Odometry (từ bánh/encoder, IMU)</td>
+<td>Định vị (M04)</td>
+<td>Nguồn <code>odom → base_link</code> (một nguồn duy nhất, bài 3.1)</td>
+</tr>
+<tr>
+<td>Vận tốc thực hiện (đo)</td>
+<td>Velocity Smoother (<code>CLOSED_LOOP</code>), điều hướng</td>
+<td>Biết lệnh thực sự có được thực hiện không</td>
+</tr>
+<tr>
+<td>Cờ <code>saturated</code> / <code>limited</code> / <code>no_turn_at_rest</code></td>
+<td>Nav2/giám sát</td>
+<td>Controller đang đòi cái không thực hiện được</td>
+</tr>
+<tr>
+<td>Trạng thái chế độ/lỗi</td>
+<td>Giám sát, BT (nút điều kiện), UI</td>
+<td>Quyết định phục hồi/ngừng (bài 3.6, 3.8)</td>
+</tr>
+<tr>
+<td>Pin, nhiệt, dòng động cơ</td>
+<td>Giám sát, giới hạn tốc độ</td>
+<td>Giới hạn động theo trạng thái</td>
+</tr>
+</tbody>
+</table>
+<p>Quan trọng: <strong>chênh lệch giữa lệnh và thực hiện</strong> là tín hiệu chẩn đoán đầu tiên. Ghi <code>v_cmd − v_meas</code> và <code>ω_cmd − ω_meas</code>; chênh lệch lớn kéo dài = vùng chết, bão hòa, trượt, tải quá nặng, hoặc giới hạn ở tầng dưới.</p>
+<h3 id="48-kiểm-thử-adapter">4.8 Kiểm thử adapter</h3>
+<table>
+<thead>
+<tr>
+<th>Cấp</th>
+<th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đơn vị</td>
+<td>Bảng lệnh → đầu ra mong đợi (bao gồm biên: <code>v = 0</code>, bão hòa, lùi, NaN); kiểm thử chuyển đổi nghịch (đầu ra → <code>(v, ω)</code> phải khớp trong dung sai khi không bão hòa)</td>
+</tr>
+<tr>
+<td>Thuộc tính</td>
+<td>Với lệnh ngẫu nhiên, đầu ra luôn trong giới hạn cứng; slew không bị vượt; đơn điệu về hướng</td>
+</tr>
+<tr>
+<td>Mô phỏng vòng kín</td>
+<td>Adapter + mô hình robot (có trễ, trượt) + controller; kiểm tra bám đường</td>
+</tr>
+<tr>
+<td>Hardware-in-the-loop (HIL)</td>
+<td>Robot kê bánh khỏi sàn (hoặc trên giá): đo thực tế đáp ứng bậc thang, độ trễ, timeout</td>
+</tr>
+<tr>
+<td>Ca hỏng</td>
+<td>Mất lệnh, lệnh giật, NaN, mất phản hồi driver, ngắt cáp, tiến trình bị <code>kill -9</code></td>
+</tr>
+<tr>
+<td>Hồi quy</td>
+<td>Chạy trong CI trên mô phỏng; HIL theo lịch</td>
+</tr>
+</tbody>
+</table>
+<p>Phép đo bắt buộc trên phần cứng (LAB-03-09): (1) <strong>độ trễ</strong> lệnh→chuyển động; (2) <strong>thời gian dừng</strong> khi mất lệnh (từ lúc ngắt đến khi <code>v = 0</code>); (3) <strong>quãng dừng</strong> ở <code>v_max</code>; (4) <strong>vùng chết</strong>; (5) ánh xạ <code>δ(κ)</code> hoặc <code>ω(ω_lệnh)</code> thực.</p>
+<h3 id="49-mã-mẫu-tham-khảo-đã-chạy-thử">4.9 Mã mẫu (tham khảo, đã chạy thử)</h3>
+<p>Hạt nhân của chuyển đổi và các biện pháp bảo vệ (Python thuần; node ROS 2 bọc quanh nó). Đã kiểm tra với các giá trị trong bài (<code>L = 0.5</code>, <code>δ_max = 30°</code>, <code>b = 0.4</code>):</p>
+<pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ackermann</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">dmax</span><span class="p">,</span> <span class="n">v_eps</span><span class="o">=</span><span class="mf">0.05</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""(v, w) -&gt; (v_out, delta, cờ).  Không thể quay khi v ~ 0."""</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">v_eps</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">v</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"no_turn_at_rest"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-3</span> <span class="k">else</span> <span class="s2">"ok"</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">atan</span><span class="p">(</span><span class="n">L</span> <span class="o">*</span> <span class="n">w</span> <span class="o">/</span> <span class="n">v</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">dmax</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">v</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">copysign</span><span class="p">(</span><span class="n">dmax</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="s2">"saturated"</span>
+    <span class="k">return</span> <span class="n">v</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="s2">"ok"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">diff_drive</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">vmax_wheel</span><span class="p">,</span> <span class="n">chi</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Co giãn cả hai bánh cùng hệ số để giữ bán kính cong."""</span>
+    <span class="n">be</span> <span class="o">=</span> <span class="n">chi</span> <span class="o">*</span> <span class="n">b</span>
+    <span class="n">vl</span><span class="p">,</span> <span class="n">vr</span> <span class="o">=</span> <span class="n">v</span> <span class="o">-</span> <span class="n">w</span> <span class="o">*</span> <span class="n">be</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">v</span> <span class="o">+</span> <span class="n">w</span> <span class="o">*</span> <span class="n">be</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">vl</span><span class="p">),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">vr</span><span class="p">))</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">m</span> <span class="o">&lt;=</span> <span class="n">vmax_wheel</span> <span class="k">else</span> <span class="n">vmax_wheel</span> <span class="o">/</span> <span class="n">m</span>
+    <span class="k">return</span> <span class="n">vl</span> <span class="o">*</span> <span class="n">s</span><span class="p">,</span> <span class="n">vr</span> <span class="o">*</span> <span class="n">s</span><span class="p">,</span> <span class="n">s</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">slew</span><span class="p">(</span><span class="n">prev</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">rate</span><span class="p">,</span> <span class="n">dt</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">prev</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="o">-</span><span class="n">rate</span> <span class="o">*</span> <span class="n">dt</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">rate</span> <span class="o">*</span> <span class="n">dt</span><span class="p">,</span> <span class="n">target</span> <span class="o">-</span> <span class="n">prev</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">deadband_map</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">vmin</span><span class="p">,</span> <span class="n">vmax</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">v</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">copysign</span><span class="p">(</span><span class="n">vmin</span> <span class="o">+</span> <span class="p">(</span><span class="n">vmax</span> <span class="o">-</span> <span class="n">vmin</span><span class="p">)</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">/</span> <span class="n">vmax</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+</code></pre>
+<p>Kết quả đã kiểm: <code>ackermann(0.3, 0.6, 0.5, 30°) → (0.3, 30°, 'saturated')</code>; <code>ackermann(0.02, 0.3, …) → góc 0, 'no_turn_at_rest'</code>; <code>diff_drive(0.5, 1.0, 0.4, 0.8) → (0.3, 0.7, 1.0)</code>; với <code>χ = 1.5 → (0.2, 0.8, 1.0)</code>; <code>diff_drive(0, 2.0, 0.4, 0.5, 1.5) → (−0.5, 0.5, 0.833)</code>; <code>slew</code> từ 0 đến 30° ở <code>60°/s</code>, <code>Δt = 0.02 s</code> mất <code>0.5 s</code>; <code>deadband_map(0.01, 0.1, 0.8) = 0.109</code>.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> /cmd_vel (Collision Monitor) ─┐
+ /cmd_vel_teleop (joystick) ───┼─► [mux ưu tiên: ESTOP &gt; MANUAL &gt; SAFETY &gt; NAV] ─► adapter_node
+ /estop (std_msgs/Bool) ───────┘                                                     │
+                                                                                     ├─ validate + limits + convert + slew
+                                                                                     ├─ watchdog (timer)
+                                                                                     ├─ mode FSM
+                                                                                     ▼
+                                                                         driver / API locomotion  ◄── phản hồi trạng thái
+ /odom (nguồn duy nhất), /joint_states, /diagnostics, /adapter/state (chế độ, cờ, giới hạn)
+</code></pre>
+<p>Thông số cấu hình điển hình của adapter (đặt trong YAML của adapter, có &quot;lý do&quot; cho mỗi giá trị):</p>
+<pre><code><span class="nt">adapter</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ros__parameters</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="s">"ackermann"</span><span class="w">          </span><span class="c1"># diff | skid | ackermann | omni | legged</span>
+<span class="w">    </span><span class="nt">wheelbase</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span>
+<span class="w">    </span><span class="nt">steer_max_deg</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30.0</span>
+<span class="w">    </span><span class="nt">v_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">    </span><span class="nt">v_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-0.3</span><span class="w">                     </span><span class="c1"># -0.0 nếu không lùi</span>
+<span class="w">    </span><span class="nt">omega_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">    </span><span class="nt">a_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">    </span><span class="nt">d_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.5</span>
+<span class="w">    </span><span class="nt">steer_rate_deg_s</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60.0</span>
+<span class="w">    </span><span class="nt">cmd_timeout_s</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.3</span>
+<span class="w">    </span><span class="nt">v_eps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span>
+<span class="w">    </span><span class="nt">deadband_v</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span>
+<span class="w">    </span><span class="nt">publish_rate_hz</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50.0</span>
+</code></pre>
+<p>Lưu ý tích hợp: <code>use_sim_time</code> đúng; QoS của <code>cmd_vel</code> (thường <code>best_effort</code> hoặc mặc định: kiểm tra khớp phía driver); tần số xuất lệnh đều đặn kể cả khi không đổi (driver nhiều khi cần heartbeat); phát <code>/adapter/state</code> ở tần số thấp và khi đổi trạng thái.</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>δ = atan(L·ω / v)</code></td>
+<td>Chuyển đổi xe đạp</td>
+<td><code>v ≈ 0</code>; trượt ngang; điểm tham chiếu sai</td>
+</tr>
+<tr>
+<td><code>v_L,R = v ∓ ω·b_eff/2</code></td>
+<td>Vi sai</td>
+<td><code>χ</code> thay đổi (mặt sàn, tải); bánh lệch đường kính</td>
+</tr>
+<tr>
+<td>Co giãn cả hai bánh cùng hệ số</td>
+<td>Giữ bán kính cong</td>
+<td>Cắt riêng từng bánh</td>
+</tr>
+<tr>
+<td><code>s = v·T + v²/(2d)</code></td>
+<td>Quãng đi khi mất lệnh</td>
+<td>Trễ thật lớn hơn <code>T</code>; ma sát/độ dốc</td>
+</tr>
+<tr>
+<td>Không lệnh ⇒ dừng</td>
+<td>An toàn cơ bản</td>
+<td>Watchdog chỉ ở phần mềm, cùng tiến trình có thể treo</td>
+</tr>
+<tr>
+<td>Một nguồn lệnh mỗi lúc</td>
+<td>Hành vi dự đoán được</td>
+<td>Hai node cùng ghi lệnh vào driver</td>
+</tr>
+<tr>
+<td>Giới hạn cứng ≥ giới hạn của controller</td>
+<td>Lưới an toàn không can thiệp thường xuyên</td>
+<td>Giới hạn chồng nhau xung đột</td>
+</tr>
+<tr>
+<td>Phản hồi trạng thái thật</td>
+<td>Chẩn đoán/điều hướng biết thực tế</td>
+<td>Chỉ dùng lệnh làm &quot;odometry&quot; (open-loop)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Chuyển đổi hai bánh đơn giản; trọng tâm: vùng chết, bão hòa bánh (co giãn đồng thời), watchdog ở firmware động cơ, hiệu chuẩn <code>b</code> thực qua quay tại chỗ.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Thêm <code>χ</code> (hệ số trượt) hiệu chuẩn và bù; đo <code>ω</code> thực bằng IMU; giới hạn <code>ω</code> theo mặt sàn; đặc tính phanh (xích/bánh) quyết định <code>d_max</code>; chuyển hướng gây mòn: giới hạn nhịp đổi chiều.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Quan trọng nhất: <code>δ = atan(Lω/v)</code> với xử lý <code>v → 0</code>, bão hòa lái, tốc độ lái (slew), lùi; hộp số/ESC có vùng chết và trễ; <strong>cờ bão hòa</strong> phải được báo ngược cho điều hướng; điểm tham chiếu <code>base_link</code> và trục sau.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Cinematics bốn bánh, co giãn hệ số chung, cắt <code>vy</code> khi cơ cấu kém; kiểm tra hướng con lăn và dấu; trượt ngang làm odometry sai (M04).</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Máy trạng thái chế độ phức tạp nhất: đứng/đi/leo; giới hạn theo chế độ; tần số và định dạng lệnh theo API; độ trễ và bậc thang gait; lỗi/ngã được báo lên điều hướng; ghi đè tay và nút E-stop của nhà sản xuất tích hợp vào máy trạng thái; không tự bật chế độ nếu chưa đủ điều kiện.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit:</p>
+<ul>
+<li>ROS 2 control: <code>ros2_control</code>, <code>diff_drive_controller</code>, <code>ackermann_steering_controller</code>, <code>mecanum_drive_controller</code> (hệ thống thay thế một phần adapter: hiểu cách nó nhận <code>cmd_vel</code>, giới hạn <code>velocity/acceleration/jerk</code>, <code>cmd_vel_timeout</code>, <code>open_loop</code>, <code>enable_odom_tf</code>).</li>
+<li><code>twist_mux</code> (ghép nguồn lệnh theo ưu tiên và timeout), <code>nav2_velocity_smoother</code>, <code>nav2_collision_monitor</code> (đầu vào/ra topic).</li>
+<li>Mã nguồn driver của nền tảng của bạn và tài liệu API locomotion (đọc kỹ giới hạn, chế độ, mã lỗi, tần số lệnh); với robot chân, SDK của hãng.</li>
+<li>Tìm: nơi <code>diff_drive_controller</code> kiểm tra timeout lệnh; cách <code>twist_mux</code> xử lý khóa/ưu tiên; ngưỡng bão hòa trong controller của bạn.</li>
+<li>Tài liệu: ros2_control docs, REP-103 (đơn vị), REP-105; datasheet bộ điều khiển động cơ (watchdog, chế độ lệnh).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot chạy tiếp khi Nav2/controller chết</td>
+<td>Không có watchdog hoặc watchdog ở sai tầng</td>
+<td>Mô phỏng: <code>kill -9</code> node điều hướng; đo thời gian dừng</td>
+</tr>
+<tr>
+<td>Robot giật (chạy-dừng)</td>
+<td><code>cmd_timeout</code> quá ngắn so với jitter; xung đột nguồn lệnh</td>
+<td>Biểu đồ khoảng cách giữa lệnh; <code>ros2 topic delay</code></td>
+</tr>
+<tr>
+<td>Robot quay ngược/lái ngược</td>
+<td>Dấu <code>ω</code>/<code>δ</code> hoặc quy ước trục sai</td>
+<td>Lệnh thử nhỏ (LAB-00-05); đối chiếu REP-103</td>
+</tr>
+<tr>
+<td>Xe không quay đủ gắt</td>
+<td>Bão hòa <code>δ_max</code> không báo</td>
+<td>Cờ <code>saturated</code>; so <code>ω</code> đo và <code>ω</code> lệnh</td>
+</tr>
+<tr>
+<td>Xe &quot;lắc&quot; khi <code>v</code> nhỏ</td>
+<td><code>δ = atan(Lω/v)</code> bùng nổ ở <code>v → 0</code></td>
+<td>Đặt <code>v_eps</code>, giữ góc lái</td>
+</tr>
+<tr>
+<td>Robot không động với lệnh nhỏ</td>
+<td>Vùng chết</td>
+<td>Ánh xạ <code>deadband_map</code>; đo ngưỡng thật</td>
+</tr>
+<tr>
+<td>Robot dao động quanh goal</td>
+<td><code>v_min</code> hiệu lực lớn hơn quãng hội tụ</td>
+<td>Giảm <code>v_min</code> hoặc nới ngưỡng goal/ bỏ dưới <code>v_dead</code></td>
+</tr>
+<tr>
+<td>Robot lùi/đi khi tay đã lấy quyền</td>
+<td>Ưu tiên nguồn sai</td>
+<td>Kiểm tra mux, máy trạng thái</td>
+</tr>
+<tr>
+<td>Odometry không khớp lệnh</td>
+<td>Trượt; <code>χ</code> sai; chiều dài cơ sở khai sai</td>
+<td>Đo quay tại chỗ, đi thẳng 5 m</td>
+</tr>
+<tr>
+<td>Robot chân đổi dáng liên tục</td>
+<td>Lệnh bậc thang, thiếu slew; nhảy giữa chế độ</td>
+<td>Slew; giới hạn theo chế độ</td>
+</tr>
+<tr>
+<td>Dừng khẩn không dừng được</td>
+<td>Đường E-stop chỉ ở phần mềm</td>
+<td>Xác nhận đường phần cứng (T1)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Nav2 xuất <code>cmd_vel</code>; robot thật cần lệnh gốc. Adapter nằm sau Velocity Smoother và Collision Monitor, trước giao diện chuyển động, và chịu trách nhiệm: kiểm tra hợp lệ, giới hạn cứng, chuyển đổi động học (vi sai có <code>χ</code>; Ackermann <code>δ = atan(Lω/v)</code> với xử lý <code>v → 0</code>, bão hòa và lùi; omni; locomotion có chế độ), bù phi tuyến (vùng chết, slew), <strong>watchdog</strong> (không lệnh ⇒ dừng; quãng đi thêm <code>v·T + v²/2d</code>), máy trạng thái chế độ có ghi đè tay, và phản hồi trạng thái/cờ về điều hướng. Điều hướng quyết định đi đâu; lớp chuyển động quyết định thực hiện được hay không. Kiểm thử gồm đơn vị, mô phỏng, HIL và ca hỏng; E-stop phần cứng là độc lập.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Vẽ chuỗi lệnh của nền tảng bạn từ <code>FollowPath</code> đến actuator; ghi ở mỗi tầng ai chịu trách nhiệm giới hạn vận tốc và dừng.</li>
+<li>Với <code>L = 0.6 m</code>, <code>δ_max = 28°</code>: tính <code>ω_max</code> tại <code>v = 0.4 m/s</code>; nếu Nav2 yêu cầu <code>ω = 0.7</code>, <code>δ</code> yêu cầu là bao nhiêu và cờ nào bạn báo?</li>
+<li>Chứng minh vì sao co giãn cả hai bánh cùng hệ số giữ bán kính cong, còn cắt từng bánh thì không.</li>
+<li>Robot skid-steer: <code>ω_lệnh = 1.2 rad/s</code> quay tại chỗ, IMU đo <code>0.8 rad/s</code>. Tính <code>χ</code> (xấp xỉ) và lệnh bánh cần để đạt <code>1.2 rad/s</code> với <code>b = 0.5</code>. Giới hạn nào có thể chạm?</li>
+<li>Chọn <code>cmd_timeout</code> cho hệ có controller 20 Hz, jitter DDS tối đa 80 ms, <code>v_max = 1.2 m/s</code>, <code>d_max = 1.5 m/s²</code>, ngân sách quãng dừng do mất lệnh ≤ 0.5 m. Biện luận.</li>
+<li>Thiết kế máy trạng thái cho robot chân: các trạng thái, sự kiện, và hành động khi mất pin 15 %, ngã, E-stop, và <code>cmd_vel</code> đến trong lúc đang ngồi.</li>
+<li>Giải thích vì sao watchdog ở firmware bộ điều khiển động cơ tốt hơn watchdog trong node ROS; đề xuất kiểm thử chứng minh.</li>
+<li>Viết bảng test đơn vị (≥ 10 dòng) cho <code>ackermann()</code> ở trên, gồm lùi, bão hòa, <code>v = 0</code>, và biên <code>v_eps</code>.</li>
+<li>Thiết kế phép đo để hiệu chuẩn vùng chết và ánh xạ <code>v_cmd → v_thực</code> trên robot của bạn; nêu thiết bị, số lần lặp, cách xử lý đo.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào ghi chú bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>REP-103 (đơn vị), REP-105; tài liệu <code>ros2_control</code> (diff_drive, ackermann_steering, mecanum controllers); <code>twist_mux</code>.</li>
+<li>Siegwart, Nourbakhsh, Scaramuzza — <em>Introduction to Autonomous Mobile Robots</em>; Siciliano et al. — <em>Robotics: Modelling, Planning and Control</em> (động học robot di động).</li>
+<li>Tài liệu API/SDK của hãng robot chân; ISO 13849 và IEC 61508 (tổng quan an toàn chức năng, cho T1).</li>
+<li>Tài liệu bộ điều khiển động cơ (CAN/CANopen, ODrive/VESC…): watchdog, chế độ lệnh, mã lỗi.</li>
+</ul>
+
+</body>
+</html>

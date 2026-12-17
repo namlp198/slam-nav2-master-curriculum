@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-02-03 — Chạy SLAM Toolbox trên dataset 2D và lưu bản đồ</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-02-03--chạy-slam-toolbox-trên-dataset-2d-và-lưu-bản-đồ">LAB-02-03 — Chạy SLAM Toolbox trên dataset 2D và lưu bản đồ</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/2.4-lidar-slam.html">2.4</a>, <a href="../lessons/2.7-cac-he-thong-tham-chieu-can-nghien-cuu.html">2.7</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.6-slam-dua-tren-do-thi.html">1.6</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.7-scan-matching.html">1.7</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">1.8</a> · <strong>Thời lượng:</strong> 4–6 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> lab này chạy trên ROS 2 thật và <strong>không có mã nền hay test tự động</strong> (các lab M02 khác có). Các lệnh và tên tham số dưới đây là điểm xuất phát dựa trên tài liệu công khai của SLAM Toolbox; <strong>xác minh với đúng bản bạn cài</strong> (<code>ros2 pkg</code>, <code>ros2 param list</code>, README, file YAML mẫu) và ghi lại sai khác.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Chạy <code>slam_toolbox</code> trên dữ liệu 2D trong nhà (hoặc chiếu từ 3D xuống 2D qua <code>pointcloud_to_laserscan</code>), thực hiện đóng vòng, lưu và nạp lại đồ thị tư thế cùng bản đồ lưới.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Chạy <strong>SLAM Toolbox</strong> (lập bản đồ 2D dựa pose graph, CSM + Ceres) trên dữ liệu LiDAR 2D có thể lặp lại (bag), lưu <strong>cả bản đồ lưới và pose graph</strong>, hiểu tác động của các tham số chính (<code>minimum_travel_*</code>, độ phân giải, ngưỡng loop closure, chế độ đồng bộ/bất đồng bộ), đo chất lượng bản đồ bằng thước đo lặp lại được, và quan sát hai kiểu lỗi: suy biến hành lang và loop closure sai/thiếu. Đây là điểm xuất phát 2D cho Nav2 (M03, M04).</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; tốc độ và tốc độ quay tối đa ảnh hưởng đến <code>minimum_travel_*</code></em></td>
+</tr>
+<tr>
+<td>Ubuntu / ROS 2</td>
+<td>24.04 / Jazzy (hoặc distro của bạn)</td>
+</tr>
+<tr>
+<td>Nav2 / Gazebo</td>
+<td><em>tùy chọn nếu dùng mô phỏng TurtleBot3</em></td>
+</tr>
+<tr>
+<td><code>slam_toolbox</code> (repo, nhánh, commit hoặc phiên bản apt)</td>
+<td><em>ghi đầy đủ; ghim bằng <code>apt policy</code> hoặc commit</em></td>
+</tr>
+<tr>
+<td>LiDAR 2D</td>
+<td><em>model, tần số, <code>range_min/max</code>, số tia</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<ul>
+<li>Không bắt buộc phần cứng: dùng bag 2D công khai hoặc bag ghi từ mô phỏng. Nếu có robot, dùng bag ghi từ robot (đồng thời là đầu vào LAB-02-06).</li>
+<li>Bag cần: <code>/scan</code> (<code>LaserScan</code>), <code>/odom</code> hoặc TF <code>odom → base_link</code>, <code>/tf_static</code>, <code>/clock</code> (nếu phát lại có <code>--clock</code>).</li>
+</ul>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>ros-jazzy-slam-toolbox<span class="w"> </span>ros-jazzy-nav2-map-server<span class="w"> </span>ros-jazzy-rviz2
+ros2<span class="w"> </span>pkg<span class="w"> </span>prefix<span class="w"> </span>slam_toolbox<span class="w">          </span><span class="c1"># xác nhận</span>
+apt<span class="w"> </span>policy<span class="w"> </span>ros-jazzy-slam-toolbox<span class="w">    </span><span class="c1"># ghi phiên bản</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/curriculum/02-lidar-visual-lio/experiments/lab-02-03<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span><span class="nv">$_</span>
+cp<span class="w"> </span><span class="k">$(</span>ros2<span class="w"> </span>pkg<span class="w"> </span>prefix<span class="w"> </span>slam_toolbox<span class="k">)</span>/share/slam_toolbox/config/mapper_params_online_async.yaml<span class="w"> </span>./my_params.yaml
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p>Chọn <strong>một</strong> (ghi nguồn và giấy phép trong báo cáo):</p>
+<ol>
+<li><strong>Mô phỏng:</strong> Nav2/TurtleBot3 trong Gazebo (kiểm tra <code>nav2_bringup</code> có <code>tb3_simulation_launch.py</code> ở bản bạn dùng); lái robot theo đường có vòng kín; ghi bag <code>ros2 bag record /scan /odom /tf /tf_static /clock</code>.</li>
+<li><strong>Dataset 2D công khai</strong> (ví dụ các chuỗi LiDAR 2D kinh điển như Intel Lab, MIT Killian; hoặc bag 2D trong các repo ví dụ): chuyển sang bag ROS 2 nếu cần; kiểm tra frame và <code>use_sim_time</code>.</li>
+<li><strong>Robot của bạn</strong> (ưu tiên nếu đã làm LAB-02-05/06).</li>
+</ol>
+<p>Dữ liệu phải gồm ít nhất <strong>một vòng kín</strong> (để có loop closure) và một đoạn hành lang dài (để thấy suy biến).</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Chạy cơ bản (bất đồng bộ).</strong></p>
+<pre><code>ros2<span class="w"> </span>launch<span class="w"> </span>slam_toolbox<span class="w"> </span>online_async_launch.py<span class="w"> </span>slam_params_file:<span class="o">=</span>./my_params.yaml<span class="w"> </span>use_sim_time:<span class="o">=</span><span class="nb">true</span>
+ros2<span class="w"> </span>bag<span class="w"> </span>play<span class="w"> </span>&lt;bag&gt;<span class="w"> </span>--clock
+rviz2<span class="w">          </span><span class="c1"># Fixed frame: map; hiển thị /map, /scan, TF, MarkerArray của slam_toolbox</span>
+</code></pre>
+<p>Kiểm tra TF: <code>map → odom → base_link</code>; <code>ros2 run tf2_tools view_frames</code>. Ghi <code>odom_frame</code>, <code>base_frame</code>, <code>scan_topic</code>, <code>resolution</code>, <code>max_laser_range</code> đã đặt.</p>
+<p><strong>Bước 2 — Lưu kết quả đúng cách.</strong></p>
+<pre><code>ros2<span class="w"> </span>run<span class="w"> </span>nav2_map_server<span class="w"> </span>map_saver_cli<span class="w"> </span>-f<span class="w"> </span>map_run1<span class="w">                </span><span class="c1"># .pgm + .yaml (lưới cho Nav2)</span>
+ros2<span class="w"> </span>service<span class="w"> </span>call<span class="w"> </span>/slam_toolbox/serialize_map<span class="w"> </span>slam_toolbox/srv/SerializePoseGraph<span class="w"> </span><span class="s2">"{filename: '</span><span class="nv">$PWD</span><span class="s2">/graph_run1'}"</span>
+</code></pre>
+<p>Mở lại <code>map_run1.yaml</code> (đọc <code>resolution</code>, <code>origin</code>, <code>occupied_thresh</code>, <code>free_thresh</code>) và giải thích từng trường; nối với bài 1.8 (log-odds → ba mức). Lưu ý bản đồ lưới là sản phẩm <strong>dựng lại</strong> từ pose graph (bài 2.4 mục 4.5).</p>
+<p><strong>Bước 3 — Đồng bộ so với bất đồng bộ.</strong> Chạy lại với <code>online_sync_launch.py</code>. Ghi: số scan xử lý so với số scan đến (<code>ros2 topic hz</code>, log node), CPU, độ trễ cập nhật bản đồ, chất lượng. Khi nào chế độ đồng bộ bỏ kịp/không kịp? Kết luận khi nào dùng mỗi chế độ.</p>
+<p><strong>Bước 4 — Quét tham số (mỗi lần đổi <strong>một</strong> tham số, ghi vào bảng).</strong> Ví dụ (xác minh tên trong YAML của bản bạn):</p>
+<table>
+<thead>
+<tr>
+<th>Tham số</th>
+<th>Giá trị thử</th>
+<th>Kỳ vọng ảnh hưởng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minimum_travel_distance</code></td>
+<td>0.05, 0.2, 0.5</td>
+<td>Số keyframe, tải CPU, độ chi tiết</td>
+</tr>
+<tr>
+<td><code>minimum_travel_heading</code></td>
+<td>0.1, 0.5</td>
+<td>Cập nhật khi quay; ảnh hưởng với P-SS/P-DD</td>
+</tr>
+<tr>
+<td><code>resolution</code></td>
+<td>0.025, 0.05, 0.1</td>
+<td>Độ mịn và kích thước bản đồ</td>
+</tr>
+<tr>
+<td><code>loop_match_minimum_response_fine</code> / <code>coarse</code></td>
+<td>thấp → cao</td>
+<td>Nhiều/ít loop closure; nguy cơ loop sai</td>
+</tr>
+<tr>
+<td><code>do_loop_closing</code></td>
+<td>true / false</td>
+<td>Thấy ảnh hưởng loop closure đến độ khép vòng</td>
+</tr>
+<tr>
+<td><code>max_laser_range</code></td>
+<td>theo datasheet, thấp hơn</td>
+<td>Điểm xa nhiễu</td>
+</tr>
+</tbody>
+</table>
+<p>Với mỗi cấu hình: ảnh bản đồ, số keyframe, CPU, mức khép vòng (bước 5). Rút ra cấu hình cho profile của bạn.</p>
+<p><strong>Bước 5 — Đo chất lượng bản đồ (lặp lại được).</strong></p>
+<ol>
+<li><strong>Khép vòng:</strong> tại chỗ robot đi qua hai lần, tường có &quot;đôi&quot; (hai lớp) không? Đo khoảng cách giữa hai lớp bằng công cụ đo trong RViz (hoặc trên ảnh <code>.pgm</code>, đổi pixel → mét bằng <code>resolution</code>).</li>
+<li><strong>Kích thước thật:</strong> đo ngoài đời ít nhất hai kích thước (chiều dài hành lang, chiều rộng phòng) bằng thước; so với bản đồ; lập bảng sai số tuyệt đối và %.</li>
+<li><strong>Độ dày tường:</strong> chọn một đoạn tường dài và thẳng, đếm độ dày theo pixel × resolution; so sánh giữa các cấu hình.</li>
+<li><strong>ATE (chỉ khi có ground truth, ví dụ mô phỏng):</strong> ghi quỹ đạo <code>map → base_link</code> và so với GT bằng công cụ của LAB-02-04.</li>
+</ol>
+<p><strong>Bước 6 — Gây lỗi có chủ ý.</strong> (a) <strong>Suy biến hành lang:</strong> chạy qua đoạn hành lang dài đồng nhất; ghi bản đồ có &quot;co&quot; hay không; thử tăng độ tin cậy odometry (nếu có) và quan sát. (b) <strong>Loop closure sai:</strong> hạ ngưỡng <code>loop_match_minimum_response_*</code> ở cảnh lặp (hai hành lang giống nhau) và xem bản đồ &quot;gấp&quot;; ghi ngưỡng gây lỗi. (c) <strong>Thiếu loop closure:</strong> tăng ngưỡng/tắt loop; đo mức drift (bước 5.1). Viết ngắn: chỉ báo nào sẽ giúp phát hiện từng lỗi lúc chạy (bài 2.4 mục 4.8)?</p>
+<p><strong>Bước 7 — Tiếp tục lập bản đồ và định vị.</strong> Dừng, rồi <code>deserialize_map</code> pose graph đã lưu, tiếp tục lập bản đồ ở chế độ nối tiếp, và chạy chế độ <strong>định vị</strong> (<code>localization</code> launch) trên bản đồ đã lưu; ghi khác biệt hành vi so với AMCL (M04).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Bản đồ lưới <code>.pgm/.yaml</code> và pose graph tuần tự hóa dùng lại được.</li>
+<li>Bảng quét tham số cho thấy tác động rõ của <code>minimum_travel_*</code> và ngưỡng loop closure.</li>
+<li>Quan sát có chứng cứ về suy biến hành lang và về loop closure sai/thiếu.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bản đồ lưu và nạp lại được</td>
+<td>Bước 2, 7</td>
+<td>Có <code>.pgm/.yaml</code> và graph</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số kích thước thật</td>
+<td>Bước 5.2, ≥ 2 kích thước</td>
+<td>&lt; 3 % (tùy cảnh; báo cáo)</td>
+<td></td>
+</tr>
+<tr>
+<td>Khép vòng</td>
+<td>Bước 5.1</td>
+<td>Không có tường đôi &gt; 2 ô</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ dày tường</td>
+<td>Bước 5.3</td>
+<td>≤ 2–3 ô</td>
+<td></td>
+</tr>
+<tr>
+<td>CPU / số scan bỏ</td>
+<td><code>top</code>, log</td>
+<td>Báo cáo mỗi cấu hình</td>
+<td></td>
+</tr>
+<tr>
+<td>Lỗi gây có chủ ý tái hiện được</td>
+<td>Bước 6</td>
+<td>Ba lỗi, có ảnh</td>
+<td></td>
+</tr>
+<tr>
+<td>ATE (nếu có GT)</td>
+<td>LAB-02-04</td>
+<td>Báo cáo</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Không có <code>/map</code></td>
+<td>Sai <code>scan_topic</code>, <code>odom_frame</code>, <code>base_frame</code>; thiếu TF</td>
+<td><code>ros2 topic list</code>, <code>view_frames</code>; sửa YAML</td>
+</tr>
+<tr>
+<td>Cảnh báo &quot;message filter dropping&quot;</td>
+<td>Dấu thời gian scan trước TF; <code>use_sim_time</code> sai</td>
+<td>Phát bag <code>--clock</code>, <code>use_sim_time:=true</code>; kiểm tra TF buffer</td>
+</tr>
+<tr>
+<td>Bản đồ không cập nhật khi đứng yên</td>
+<td>Cơ chế <code>minimum_travel_*</code></td>
+<td>Bình thường; hạ ngưỡng khi thử</td>
+</tr>
+<tr>
+<td>Bản đồ tự xoay hoặc trôi khi quay</td>
+<td>Odometry yaw kém, tham số quay</td>
+<td>Giảm <code>minimum_travel_heading</code>; kiểm tra odometry</td>
+</tr>
+<tr>
+<td><code>map→odom</code> nhảy sau loop closure</td>
+<td>Hành vi bình thường</td>
+<td>Nav2 phải chịu nhảy (M03)</td>
+</tr>
+<tr>
+<td>Bản đồ lưới rỗng</td>
+<td>Điểm ngoài <code>range_min/max</code></td>
+<td>Kiểm tra đơn vị <code>LaserScan</code>, <code>inf</code>/<code>NaN</code></td>
+</tr>
+<tr>
+<td>Quá chậm</td>
+<td>Độ phân giải mịn, nhiều keyframe</td>
+<td>Tăng <code>minimum_travel_*</code>, giảm <code>max_laser_range</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>my_params.yaml</code> ghim phiên bản, lệnh launch, <code>package.xml</code>/<code>apt policy</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>map_run1.pgm/.yaml</code>, <code>graph_run1.*</code>, ảnh RViz.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng quét tham số và bảng chất lượng bản đồ (bước 4–5).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú về ba lỗi gây có chủ ý (bước 6) và chỉ báo phát hiện.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang trong <code>02-lidar-visual-lio/notes/</code> (mẫu <code>templates/source-analysis-template.md</code>): đường gọi từ <code>laserCallback</code> đến <code>Mapper::Process</code> trong bản bạn dùng.</li>
+</ul>
+
+</body>
+</html>

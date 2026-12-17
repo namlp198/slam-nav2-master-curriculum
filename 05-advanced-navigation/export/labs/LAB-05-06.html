@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-05-06 — Mô phỏng suy giảm RTK trong tuyến ngoài trời và kiểm chứng chính sách chất lượng từ đầu đến cuối</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-05-06--mô-phỏng-suy-giảm-rtk-trong-tuyến-ngoài-trời-và-kiểm-chứng-chính-sách-chất-lượng-từ-đầu-đến-cuối">LAB-05-06 — Mô phỏng suy giảm RTK trong tuyến ngoài trời và kiểm chứng chính sách chất lượng từ đầu đến cuối</h1>
+<blockquote>
+<p><strong>Module:</strong> M05 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/5.6-dieu-huong-ngoai-troi.html">5.6</a>, <a href="../../../04-localization-fusion/export/lessons/4.5-chinh-sach-chat-luong-gnss.html">4.5</a>, <a href="../../../04-localization-fusion/export/labs/LAB-04-07.html">LAB-04-07</a>, <a href="../../../04-localization-fusion/export/lessons/4.6-kien-truc-dinh-vi-da-cam-bien.html">4.6</a> · <strong>Thời lượng:</strong> 8–14 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>outdoor_e2e.py</code>, 13 test, mô phỏng <code>sim_route.py</code>) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Phần <strong>mô phỏng ROS 2/Nav2 với RTK mô phỏng và thử nghiệm ngoài trời</strong> (bước 5–8) chưa được tác giả chạy thử. Chỉ thử ở nơi an toàn, tốc độ thấp, không người/xe.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Chạy trọn vẹn một nhiệm vụ lộ trình ngoài trời có hàng rào địa lý trong khi tiêm kịch bản suy giảm RTK <code>G0 → G1 → G2 → G3</code> của M04; kiểm chứng tự động bóp tốc độ, đếm Ngân sách Trôi và dừng giữ an toàn <em>(hoàn tất tích hợp Dự án P09 &amp; tích lũy vào P11)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Kiểm chứng <strong>đầu-cuối</strong> rằng chính sách chất lượng GNSS (M04) đưa ra hành vi điều hướng an toàn khi RTK suy giảm trên tuyến ngoài trời: sai số ngang không vượt hành lang <code>τ</code>, robot giảm tốc/dừng đúng ngân sách trôi, phục hồi khi RTK về và hoàn thành tuyến. Cài <code>DegradationPolicy</code> và hàm <code>evaluate</code>, so sánh với chính sách ngây thơ trong mô phỏng, rồi thực hiện kịch bản suy giảm trong mô phỏng ROS 2/ngoài trời và báo cáo.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>Bảng chính sách GNSS</td>
+<td><em>từ LAB-04-07 (G0–G3, <code>hold_up</code>, <code>loss_timeout</code>)</em></td>
+</tr>
+<tr>
+<td>Hành lang <code>τ</code>, trôi <code>p</code> (p95), <code>σ_fix</code></td>
+<td><em>đo/chọn, có bằng chứng</em></td>
+</tr>
+<tr>
+<td>ROS 2/Nav2</td>
+<td><em>ghim phiên bản (bước 5–8)</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: Python. Phần mô phỏng: môi trường ngoài trời (Gazebo) với nguồn GNSS mô phỏng có thể bật/tắt RTK (nhiễu/độ lệch theo fix). Phần thật: tuyến ≥ 150 m có đoạn che khuất, RTK + NTRIP cắt được, ground truth độc lập (RTK thứ hai/mốc khảo sát — T3).</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">05</span>-advanced-navigation/implementations/lab-05-06<span class="w">   </span><span class="c1"># sim_route.py (cho sẵn), test_outdoor_e2e.py (đặc tả); bạn viết outdoor_e2e.py</span>
+python3<span class="w"> </span>test_outdoor_e2e.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-05-06/outdoor_e2e.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_route.run(policy, schedule, route_len, v_nom, drift_pct, dt, T)</code> → log <code>{t, s, e, fix, use, sf}</code>; <code>schedule = [(t₀, fix_type)…]</code> với <code>fix_type ∈ {rtk_fixed, rtk_float, dgps, standalone, none}</code>; sai số thật khi bám GNSS <code>SIGMA_TRUE</code> = 0.03/0.2/0.8/2.5 m. <code>policy.step(fix_type, ds) → (use_gnss, speed_factor)</code>.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Ngân sách.</strong> <code>DegradationPolicy(tau, drift_pct, sigma_fix, margin, slow_at, slow_factor, float_factor, safety=1.5)</code>; <code>budget = max(0, (τ − σ_fix)/(γ·p/100))</code>. Kiểm: <code>τ=0.5, p=1 %, σ=0.05</code> ⇒ 30 m; <code>p=0.5 %</code> ⇒ 60 m; <code>τ ≤ σ</code> ⇒ 0.</p>
+<p><strong>Bước 2 — Hành vi.</strong> <code>step(fix, ds)</code>: RTK Fixed <code>(True, 1.0)</code>, Float <code>(True, 0.7)</code> và reset quãng mù; <code>dgps/standalone/none</code> ⇒ <code>use_gnss = False</code>, cộng dồn quãng mù: ≥ 50 % ngân sách ⇒ 0.5; ≥ 90 % ⇒ 0. Kiểm reset khi RTK trở lại.</p>
+<p><strong>Bước 3 — Đánh giá.</strong> <code>evaluate(log, tau, route_len, dt)</code> → <code>max_e</code>, <code>frac_out</code>, <code>stopped_time</code>, <code>completed</code>, <code>max_no_gnss_dist</code> (quãng mù liên tiếp lớn nhất).</p>
+<p><strong>Bước 4 — Đầu-cuối trong mô phỏng.</strong> Kịch bản: (a) mất hẳn 60→200 s rồi về: chính sách dừng trước ngân sách, <code>max_e ≤ τ</code>, hoàn thành (T đủ dài); (b) <code>standalone</code> 60→120 s: không hợp nhất, <code>max_e ≤ τ</code>; (c) mất vĩnh viễn: dừng, không hoàn thành, <code>max_e ≤ τ</code>; (d) lịch chập chờn Fixed/Float/none mỗi 5–10 s (thêm hysteresis nếu cần: kiểm tra <code>hold_up</code> của LAB-04-07). So với <code>AlwaysFuse</code> (<code>max_e</code> 2.5 m) và <code>NeverStop</code> (&gt;100 m mù, <code>max_e &gt; τ</code>). Báo cáo bảng.</p>
+<p><strong>Bước 5 — Quét tham số.</strong> Quét <code>p ∈ {0.3, 0.5, 1, 2} %</code>, <code>τ ∈ {0.3, 0.5, 1.0}</code>, <code>margin ∈ {0.7, 0.9, 1.0}</code>: <code>max_e</code>, thời gian dừng, hoàn thành. Chỉ ra vùng tham số mà chính sách <strong>không đủ</strong> (ví dụ <code>τ ≤ σ_fix</code>) và quyết định thiết kế (cải thiện cục bộ, hạ yêu cầu, thêm cảm biến).</p>
+<p><strong>Bước 6 — Mô phỏng ROS 2 với GNSS mô phỏng.</strong> Nối chính sách vào hệ thống Nav2 (Speed Filter nhận <code>speed_factor</code>, node bật/tắt GNSS trong hợp nhất, dừng khi vượt ngân sách); tuyến ≥ 150 m; ghi bag; cắt/khôi phục RTK theo lịch bước 4. Ground truth mô phỏng ⇒ <code>cross_track</code>.</p>
+<p><strong>Bước 7 — Thử nghiệm ngoài trời (nếu được).</strong> Tuyến thật có đoạn che khuất; (1) RTK bình thường; (2) cắt NTRIP (Fixed→Float→standalone); (3) đi dưới mái che; (4) khôi phục. Ground truth độc lập (T3); ghi trạng thái G theo thời gian, <code>cross_track</code>, quãng mù, nhảy <code>map→odom</code> khi quay lại (LAB-04-05), có dừng đúng không. Lặp ≥ 3 lần mỗi kịch bản.</p>
+<p><strong>Bước 8 — Báo cáo.</strong> Mỗi kịch bản: bảng (<code>max_e</code>, <code>frac_out</code>, thời gian dừng, hoàn thành, quãng mù tối đa); đồ thị <code>e(t)</code>, trạng thái G, tốc độ; kết luận chính sách có thỏa <code>τ</code> không; <strong>các lỗ hổng</strong> tìm thấy và sửa; đóng góp vào <strong>kế hoạch kiểm thử điều hướng ngoài trời</strong> (sản phẩm M05) và sổ mối nguy T1 (mất GNSS, chớp, nhảy).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_outdoor_e2e.py</code> → <code>OK</code> (13 test).</li>
+<li>Bảng kịch bản mô phỏng cho thấy chính sách giữ <code>max_e ≤ τ</code>; chính sách ngây thơ vi phạm.</li>
+<li>Báo cáo thử nghiệm suy giảm (mô phỏng, và ngoài trời nếu được) với lỗ hổng và biện pháp.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_outdoor_e2e.py</code></td>
+<td>13/13</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_e</code> với chính sách (mô phỏng)</td>
+<td>Bước 4 (a–c)</td>
+<td>≤ <code>τ</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_e</code> chính sách ngây thơ</td>
+<td>Bước 4</td>
+<td>&gt; <code>τ</code> (chứng minh cần chính sách)</td>
+<td></td>
+</tr>
+<tr>
+<td>Hoàn thành khi RTK về</td>
+<td>Bước 4(a,b)</td>
+<td>có</td>
+<td></td>
+</tr>
+<tr>
+<td>Dừng khi mất vĩnh viễn</td>
+<td>Bước 4(c)</td>
+<td>có, <code>max_e ≤ τ</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Quãng mù tối đa ≤ <code>margin·D</code> + quãng dừng</td>
+<td>Bước 8</td>
+<td>đúng</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_e</code> ngoài trời (ground truth)</td>
+<td>Bước 7, ≥ 3 lần</td>
+<td>≤ <code>τ</code> hoặc có phân tích lỗ hổng</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lệch ra khỏi hành lang khi <code>standalone</code></td>
+<td>Vẫn hợp nhất GNSS</td>
+<td><code>use_gnss = False</code> ở G2/G3</td>
+</tr>
+<tr>
+<td>Dừng ở mọi bóng cây</td>
+<td><code>p</code> quá cao/<code>margin</code> thấp</td>
+<td>Đo <code>p</code> p95; thêm cục bộ tốt hơn</td>
+</tr>
+<tr>
+<td>Không chạy lại khi RTK về</td>
+<td>Không reset; thiếu <code>hold_up</code></td>
+<td>Reset khi G0/G1 ổn định</td>
+</tr>
+<tr>
+<td>Sai số đo bằng chính GNSS</td>
+<td>Ground truth không độc lập</td>
+<td>RTK thứ hai/mốc khảo sát</td>
+</tr>
+<tr>
+<td>Nhảy <code>map→odom</code> khi RTK về</td>
+<td>Áp ngay</td>
+<td>Làm mượt/khi đứng yên (LAB-04-05)</td>
+</tr>
+<tr>
+<td><code>D</code> âm/0</td>
+<td><code>τ ≤ σ_fix</code></td>
+<td>Hạ yêu cầu/cải thiện nguồn cục bộ</td>
+</tr>
+<tr>
+<td>Mô phỏng quá lạc quan</td>
+<td>Trôi tuyến tính, không xét quay</td>
+<td>Dùng <code>p</code> p95 từ dữ liệu thật</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>outdoor_e2e.py</code> qua test (13/13).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng kịch bản mô phỏng và quét tham số (bước 4–5).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cấu hình ROS 2 nối chính sách vào Nav2 và bag mô phỏng (bước 6).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Báo cáo thử nghiệm ngoài trời (bước 7) nếu thực hiện.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Kế hoạch kiểm thử điều hướng ngoài trời</strong> (sản phẩm M05) và mối nguy mới cho <strong>sổ mối nguy (T1)</strong>.</li>
+</ul>
+
+</body>
+</html>

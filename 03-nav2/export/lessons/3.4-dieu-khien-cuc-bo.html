@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 3.4 — Điều khiển cục bộ</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-34--điều-khiển-cục-bộ">Bài 3.4 — Điều khiển cục bộ</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Thời lượng gợi ý:</strong> 10–12 giờ (đọc 3 giờ, dẫn xuất 3 giờ, LAB-03-05 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 3.4 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a>, <a href="3.2-costmap.html">3.2</a>, <a href="3.3-lap-ke-hoach-toan-cuc.html">3.3</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-03-05.html">LAB-03-05</a>, <a href="../labs/LAB-03-06.html">LAB-03-06</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Planner cho ta một đường; <strong>controller</strong> biến nó thành chuyển động thật, 10–50 lần mỗi giây: tại mỗi chu kỳ, đọc tư thế, vận tốc, costmap cục bộ và đường, rồi xuất một lệnh vận tốc <code>(vx, vy, wz)</code>. Công việc này đồng thời đòi bốn thứ thường mâu thuẫn: <strong>bám đường</strong> (sai số ngang nhỏ), <strong>tránh vật cản</strong> (đặc biệt vật mới xuất hiện), <strong>trơn và khả thi</strong> (tôn trọng giới hạn gia tốc và động học), và <strong>dừng đúng goal</strong> (tư thế, hướng, tốc độ).</p>
+<p>Phần lớn &quot;robot dao động&quot;, &quot;robot cua gấp&quot;, &quot;robot chậm như rùa&quot;, &quot;robot không bao giờ đến goal&quot; là lỗi controller hoặc lỗi tương tác giữa controller với goal checker/costmap/smoother. Bài này mô tả ba họ controller chính của Nav2 (DWB, RPP, MPPI) bằng toán học cốt lõi, cho biết <strong>mỗi họ đúng với nền tảng nào</strong>, và giới thiệu các thành phần quanh nó (Rotation Shim, Velocity Smoother, goal/progress checker) và quy trình chẩn đoán dao động.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nêu giao diện controller trong Nav2 (đầu vào, đầu ra, vòng lặp) và vai trò goal checker, progress checker.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất công thức độ cong của Pure Pursuit và giải thích lookahead; mô tả các điều chỉnh &quot;regulated&quot; của RPP.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả DWB: cửa sổ động, lấy mẫu quỹ đạo, critic, chọn quỹ đạo; cấu hình holonomic.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất cập nhật điều khiển của MPPI (trọng số mũ) và hiểu tham số <code>temperature</code>, <code>batch_size</code>, <code>time_steps</code>, <code>model_dt</code>, mô hình chuyển động.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích Rotation Shim và khi nào dùng (và không dùng).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt giới hạn vận tốc/gia tốc của controller và của Velocity Smoother; tránh chồng giới hạn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chẩn đoán dao động, sai số bám, kẹt tại goal và chọn biện pháp.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh controller theo chi phí tính toán, khả năng của nền tảng và chỉ số đo.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.4 (mô hình vi sai, Ackermann, omni), 3.2 (costmap cục bộ, footprint), 3.3 (đường từ planner), cơ bản về điều khiển phản hồi (bậc nhất, độ trễ).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-giao-diện-controller-và-vòng-lặp">4.1 Giao diện controller và vòng lặp</h3>
+<p>Controller Server chạy vòng lặp ở <code>controller_frequency</code>:</p>
+<pre><code> mỗi chu kỳ:
+   lấy pose (TF map/odom→base_link), vận tốc (odometry)
+   cắt Path còn lại; biến đổi sang khung odom (costmap cục bộ)
+   twist = controller.computeVelocityCommands(pose, velocity, goal_checker)   # plugin
+   progress_checker: robot có tiến triển không?       goal_checker: đã tới goal chưa?
+   xuất cmd_vel_nav (hoặc cmd_vel)
+</code></pre>
+<p>Bốn đối tượng cấu hình riêng (đều là plugin):</p>
+<ul>
+<li><strong>Controller plugin</strong> (<code>FollowPath</code>): DWB, RPP, MPPI, Rotation Shim, …</li>
+<li><strong>Goal checker:</strong> <code>SimpleGoalChecker</code> (ngưỡng <code>xy_goal_tolerance</code>, <code>yaw_goal_tolerance</code>, <code>stateful</code>) và <code>StoppedGoalChecker</code> (thêm điều kiện vận tốc dưới ngưỡng).</li>
+<li><strong>Progress checker:</strong> <code>SimpleProgressChecker</code> (<code>required_movement_radius</code>, <code>movement_time_allowance</code>): robot phải di chuyển ít nhất bán kính đó trong thời gian cho phép, nếu không là &quot;kẹt&quot; và hành động thất bại (kích hoạt phục hồi, bài 3.6).</li>
+<li><strong>Failure tolerance:</strong> thời gian cho phép controller thất bại liên tục trước khi coi là lỗi (xác minh tên tham số theo bản).</li>
+</ul>
+<p><strong>Chu kỳ và độ trễ.</strong> Nếu <code>controller_frequency = 20 Hz</code>, mỗi chu kỳ 50 ms; tổng độ trễ vòng kín = cảm biến → costmap → tính → lệnh → adapter → bộ điều khiển động cơ. Đo độ trễ này (LAB-02-06, T2): controller thiết kế cho vòng trễ 0.1 s sẽ dao động nếu độ trễ thật là 0.4 s.</p>
+<h3 id="42-pure-pursuit-hình-học-và-độ-cong">4.2 Pure Pursuit: hình học và độ cong</h3>
+<p>Với mô hình vi sai/xe đạp đi với vận tốc <code>v</code> dọc trục robot, chọn <strong>điểm mục tiêu</strong> <code>(x_L, y_L)</code> trên đường cách robot <code>L</code> (lookahead) rồi đi theo <strong>cung tròn</strong> tiếp xúc với hướng hiện tại của robot, qua gốc và qua điểm đó. Trong khung robot (x tiến, y trái), tâm cung nằm trên trục y; từ <code>x_L² + y_L² = L²</code> suy ra bán kính và độ cong:</p>
+<pre><code> κ = 2·y_L / L²          ω = v·κ = 2·v·y_L / L²          R = 1/κ = L² / (2·y_L)
+</code></pre>
+<p>(<code>y_L</code> là độ lệch ngang của điểm mục tiêu so với trục robot; có thể viết <code>κ = 2 sin α / L</code> với <code>α</code> là góc tới điểm mục tiêu.)</p>
+<p><strong>Ví dụ số</strong> (<code>L = 0.6 m</code>): <code>y_L = 0.05, 0.1, 0.2 m</code> cho <code>κ = 0.28, 0.56, 1.11 m⁻¹</code> (bán kính <code>3.6, 1.8, 0.9 m</code>).</p>
+<p>Ý nghĩa điều khiển: <code>ω ∝ y_L</code> là điều khiển <strong>tỷ lệ</strong> theo sai số ngang quan sát tại khoảng cách <code>L</code>. Linearizing quanh đường thẳng (sai số ngang <code>e</code>, <code>y_L ≈ e</code>), <code>ė = v·sin(ψ)</code>, <code>ψ̇ = ω</code>: hệ có băng thông cỡ <code>v/L</code>. Hệ quả:</p>
+<ul>
+<li><strong>Lookahead lớn</strong> (<code>L ↑</code>): trơn, ít dao động, nhưng <strong>cắt góc</strong> ở khúc cua và đáp ứng chậm (băng thông <code>v/L</code> nhỏ).</li>
+<li><strong>Lookahead nhỏ</strong>: bám sát, nhưng dễ dao động và nhạy với nhiễu hoặc độ trễ.</li>
+<li>Quy tắc: <code>L</code> tăng theo tốc độ (<code>L = clip(t_L · v, L_min, L_max)</code>), ví dụ <code>t_L = 1.5 s</code>: <code>v = 0.2, 0.5, 1.0</code> m/s cho <code>L = 0.3 (kẹp dưới), 0.75, 0.9 (kẹp trên)</code> m. Với <code>v/L ≈ 0.7–1.1 s⁻¹</code>, thời hằng vòng kín cỡ 1–1.5 s.</li>
+<li><strong>Bão hòa góc:</strong> <code>ω</code> bị chặn bởi <code>ω_max</code> và (Ackermann) bởi <code>|ω| ≤ v tan δ_max / L_wheelbase</code>. Pure Pursuit có thể yêu cầu <code>κ</code> vượt khả năng ở khúc cua gấp ⇒ cần giảm <code>v</code> (regulated).</li>
+</ul>
+<h3 id="43-regulated-pure-pursuit-rpp">4.3 Regulated Pure Pursuit (RPP)</h3>
+<p>RPP bổ sung các điều chỉnh vận tốc thực tế quanh Pure Pursuit:</p>
+<ol>
+<li><strong>Lookahead theo tốc độ</strong> (<code>use_velocity_scaled_lookahead_dist</code>, <code>lookahead_time</code>, <code>min/max_lookahead_dist</code>).</li>
+<li><strong>Giảm tốc theo độ cong</strong> (<code>use_regulated_linear_velocity_scaling</code>, <code>regulated_linear_scaling_min_radius</code>, <code>regulated_linear_scaling_min_speed</code>): khi bán kính cong của đường nhỏ hơn ngưỡng, <code>v</code> giảm tỉ lệ, tránh trượt/quá tải ở khúc cua.</li>
+<li><strong>Giảm tốc theo chi phí</strong> (<code>use_cost_regulated_linear_velocity_scaling</code>, <code>cost_scaling_dist</code>, <code>cost_scaling_gain</code>): chậm lại gần vật cản (dùng costmap).</li>
+<li><strong>Tiếp cận goal</strong> (<code>approach_velocity_scaling_dist</code>, <code>min_approach_linear_velocity</code>): giảm tốc trước khi đến goal.</li>
+<li><strong>Quay về hướng</strong> (<code>use_rotate_to_heading</code>, <code>rotate_to_heading_angular_vel</code>, <code>rotate_to_heading_min_angle</code>): khi lệch hướng lớn với đường, quay tại chỗ trước (robot vi sai/omni), hoặc khi tới goal để khớp hướng.</li>
+<li><strong>Phát hiện va chạm trước</strong> (<code>use_collision_detection</code>, <code>max_allowed_time_to_collision_up_to_carrot</code>): mô phỏng đoạn đường phía trước với vận tốc hiện tại và dừng nếu va chạm trong khoảng thời gian cho phép.</li>
+<li><strong>Đi lùi</strong> (<code>allow_reversing</code>): cho phép bám đường có cusp (xe có thể lùi).</li>
+</ol>
+<p>Ưu điểm: nhẹ (một phép tính mỗi chu kỳ), dễ hiểu, trơn khi đường tốt, hợp P-AK/P-DD. Nhược: không tự lách vật cản mới ngoài đường (nó chỉ giảm tốc/dừng); phụ thuộc chất lượng đường toàn cục; cần cẩn thận ở khúc cua gấp và goal.</p>
+<h3 id="44-dwb-cửa-sổ-động-và-critic">4.4 DWB: cửa sổ động và critic</h3>
+<p>DWB (Dynamic Window approach, bản Nav2) mỗi chu kỳ:</p>
+<ol>
+<li>Tạo <strong>cửa sổ động</strong> các vận tốc đạt được trong một chu kỳ từ vận tốc hiện tại với giới hạn gia tốc <code>[v − a·Δt, v + a·Δt] ∩ [v_min, v_max]</code> cho từng thành phần.</li>
+<li><strong>Lấy mẫu</strong> lưới vận tốc: <code>vx_samples × vy_samples × vtheta_samples</code> (với robot vi sai <code>vy_samples = 1</code>; holonomic/omni đặt <code>vy_samples &gt; 1</code>).</li>
+<li>Với mỗi mẫu, <strong>mô phỏng quỹ đạo</strong> hằng vận tốc trong <code>sim_time</code> (bước <code>sim_granularity</code>/<code>angular_granularity</code>).</li>
+<li>Chấm điểm bằng tổng có trọng số của các <strong>critic</strong>; chọn quỹ đạo điểm thấp nhất khả thi.</li>
+</ol>
+<pre><code> J(traj) = Σ_c  scale_c · critic_c(traj)       (critic trả điểm; âm/vô cùng nếu quỹ đạo không hợp lệ)
+</code></pre>
+<p>Critic thường gặp: <code>BaseObstacle</code> (chi phí costmap dọc quỹ đạo, loại nếu lethal), <code>PathAlign</code> (căn chỉnh với đường toàn cục), <code>PathDist</code>, <code>GoalAlign</code>, <code>GoalDist</code> (kéo về goal), <code>RotateToGoal</code> (quay về hướng goal), <code>Oscillation</code> (phạt lặp đảo chiều), <code>PreferForward</code>, <code>Twirling</code>, <code>ObstacleFootprint</code>. Tên và trọng số mặc định thay đổi theo bản (xác minh YAML).</p>
+<p><strong>Chi phí tính toán.</strong> Với <code>20 × 20</code> mẫu (vy = 1), <code>sim_time = 1.7 s</code>, bước 0.05 s: <code>400 quỹ đạo × 34 điểm ≈ 13 600</code> tư thế mỗi chu kỳ (mỗi tư thế truy vấn costmap và các critic); bật <code>vy_samples = 5</code> thành <code>68 000</code>. Đây là lý do DWB đòi CPU nhiều với holonomic và vì sao số mẫu cần được hạ khi chạy ở 20–30 Hz.</p>
+<p>Hạn chế: lấy mẫu <strong>hằng vận tốc</strong> nên quỹ đạo là cung đơn giản; tối ưu cục bộ theo <strong>trọng số</strong> nên chỉnh critic là nghệ thuật (nhiều tham số tương tác); dễ tạo dao động khi <code>PathAlign</code> và <code>GoalAlign</code> tranh nhau.</p>
+<h3 id="45-mppi-điều-khiển-dự-báo-tích-phân-đường">4.5 MPPI: điều khiển dự báo tích phân đường</h3>
+<p>MPPI (Model Predictive Path Integral) là điều khiển dự báo <strong>dựa lấy mẫu</strong>: không cần đạo hàm hàm chi phí, xử lý được chi phí phi tuyến, không liên tục (costmap, va chạm).</p>
+<p>Tại mỗi chu kỳ, giữ chuỗi điều khiển ước lượng <code>U = (u_0, …, u_{T−1})</code> (với <code>u_t = (vx, vy, wz)</code>):</p>
+<pre><code> 1. lấy mẫu K chuỗi nhiễu  ε_k = (ε_{k,0}, …, ε_{k,T−1}),  ε_{k,t} ~ N(0, Σ)       # Σ = diag(vx_std², vy_std², wz_std²)
+ 2. cuộn quỹ đạo:  x_{k,t+1} = f(x_{k,t}, u_t + ε_{k,t}) · Δt, giới hạn bằng mô hình chuyển động
+ 3. chi phí:       S_k = Σ_t  q(x_{k,t}, u_t + ε_{k,t})  (+ chi phí cuối) , với q = tổng các critic
+ 4. trọng số:      w_k = exp(−(S_k − S_min)/λ) / η ,   η = Σ_j exp(−(S_j − S_min)/λ)
+ 5. cập nhật:      u_t ← u_t + Σ_k w_k · ε_{k,t}
+ 6. áp u_0, dịch chuỗi U lên một bước.
+</code></pre>
+<p>Trực giác: trọng số mũ dồn khối lượng vào những mẫu chi phí thấp; trung bình có trọng số của nhiễu cho <strong>hướng cải thiện</strong> mà không cần gradient. Tham số <code>λ</code> (<code>temperature</code>) điều khiển độ &quot;sắc&quot;: <code>λ</code> nhỏ gần như chọn mẫu tốt nhất (nhạy nhiễu, kém trơn); <code>λ</code> lớn trung bình gần đều (cập nhật yếu).</p>
+<p><strong>Ví dụ trọng số.</strong> Bốn mẫu có <code>S = (10, 11, 12, 20)</code>, <code>λ = 1</code>: <code>exp(−ΔS) = (1, 0.37, 0.14, 4.5·10⁻⁵)</code>, chuẩn hóa <code>η = 1.50</code> ⇒ <code>w = (0.665, 0.245, 0.090, 0.000)</code>: mẫu <code>S = 20</code> bị loại hoàn toàn dù chỉ cao hơn 10 đơn vị. Nếu <code>λ = 10</code>: <code>w ≈ (0.32, 0.29, 0.27, 0.12)</code>, gần đều hơn nhiều.</p>
+<p><strong>Ghi chú cài đặt</strong> (xác minh theo bản): Nav2 MPPI dùng thêm hệ số <code>gamma</code> (liên quan <code>λ</code> và <code>Σ⁻¹</code>), bộ lọc làm mượt chuỗi điều khiển (Savitzky–Golay) và <code>iteration_count</code>. Cấu hình điển hình: <code>time_steps = 56</code>, <code>model_dt = 0.05 s</code> (tầm nhìn <code>2.8 s</code>), <code>batch_size = 2000</code>, <code>iteration_count = 1</code>, <code>temperature = 0.3</code>. Mỗi chu kỳ cuộn <code>2000 × 56 = 112 000</code> bước trạng thái và chấm mỗi bước bằng nhiều critic; ở 30 Hz, hơn 3.3 triệu bước/giây (song song hóa bằng SIMD/đa luồng). Giảm <code>batch_size</code>/<code>time_steps</code> là cách chính để hạ CPU, đổi lấy độ ổn định.</p>
+<p><strong>Mô hình chuyển động</strong> (<code>motion_model</code>): quyết định phép chiếu điều khiển lấy mẫu vào tập khả thi:</p>
+<ul>
+<li><code>DiffDrive</code>: <code>vy = 0</code> (vi sai, skid-steer; chống trượt ngang).</li>
+<li><code>Omni</code>: cho phép <code>vy</code>.</li>
+<li><code>Ackermann</code>: thêm ràng buộc <code>|wz| ≤ |vx| / R_min</code> (tham số <code>min_turning_r</code>); đi lùi có điều kiện.</li>
+</ul>
+<p><strong>Critic</strong> tiêu biểu: <code>ConstraintCritic</code> (giới hạn vận tốc/gia tốc), <code>CostCritic</code> (costmap, gồm footprint), <code>GoalCritic</code>, <code>GoalAngleCritic</code>, <code>PathAlignCritic</code>, <code>PathFollowCritic</code>, <code>PathAngleCritic</code>, <code>PreferForwardCritic</code>, <code>TwirlingCritic</code>, <code>ObstaclesCritic</code>, <code>VelocityDeadbandCritic</code>. Mỗi critic có <code>cost_weight</code>, <code>cost_power</code> và ngưỡng (tên đúng theo bản).</p>
+<p>So với DWB: tầm nhìn dài hơn (cả giây), quỹ đạo <strong>không</strong> hằng vận tốc (chuỗi điều khiển tự do), hỗ trợ trực tiếp Ackermann và omni, thường trơn hơn, nhưng <strong>tốn CPU hơn</strong> và có tính ngẫu nhiên (kết quả hơi khác giữa các chạy; cần nhiều lần đo, bài 2.6).</p>
+<h3 id="46-rotation-shim">4.6 Rotation Shim</h3>
+<p>Một số controller bám đường kém khi hướng robot lệch lớn khỏi hướng đường lúc bắt đầu (robot quay quá chậm hoặc đi vòng). <strong>Rotation Shim Controller</strong> bọc một <strong>controller chính</strong>: nếu góc lệch giữa hướng robot và hướng của đoạn đường phía trước (<code>forward_sampling_distance</code>) vượt <code>angular_dist_threshold</code>, nó tự <strong>quay tại chỗ</strong> (<code>rotate_to_heading_angular_vel</code>, <code>max_angular_accel</code>, mô phỏng trước <code>simulate_ahead_time</code> để kiểm tra va chạm) rồi mới trao cho controller chính. Dùng khi: robot <strong>có thể</strong> quay tại chỗ và controller chính (ví dụ DWB, MPPI, RPP) phản ứng kém với lệch hướng lớn ở lúc khởi hành. <strong>Không dùng</strong> với Ackermann (không quay tại chỗ) và cân nhắc với P-SS (quay tại chỗ trượt và hao mòn; bài 3.5).</p>
+<h3 id="47-giới-hạn-vận-tốc-gia-tốc-và-velocity-smoother">4.7 Giới hạn vận tốc, gia tốc và Velocity Smoother</h3>
+<p>Có thể có <strong>ba chỗ</strong> đặt giới hạn: tham số của controller, <code>velocity_smoother</code>, và driver/adapter (bài 3.7). Nguyên tắc: <strong>một nguồn thật cho mỗi giới hạn</strong>, các tầng sau chỉ <strong>rộng hơn hoặc bằng</strong> để bảo vệ, không chặt hơn đột ngột (gây xung đột và dao động).</p>
+<p><strong>Velocity Smoother</strong> (<code>nav2_velocity_smoother</code>) nhận lệnh thô (ví dụ <code>cmd_vel_nav</code>), giới hạn <code>max_velocity</code>, <code>min_velocity</code>, <code>max_accel</code>, <code>max_decel</code>, tần số <code>smoothing_frequency</code>, xuất lệnh mượt (ví dụ <code>cmd_vel_smoothed</code>). Chế độ <code>feedback</code>: <code>OPEN_LOOP</code> (giả sử lệnh trước được thực hiện) hoặc <code>CLOSED_LOOP</code> (dùng odometry), có <code>deadband_velocity</code> và <code>velocity_timeout</code>. Ví dụ: <code>a = 0.5 m/s²</code>, mục tiêu <code>0.5 m/s</code> từ đứng yên: mất <code>1.0 s</code> và <code>0.25 m</code> để đạt tốc độ; khi controller yêu cầu bước nhảy, người đi gần có thể &quot;thấy&quot; robot phản ứng chậm: phải bù trong controller (<code>transform</code> thời gian) hoặc trong vùng an toàn (bài 3.8).</p>
+<p>Hậu quả của gia tốc giới hạn thấp: quãng dừng dài hơn (<code>v²/(2a)</code>), cần <code>lookahead</code> và costmap cục bộ lớn hơn (bài 3.2, 3.8).</p>
+<h3 id="48-goal-checker-tiến-triển-và-các-lỗi-gần-goal">4.8 Goal checker, tiến triển và các lỗi gần goal</h3>
+<ul>
+<li><strong>Ngưỡng goal</strong> (<code>xy_goal_tolerance</code>, <code>yaw_goal_tolerance</code>): phải <strong>lớn hơn</strong> độ phân giải thực tế mà hệ thống dừng được (sai số định vị, độ trễ, vùng chết của động cơ, <code>deadband</code> của smoother). Ngưỡng 2 cm với vùng chết 5 cm ⇒ robot dao động ở goal mãi mãi.</li>
+<li><strong><code>stateful</code>:</strong> một khi đã đạt <code>xy</code>, không kiểm lại <code>xy</code> khi đang xoay để khớp hướng (tránh trôi ra ngoài lại).</li>
+<li><strong>Hướng goal:</strong> <code>yaw_goal_tolerance</code> cho Ackermann không thể khớp bằng quay tại chỗ: đặt rộng hoặc yêu cầu planner/Hybrid-A* kết thúc đúng hướng (bài 3.3).</li>
+<li><strong>Progress checker</strong> có thể kích hoạt phục hồi khi robot đi chậm đúng thiết kế (ví dụ vùng giới hạn tốc độ): đặt <code>movement_time_allowance</code> đủ lớn và <code>required_movement_radius</code> hợp lý.</li>
+</ul>
+<h3 id="49-chẩn-đoán-dao-động-và-sai-số-bám">4.9 Chẩn đoán dao động và sai số bám</h3>
+<p>Đo <strong>sai số ngang</strong> <code>e_⊥(t)</code> = khoảng cách từ robot đến đường toàn cục gần nhất (có dấu), sai số hướng, và vận tốc lệnh <code>ω(t)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Quan sát</th>
+<th>Nguyên nhân thường gặp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>e_⊥</code> dao động đều với chu kỳ ~ vài giây, <code>ω</code> lên xuống</td>
+<td>Lookahead nhỏ + độ trễ; critic xung đột; độ lợi quá lớn</td>
+</tr>
+<tr>
+<td><code>e_⊥</code> lệch hằng số một phía</td>
+<td>Odometry/hiệu chuẩn bánh sai (lệch yaw), TF lệch, đường toàn cục sai</td>
+</tr>
+<tr>
+<td><code>e_⊥</code> lớn ở khúc cua rồi tự về</td>
+<td>Lookahead lớn (cắt góc); giới hạn gia tốc/tốc độ góc; regulated chưa giảm tốc</td>
+</tr>
+<tr>
+<td>Dao động quanh goal</td>
+<td>Ngưỡng goal nhỏ hơn độ phân giải dừng; vùng chết; <code>stateful</code> tắt</td>
+</tr>
+<tr>
+<td>Dừng giữa đường rồi chạy lại</td>
+<td>Collision detection/critic thấy vật cản ở biên inflation; progress checker</td>
+</tr>
+<tr>
+<td>Quay vòng tại chỗ</td>
+<td>Hướng goal vs hướng đường; Rotation Shim ngưỡng nhỏ; hai critic tranh nhau</td>
+</tr>
+<tr>
+<td>Chạm vật cản vẫn bám</td>
+<td>Costmap cục bộ cũ/không thấy; footprint; <code>time_to_collision</code> quá ngắn</td>
+</tr>
+</tbody>
+</table>
+<p>Quy trình: (1) ghi bag (<code>/odom</code>, <code>/plan</code>, <code>/cmd_vel*</code>, <code>/tf</code>); (2) tính <code>e_⊥</code>, <code>ω</code>, độ trễ; (3) thay đổi <strong>một</strong> tham số; (4) đo lặp ≥ 5 lần (MPPI ngẫu nhiên); (5) dừng khi đạt chỉ số (sai số ngang RMS, thời gian, khoảng cách tối thiểu đến vật cản).</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> /plan (map) ──┐
+ TF map→odom→base_link, /odom ──┤
+ costmap CỤC BỘ (bài 3.2) ──────┼─► controller_server ──► (RotationShim?) ─► DWB | RPP | MPPI
+ goal checker, progress checker ┘                                  │
+                                                                    ▼
+                                                           cmd_vel_nav (TwistStamped/Twist)
+                                                                    ▼
+                    velocity_smoother (giới hạn a, v) ──► collision_monitor (bài 3.8) ──► cmd_vel ──► adapter (bài 3.7)
+</code></pre>
+<p>Khối cấu hình tối thiểu (RPP) minh họa tên tham số (xác minh theo bản):</p>
+<pre><code><span class="nt">controller_server</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ros__parameters</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">controller_frequency</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20.0</span>
+<span class="w">    </span><span class="nt">controller_plugins</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"FollowPath"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">progress_checker_plugins</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"progress_checker"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">goal_checker_plugins</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"general_goal_checker"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">progress_checker</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> plugin</span><span class="p">:</span><span class="w"> </span><span class="s">"nav2_controller::SimpleProgressChecker"</span><span class="p p-Indicator">,</span><span class="nt"> required_movement_radius</span><span class="p">:</span><span class="w"> </span><span class="nv">0.5</span><span class="p p-Indicator">,</span><span class="nt"> movement_time_allowance</span><span class="p">:</span><span class="w"> </span><span class="nv">10.0</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">general_goal_checker</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> plugin</span><span class="p">:</span><span class="w"> </span><span class="s">"nav2_controller::SimpleGoalChecker"</span><span class="p p-Indicator">,</span><span class="nt"> xy_goal_tolerance</span><span class="p">:</span><span class="w"> </span><span class="nv">0.25</span><span class="p p-Indicator">,</span><span class="nt"> yaw_goal_tolerance</span><span class="p">:</span><span class="w"> </span><span class="nv">0.25</span><span class="p p-Indicator">,</span><span class="nt"> stateful</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">FollowPath</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">plugin</span><span class="p">:</span><span class="w"> </span><span class="s">"nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"</span>
+<span class="w">      </span><span class="nt">desired_linear_vel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span>
+<span class="w">      </span><span class="nt">lookahead_dist</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.6</span>
+<span class="w">      </span><span class="nt">use_velocity_scaled_lookahead_dist</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">      </span><span class="nt">lookahead_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.5</span>
+<span class="w">      </span><span class="nt">min_lookahead_dist</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.3</span>
+<span class="w">      </span><span class="nt">max_lookahead_dist</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.9</span>
+<span class="w">      </span><span class="nt">use_regulated_linear_velocity_scaling</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">      </span><span class="nt">regulated_linear_scaling_min_radius</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.9</span>
+</code></pre>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>κ = 2 y_L / L²</code></td>
+<td>Độ cong Pure Pursuit</td>
+<td>Robot không đi theo cung (trượt, trễ lớn); góc lái bão hòa</td>
+</tr>
+<tr>
+<td>Băng thông vòng kín <code>≈ v/L</code></td>
+<td>Lookahead quyết định đáp ứng</td>
+<td>Độ trễ vòng kín ≳ <code>L/v</code> ⇒ dao động</td>
+</tr>
+<tr>
+<td>Động học khả thi trong <code>Δt</code></td>
+<td>DWB cửa sổ động</td>
+<td>Giới hạn gia tốc cấu hình sai; driver không thực hiện</td>
+</tr>
+<tr>
+<td><code>w_k ∝ exp(−S_k/λ)</code></td>
+<td>Cập nhật MPPI</td>
+<td><code>λ</code> không phù hợp thang chi phí; chi phí chưa chuẩn hóa</td>
+</tr>
+<tr>
+<td>Mô hình chuyển động đúng</td>
+<td>MPPI/DWB mô phỏng đúng</td>
+<td>Robot P-SS trượt; Ackermann thật có góc lái trễ</td>
+</tr>
+<tr>
+<td>Một nguồn giới hạn vận tốc</td>
+<td>Không xung đột</td>
+<td>Giới hạn chồng nhau ở controller, smoother, adapter</td>
+</tr>
+<tr>
+<td>Ngưỡng goal ≥ độ phân giải dừng</td>
+<td>Hội tụ tại goal</td>
+<td>Vùng chết, sai số định vị lớn</td>
+</tr>
+<tr>
+<td>Costmap cục bộ cập nhật đủ nhanh</td>
+<td>Thấy vật cản kịp</td>
+<td>CPU nghẽn; cảm biến chậm</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Mọi controller dùng được. RPP rẻ và trơn; MPPI (<code>DiffDrive</code>) tránh vật cản động tốt; DWB phổ biến, cần chỉnh critic. Rotation Shim hợp lý để xoay về hướng trước khi chạy.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Quay tại chỗ trượt và hao mòn: MPPI <code>DiffDrive</code> hoặc RPP với tốc độ góc thấp; hạn chế <code>use_rotate_to_heading</code>; vận tốc góc thực thấp hơn lệnh (tỉ lệ <code>1/(hệ số trượt)</code>): đo và hiệu chỉnh trong adapter/odometry; progress checker nới lỏng.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Không quay tại chỗ: MPPI <code>Ackermann</code> (<code>min_turning_r</code>) hoặc RPP với kiểm tra bán kính; bỏ Rotation Shim; <code>use_rotate_to_heading</code> tắt; goal yaw rộng hoặc dùng planner kết thúc đúng hướng. Đảm bảo `</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Bật <code>vy</code>: MPPI <code>Omni</code> hoặc DWB holonomic; trọng số cho chuyển động ngang theo độ chính xác thực; tránh quỹ đạo đòi <code>vy</code> lớn khi cơ cấu chính xác kém.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Giới hạn theo dáng đi: tốc độ, gia tốc và đổi hướng bị giới hạn bởi gait; <code>vy</code> thường thấp hơn <code>vx</code>; độ trễ API locomotion lớn; điều chỉnh <code>model_dt</code>, gia tốc và lookahead; dùng smoother để tránh lệnh bậc thang gây đổi dáng.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit; lần theo <code>computeVelocityCommands</code> của một controller:</p>
+<ul>
+<li><code>nav2_controller/</code> (<code>controller_server.cpp</code>: <code>computeControl</code>, <code>computeAndPublishVelocity</code>, <code>isGoalReached</code>; <code>plugins/simple_goal_checker.cpp</code>, <code>simple_progress_checker.cpp</code>, <code>stopped_goal_checker.cpp</code>).</li>
+<li><code>nav2_regulated_pure_pursuit_controller/</code> (<code>regulated_pure_pursuit_controller.cpp</code>: <code>computeVelocityCommands</code>, <code>getLookAheadPoint</code>, <code>applyConstraints</code>, <code>isCollisionImminent</code>, <code>rotateToHeading</code>).</li>
+<li><code>nav2_dwb_controller/</code> (<code>dwb_core/dwb_local_planner.cpp</code>: <code>prepare</code>, <code>coreScoringAlgorithm</code>; <code>dwb_plugins/standard_traj_generator.cpp</code>; <code>dwb_critics/</code>).</li>
+<li><code>nav2_mppi_controller/</code> (<code>controller.cpp</code>, <code>optimizer.cpp</code>: <code>evalControl</code>, <code>updateControlSequence</code>; <code>motion_models.hpp</code>; <code>critics/</code>; <code>tools/path_handler.cpp</code>).</li>
+<li><code>nav2_rotation_shim_controller/</code>, <code>nav2_velocity_smoother/</code> (<code>velocity_smoother.cpp</code>).</li>
+<li>Tìm: dòng tính <code>κ</code> trong RPP; cách MPPI tính trọng số (<code>softmax</code>) và hệ số <code>gamma</code>; nơi DWB gom điểm critic.</li>
+<li>Tài liệu: Nav2 Configuration Guide (Controller Server, từng controller), Tuning Guide, và các bài báo MPPI.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot lắc trái-phải dọc đường thẳng</td>
+<td>Lookahead nhỏ/độ lợi cao; trễ lớn</td>
+<td>Đo trễ vòng kín; tăng lookahead hoặc giảm <code>v</code></td>
+</tr>
+<tr>
+<td>Cắt góc ở khúc cua</td>
+<td>Lookahead lớn</td>
+<td>Giảm lookahead hoặc bật regulated theo cong</td>
+</tr>
+<tr>
+<td>Robot không quay về hướng goal</td>
+<td><code>use_rotate_to_heading</code> tắt; ngưỡng yaw; Ackermann</td>
+<td>Cấu hình goal checker; nền tảng</td>
+</tr>
+<tr>
+<td>Dừng cách goal vài cm</td>
+<td><code>xy_goal_tolerance</code> nhỏ hơn độ phân giải dừng; deadband</td>
+<td>Ghi vị trí dừng; nới ngưỡng hoặc giảm deadband</td>
+</tr>
+<tr>
+<td>Quay tròn mãi</td>
+<td>Goal yaw vs đường; critic tranh nhau; Rotation Shim</td>
+<td>Quan sát <code>ω</code> và hướng đường; ngưỡng shim</td>
+</tr>
+<tr>
+<td>&quot;Failed to make progress&quot;</td>
+<td>Tốc độ thấp do vùng chậm; progress checker nhỏ</td>
+<td>Nới <code>movement_time_allowance</code></td>
+</tr>
+<tr>
+<td>MPPI dao động/giật</td>
+<td><code>temperature</code> quá nhỏ; <code>batch_size</code> thấp; mô hình sai</td>
+<td>Tăng <code>temperature</code>/<code>batch_size</code>; kiểm tra mô hình</td>
+</tr>
+<tr>
+<td>MPPI/DWB CPU cao, trễ</td>
+<td>Quá nhiều mẫu; costmap cục bộ lớn</td>
+<td>Giảm <code>batch_size</code>, <code>time_steps</code>; đo (T2)</td>
+</tr>
+<tr>
+<td>Kẹt gần vật cản vì inflation</td>
+<td>Chi phí cao quanh biên</td>
+<td>Điều chỉnh critic chi phí; costmap (bài 3.2)</td>
+</tr>
+<tr>
+<td>Lệnh bị cắt bởi nhiều tầng</td>
+<td>Giới hạn chồng ở controller/smoother/adapter</td>
+<td>In vận tốc ở từng topic; thống nhất giới hạn</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Controller chạy 10–50 Hz, biến đường toàn cục và costmap cục bộ thành lệnh vận tốc. Pure Pursuit cho <code>κ = 2 y_L/L²</code> với băng thông <code>≈ v/L</code>; RPP thêm lookahead theo tốc độ, giảm tốc theo độ cong và chi phí, tiếp cận goal, quay về hướng và dò va chạm. DWB lấy mẫu quỹ đạo hằng vận tốc trong cửa sổ động và chấm bằng critic có trọng số, tốn tính toán khi holonomic. MPPI lấy mẫu chuỗi điều khiển nhiễu, tính chi phí, cập nhật theo trọng số mũ <code>exp(−S/λ)</code>, hỗ trợ DiffDrive, Omni, Ackermann, tốn CPU và ngẫu nhiên. Rotation Shim quay trước khi bám đường cho robot quay được. Giới hạn vận tốc/gia tốc phải có một nguồn thật; Velocity Smoother làm trơn nhưng làm quãng dừng dài hơn. Ngưỡng goal phải lớn hơn độ phân giải dừng. Chẩn đoán bằng <code>e_⊥</code>, <code>ω</code>, độ trễ và thay đổi từng tham số một.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Dẫn xuất <code>κ = 2 y_L / L²</code> từ hình học (cung tròn qua gốc, tiếp xúc trục x, qua <code>(x_L, y_L)</code>).</li>
+<li>Robot đi <code>v = 0.8 m/s</code>, lookahead 0.6 m, trễ vòng kín 0.4 s. Ước lượng băng thông <code>v/L</code> và so với độ trễ; dự đoán hành vi và đề xuất thay đổi.</li>
+<li>Xe Ackermann <code>L_wb = 0.5 m</code>, <code>δ_max = 30°</code>, <code>v = 0.3 m/s</code>. Tính <code>ω_max</code> cho phép; nếu Pure Pursuit yêu cầu <code>ω = 0.6 rad/s</code> thì góc lái yêu cầu là bao nhiêu và <code>v</code> tối đa bao nhiêu để đạt <code>ω</code> đó?</li>
+<li>Tính số tư thế DWB đánh giá mỗi chu kỳ khi <code>vx_samples = 20</code>, <code>vy_samples = 5</code>, <code>vtheta_samples = 20</code>, <code>sim_time = 2.0 s</code>, bước 0.05 s; so với MPPI <code>2000 × 56</code>.</li>
+<li>Với <code>S = (5, 6, 9, 14)</code> và <code>λ = 2</code>, tính trọng số MPPI chuẩn hóa. Điều gì xảy ra khi <code>λ → 0</code> và <code>λ → ∞</code>?</li>
+<li>Giải thích vì sao thêm <code>Rotation Shim</code> có thể làm tệ hơn với robot P-SS; đề xuất thay thế.</li>
+<li>Bạn thấy robot dao động ±3 cm quanh goal. Liệt kê bốn nguyên nhân khả dĩ và cách phân biệt chúng bằng dữ liệu.</li>
+<li>Thiết kế một thí nghiệm công bằng so sánh RPP và MPPI cho profile của bạn: kịch bản, số lần lặp, chỉ số, cách kiểm soát ngẫu nhiên và cấu hình máy.</li>
+<li>Liệt kê mọi nơi có giới hạn vận tốc/gia tốc trong hệ thống của bạn; chọn &quot;nguồn thật&quot; cho từng loại và biện minh.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào ghi chú bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Coulter — <em>Implementation of the Pure Pursuit Path Tracking Algorithm</em> (CMU-RI-TR-92-01).</li>
+<li>Fox, Burgard, Thrun — <em>The Dynamic Window Approach to Collision Avoidance</em>.</li>
+<li>Williams et al. — <em>Information Theoretic MPC for Model-Based Reinforcement Learning</em> (MPPI) và <em>Aggressive Driving with Model Predictive Path Integral Control</em>.</li>
+<li>Macenski et al. — <em>Regulated Pure Pursuit for Robot Path Tracking</em> (2023).</li>
+<li>Tài liệu Nav2: Controller Server, DWB, RPP, MPPI, Rotation Shim, Velocity Smoother, Goal/Progress Checkers.</li>
+<li>Siciliano et al. — <em>Robotics: Modelling, Planning and Control</em> (điều khiển bám quỹ đạo cho robot di động).</li>
+</ul>
+
+</body>
+</html>

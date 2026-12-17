@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 2.7 — Các hệ thống tham chiếu cần nghiên cứu</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-27--các-hệ-thống-tham-chiếu-cần-nghiên-cứu">Bài 2.7 — Các hệ thống tham chiếu cần nghiên cứu</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Thời lượng gợi ý:</strong> 8–12 giờ (đọc mã và ghi chú phân tích; chạy cùng LAB-02-03, LAB-02-04, LAB-02-06)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 2.7 · <strong>Bài trước:</strong> <a href="2.3-visual-slam.html">2.3</a>, <a href="2.4-lidar-slam.html">2.4</a>, <a href="2.5-lidar-inertial-odometry-lio.html">2.5</a>, <a href="2.6-phuong-phap-danh-gia-cung-t3.html">2.6</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-02-03.html">LAB-02-03</a>, <a href="../labs/LAB-02-04.html">LAB-02-04</a>, <a href="../labs/LAB-02-06.html">LAB-02-06</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Các bài trước dạy <strong>nguyên lý</strong>. Bài này dạy <strong>cách biến nguyên lý thành quyết định kỹ thuật</strong> khi đứng trước một đống hệ thống mã nguồn mở có sẵn: chọn hệ nào cho robot của bạn, đọc mã nó để biết nó thực sự làm gì (khác với bài báo), biết nó cần gì ở cảm biến và nền tảng, và biết nó hỏng thế nào. Không có hệ thống nào phù hợp mọi cảm biến, mọi bản phân phối ROS 2 hay mọi môi trường; nhiều lỗi tích hợp đến từ <strong>giả định ngầm</strong> không có trong README (định dạng timestamp, thứ tự trục, cần IMU 9 trục, cần trường <code>ring</code>...).</p>
+<p>Bài này đưa ra <strong>khung phân tích chuẩn</strong> (kiến trúc, đầu vào, đầu ra, giả định, phụ thuộc, chế độ lỗi, bảo trì, giấy phép), ma trận so sánh, thẻ phân tích cho từng hệ thống trong danh sách giáo trình, quy trình <strong>ghim phiên bản</strong> (repository, nhánh, commit), và cách chọn hệ thống cho một robot cụ thể. Danh sách này <strong>thay đổi nhanh</strong>: trạng thái bảo trì, nhánh ROS 2 và tính năng ghi dưới đây là điểm xuất phát để bạn <strong>tự xác minh</strong>, không phải sự thật cố định.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Áp dụng khung phân tích 8 trục cho một hệ SLAM bất kỳ và điền thẻ phân tích có bằng chứng (dòng mã, tham số, log).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả kiến trúc, đầu vào/ra, giả định và chế độ lỗi của SLAM Toolbox, Cartographer, RTAB-Map, FAST-LIO2, LIO-SAM, KISS-ICP, ORB-SLAM3.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Biết vị trí của các biến thể hiện đại (Point-LIO, DLIO, GLIM, FAST-LIVO2) và điều chúng giải quyết thêm.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn hệ thống theo cảm biến, nền tảng, môi trường, tài nguyên tính toán, nhu cầu loop closure/định vị và giấy phép.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghim phiên bản (repository, nhánh, commit, phụ thuộc) để tái lập; kiểm tra tình trạng bảo trì.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết ghi chú phân tích nguồn theo <code>templates/source-analysis-template.md</code> cho ít nhất ba hệ thống.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Toàn bộ M02 (2.1–2.6) và M01 (đặc biệt 1.4, 1.6, 1.7, 1.9).</li>
+<li>Bài 0.6 (ROS 2: package, launch, tham số, QoS) và 0.5 (frame); biết đọc CMake/<code>package.xml</code> và Dockerfile.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-khung-phân-tích-8-trục">4.1 Khung phân tích 8 trục</h3>
+<p>Với mỗi hệ thống, điền thẻ sau bằng <strong>bằng chứng</strong>, không bằng cảm nhận:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Trục</th>
+<th>Câu hỏi</th>
+<th>Bằng chứng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Kiến trúc</strong></td>
+<td>Front end là gì (LO/VO/LIO)? Back end? Biểu diễn bản đồ? Lọc hay làm mượt?</td>
+<td>Sơ đồ khối từ mã, tên lớp/hàm chính</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Đầu vào</strong></td>
+<td>Cảm biến, message, trường bắt buộc (<code>ring</code>, timestamp điểm, IMU có orientation?), tần số, QoS</td>
+<td>Đọc subscriber, tham số, tài liệu; chạy với dữ liệu thiếu để xem lỗi</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Đầu ra</strong></td>
+<td>Topic, TF, bản đồ, định dạng lưu, covariance?</td>
+<td><code>ros2 topic list/info</code>, <code>view_frames</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Giả định</strong></td>
+<td>Môi trường tĩnh? Ma trận hiệp phương sai đặt tay? Gravity-aligned? Chuyển động trơn?</td>
+<td>Đọc phần dư, tham số, comment</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Phụ thuộc</strong></td>
+<td>Thư viện (Ceres, GTSAM, PCL, Eigen, OpenCV, Sophus), phiên bản, ROS 2 distro</td>
+<td><code>package.xml</code>, CMake, Dockerfile, CI</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Chế độ lỗi</strong></td>
+<td>Suy biến? Mất theo dõi? Phục hồi (relocalization)? Chỉ báo sức khỏe?</td>
+<td>Thử trên dữ liệu khó (LAB-02-07); đọc xử lý lỗi</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Bảo trì</strong></td>
+<td>Commit gần nhất, issue mở, bản phát hành, hỗ trợ ROS 2 chính thức hay cộng đồng</td>
+<td>GitHub: lịch sử, issues, releases, người duy trì</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Giấy phép &amp; chi phí</strong></td>
+<td>Giấy phép có cho sản phẩm thương mại không? Cần GPU? Chi phí CPU?</td>
+<td><code>LICENSE</code>, đo ở LAB-02-04/06</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc: <strong>một ô không có bằng chứng thì ghi &quot;chưa xác minh&quot;</strong>, đừng điền theo trí nhớ hay bài báo.</p>
+<h3 id="42-ma-trận-so-sánh-điểm-xuất-phát">4.2 Ma trận so sánh (điểm xuất phát)</h3>
+<p>Các giá trị dưới đây là <strong>mô tả tổng quát để định hướng</strong>; kiểm tra bằng mã/README của đúng nhánh bạn dùng.</p>
+<table>
+<thead>
+<tr>
+<th>Hệ</th>
+<th>Cảm biến chính</th>
+<th>IMU</th>
+<th>Loại</th>
+<th>Loop closure</th>
+<th>Bản đồ</th>
+<th>Dùng cho Nav2</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SLAM Toolbox</strong></td>
+<td>LiDAR 2D (<code>LaserScan</code>) + odometry TF</td>
+<td>Không bắt buộc</td>
+<td>SLAM đồ thị 2D (CSM + Ceres)</td>
+<td>Có</td>
+<td>OccupancyGrid, pose graph tuần tự hóa</td>
+<td>Trực tiếp (<code>map→odom</code>, <code>/map</code>)</td>
+<td>Lõi cho 2D; ROS 2 native</td>
+</tr>
+<tr>
+<td><strong>Cartographer</strong></td>
+<td>LiDAR 2D/3D (+ IMU 3D bắt buộc)</td>
+<td>Tùy chọn (2D), cần (3D)</td>
+<td>Submap + pose graph</td>
+<td>Có (branch-and-bound)</td>
+<td>OccupancyGrid, pbstream</td>
+<td>Qua <code>cartographer_ros</code></td>
+<td>Mở rộng; kiểm tra bảo trì</td>
+</tr>
+<tr>
+<td><strong>RTAB-Map</strong></td>
+<td>RGB-D/stereo/LiDAR</td>
+<td>Tùy chọn</td>
+<td>SLAM đồ thị theo hình thức + quản lý bộ nhớ</td>
+<td>Có (từ vựng thị giác/LiDAR)</td>
+<td>CSDL, lưới 2D/3D, point cloud</td>
+<td>Qua gói ROS</td>
+<td>Mở rộng; đa cảm biến</td>
+</tr>
+<tr>
+<td><strong>FAST-LIO2</strong></td>
+<td>LiDAR 3D (quay hoặc không lặp)</td>
+<td><strong>Bắt buộc</strong></td>
+<td>LIO ghép chặt (IEKF)</td>
+<td>Không có sẵn</td>
+<td>Cloud (ikd-tree)</td>
+<td>Cần lớp chuyển đổi</td>
+<td>Lõi; xác minh bản port ROS 2</td>
+</tr>
+<tr>
+<td><strong>LIO-SAM</strong></td>
+<td>LiDAR 3D có <code>ring</code>/time + IMU</td>
+<td><strong>Bắt buộc</strong> (thường cần orientation)</td>
+<td>LIO factor graph (GTSAM)</td>
+<td>Có (khoảng cách)</td>
+<td>Cloud keyframe</td>
+<td>Cần lớp chuyển đổi</td>
+<td>Lõi để nghiên cứu; nhánh ROS 2</td>
+</tr>
+<tr>
+<td><strong>KISS-ICP</strong></td>
+<td>LiDAR 3D bất kỳ</td>
+<td>Không dùng</td>
+<td>LO thuần LiDAR</td>
+<td>Không</td>
+<td>Voxel map</td>
+<td>Odometry; bản đồ lưới tách riêng</td>
+<td>Lõi làm baseline đơn giản</td>
+</tr>
+<tr>
+<td><strong>ORB-SLAM3</strong></td>
+<td>Camera (đơn/stereo/RGB-D, +IMU)</td>
+<td>Tùy chọn</td>
+<td>Visual / visual-inertial</td>
+<td>Có (DBoW2)</td>
+<td>Bản đồ điểm thưa (Atlas)</td>
+<td>Cần wrapper cộng đồng</td>
+<td>Mở rộng; GPL</td>
+</tr>
+<tr>
+<td><strong>Point-LIO, DLIO, GLIM, FAST-LIVO2</strong></td>
+<td>LiDAR (+IMU, +camera)</td>
+<td>Bắt buộc</td>
+<td>LIO/LIVO hiện đại</td>
+<td>Tùy</td>
+<td>Cloud/voxel</td>
+<td>Cần lớp chuyển đổi</td>
+<td>Mở rộng</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-thẻ-phân-tích-cho-từng-hệ">4.3 Thẻ phân tích cho từng hệ</h3>
+<p><strong>SLAM Toolbox</strong> (lõi 2D). <em>Kiến trúc:</em> phát triển từ Karto SDK; mỗi scan được khớp bằng <strong>CSM</strong> với các scan lân cận và lưới cục bộ, tinh chỉnh bằng <strong>Ceres</strong>; keyframe theo quãng đường/góc; loop closure tìm trong bán kính, yêu cầu điểm khớp; hai chế độ <strong>đồng bộ</strong> (xử lý mọi scan) và <strong>bất đồng bộ</strong> (bỏ scan khi bận); chế độ <strong>định vị</strong> trên pose graph đã lưu và <strong>lập bản đồ liên tục</strong> (lifelong, thêm/xóa scan). <em>Vào:</em> <code>sensor_msgs/LaserScan</code> + TF <code>odom→base_link</code>. <em>Ra:</em> <code>/map</code>, TF <code>map→odom</code>, dịch vụ lưu/tải (<code>serialize_map</code>, <code>deserialize_map</code>). <em>Giả định:</em> LiDAR 2D phẳng, môi trường chủ yếu tĩnh; odometry đủ tốt làm khởi tạo. <em>Lỗi:</em> hành lang dài suy biến, cảnh lặp (loop sai), quay nhanh khi <code>minimum_travel_heading</code> quá lớn; tốn CPU khi pose graph lớn. <em>Cần đọc:</em> <code>Mapper.cpp</code>, YAML tham số, cách đồng bộ thời gian scan–odometry. <em>Dùng khi:</em> robot 2D trong nhà (P-DD, P-SS, P-OM) cần <code>map→odom</code> cho Nav2.</p>
+<p><strong>Cartographer</strong> (mở rộng ☆; kiểm tra bảo trì). <em>Kiến trúc:</em> <strong>submap</strong> liên tiếp được dựng bằng scan matching (real-time CSM làm khởi tạo + Ceres); khi hoàn thành, submap &quot;đóng&quot;; <strong>constraint builder</strong> nền tìm loop closure bằng <strong>branch-and-bound</strong> giữa scan và submap; pose graph tối ưu bằng Ceres với yếu tố odometry, IMU, GPS tùy chọn. Hỗ trợ 2D và 3D (3D cần IMU). Cấu hình bằng <code>*.lua</code>. <em>Ra:</em> OccupancyGrid qua node <code>cartographer_occupancy_grid_node</code>, <code>pbstream</code> để lưu/tải. <em>Lỗi:</em> nhiều tham số; hiệu quả phụ thuộc đóng cấu hình; <strong>kiểm tra</strong> xem repo còn được bảo trì (commit, issue, bản ROS 2) trước khi dựa vào nó cho sản phẩm. <em>Dùng khi:</em> cần 2D/3D với IMU, hoặc để nghiên cứu branch-and-bound.</p>
+<p><strong>RTAB-Map</strong> (mở rộng ☆). <em>Kiến trúc:</em> SLAM đồ thị dựa <strong>nhận dạng theo hình thức</strong> (bag of words cho camera; hỗ trợ LiDAR) với <strong>quản lý bộ nhớ</strong> (bộ nhớ làm việc WM, dài hạn LTM, ngắn hạn STM) để loop closure thời gian thực trong môi trường lớn; tối ưu bằng g2o/GTSAM. Nhận RGB-D, stereo hoặc LiDAR, cộng odometry (có thể là VO nội bộ hoặc nguồn ngoài như LIO). <em>Ra:</em> cơ sở dữ liệu <code>.db</code>, lưới 2D/3D, point cloud, OctoMap. <em>Lỗi:</em> cảnh ít kết cấu, lặp; bộ nhớ khi bản đồ lớn; cấu hình nhiều thông số. <em>Dùng khi:</em> RGB-D trong nhà, cần nhận dạng vị trí bằng ảnh, ghép nhiều phiên.</p>
+<p><strong>FAST-LIO2</strong> (lõi). <em>Kiến trúc:</em> IEKF trên manifold, phần dư điểm–mặt phẳng, <code>ikd-tree</code>, <strong>không</strong> trích đặc trưng, extrinsic và bias trong trạng thái (bài 2.5). <em>Vào:</em> point cloud (Livox/Velodyne/Ouster, <strong>định dạng timestamp từng điểm quan trọng</strong>) và IMU tần số cao. <em>Ra:</em> odometry tần số cao, cloud đã đăng ký, bản đồ. <em>Giả định:</em> IMU hiệu chuẩn tốt, đồng bộ tốt, môi trường đủ hình học; khởi tạo đứng yên. <em>Lỗi:</em> suy biến hành lang, bản đồ phình khi không giới hạn; không có loop closure sẵn. <em>Cần đọc:</em> <code>h_share_model</code>, <code>UndistortPcl</code>, YAML (<code>lidar_type</code>, <code>scan_line</code>, <code>timestamp_unit</code>, <code>extrinsic_*</code>). <em>Dùng khi:</em> LIO chính xác trên CPU; <strong>xác minh bản port ROS 2</strong> và commit.</p>
+<p><strong>LIO-SAM</strong> (lõi để nghiên cứu). <em>Kiến trúc:</em> factor graph GTSAM với yếu tố IMU preintegration, LiDAR (đặc trưng cạnh/mặt, scan-to-submap), GPS, loop (khoảng cách + ICP); iSAM2; tầng truyền tiến IMU tần số cao. <em>Vào:</em> point cloud <strong>có <code>ring</code> và trường thời gian</strong> (họ Velodyne/Ouster/Livox đúng định dạng), IMU (README yêu cầu IMU 9 trục có orientation; xác minh nhánh bạn dùng). <em>Ra:</em> odometry, bản đồ keyframe, <code>/lio_sam/...</code>. <em>Giả định:</em> đặc trưng cạnh/mặt đủ; extrinsic đã cấu hình tay. <em>Lỗi:</em> yêu cầu IMU sai ⇒ trôi ngay; ring thưa; tham số phụ thuộc dữ liệu. <em>Dùng khi:</em> cần factor graph, loop closure, GPS; để nghiên cứu cấu trúc đồ thị.</p>
+<p><strong>KISS-ICP</strong> (lõi, baseline đơn giản). <em>Kiến trúc:</em> point-to-point ICP, bản đồ <strong>voxel hash</strong>, deskew vận tốc không đổi, <strong>ngưỡng ghép thích nghi</strong> (bài 2.4); <strong>không dùng IMU</strong>, ít tham số. <em>Vào:</em> point cloud bất kỳ (timestamp từng điểm nếu muốn deskew). <em>Ra:</em> odometry, bản đồ voxel. <em>Lỗi:</em> trôi dọc hành lang/đồng trống; chuyển động mạnh khi không có IMU; không có loop closure. <em>Dùng khi:</em> baseline để so sánh, robot không có IMU tốt, thử nhanh dữ liệu mới.</p>
+<p><strong>ORB-SLAM3</strong> (mở rộng ☆). <em>Kiến trúc:</em> ba luồng (tracking, local mapping, loop closing), đặc trưng ORB, bundle adjustment, nhận dạng DBoW2, <strong>Atlas</strong> (nhiều bản đồ), hỗ trợ đơn/stereo/RGB-D, có/không IMU, camera fisheye. <em>Vào:</em> ảnh (và IMU), hiệu chuẩn camera đúng mô hình, cấu hình YAML. <em>Ra:</em> tư thế camera, bản đồ điểm thưa (khó dùng cho điều hướng trực tiếp). <em>Lỗi:</em> mất theo dõi khi blur/ít kết cấu, khởi tạo, lệch tỉ lệ đơn mắt. Wrapper ROS 2 do <strong>cộng đồng</strong> duy trì, kiểm tra từng bản. <strong>Giấy phép GPLv3</strong> (kiểm tra: ảnh hưởng sản phẩm đóng).</p>
+<p><strong>Point-LIO, DLIO, GLIM, FAST-LIVO2</strong> (mở rộng ☆; tóm tắt định hướng, <strong>xác minh</strong> mỗi cái):</p>
+<ul>
+<li><em>Point-LIO:</em> cập nhật theo từng điểm thay vì theo scan, chịu chuyển động rất mạnh (ví dụ quay nhanh, rung).</li>
+<li><em>DLIO:</em> LIO trực tiếp, biểu diễn chuyển động liên tục, chú trọng hiệu năng CPU.</li>
+<li><em>GLIM:</em> lập bản đồ đồ thị với khớp nhiều yếu tố và tăng tốc GPU; tốt cho bản đồ chính xác offline/gần thời gian thực.</li>
+<li><em>FAST-LIVO2:</em> LiDAR–inertial–visual, thêm camera để khắc phục suy biến hình học.</li>
+</ul>
+<h3 id="44-chọn-hệ-thống-ma-trận-quyết-định">4.4 Chọn hệ thống: ma trận quyết định</h3>
+<table>
+<thead>
+<tr>
+<th>Tình huống</th>
+<th>Gợi ý</th>
+<th>Lý do và rủi ro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot trong nhà, LiDAR 2D, cần Nav2 ngay</td>
+<td>SLAM Toolbox</td>
+<td>Native <code>map→odom</code>; rủi ro: suy biến hành lang dài, cảnh lặp</td>
+</tr>
+<tr>
+<td>Cần baseline nhanh, không IMU</td>
+<td>KISS-ICP</td>
+<td>Rất ít tham số; rủi ro: không loop, suy biến</td>
+</tr>
+<tr>
+<td>LiDAR 3D + IMU tốt, cần độ chính xác cao</td>
+<td>FAST-LIO2 (rồi thêm back end loop)</td>
+<td>Chặt, nhanh; rủi ro: port ROS 2, đồng bộ/extrinsic</td>
+</tr>
+<tr>
+<td>Cần GPS/loop closure trong đồ thị</td>
+<td>LIO-SAM (hoặc GLIM)</td>
+<td>Dễ thêm yếu tố; rủi ro: yêu cầu IMU/ring, tinh chỉnh</td>
+</tr>
+<tr>
+<td>Hành lang/hầm suy biến hình học</td>
+<td>LIO + odometry bánh/camera, FAST-LIVO2</td>
+<td>Thêm thông tin; rủi ro: cấu hình nhiều cảm biến</td>
+</tr>
+<tr>
+<td>Chỉ có camera/RGB-D, trong nhà</td>
+<td>RTAB-Map hoặc ORB-SLAM3</td>
+<td>Nhận dạng hình thức; rủi ro: ánh sáng, tỉ lệ</td>
+</tr>
+<tr>
+<td>Chuyển động rất mạnh (robot chân, chạy)</td>
+<td>Point-LIO/DLIO + IMU tốt</td>
+<td>Chịu động học mạnh; rủi ro: cần xác minh</td>
+</tr>
+<tr>
+<td>Sản phẩm thương mại</td>
+<td>Hệ thống giấy phép tương thích</td>
+<td>Xem LICENSE từng thành phần, kể cả phụ thuộc</td>
+</tr>
+</tbody>
+</table>
+<p>Tiêu chí quyết định nên theo thứ tự: <strong>(1) cảm biến bạn thực sự có</strong> (không phải bạn muốn có), (2) nền tảng và chuyển động (bài 2.2), (3) môi trường (bài 2.4), (4) tài nguyên tính toán đo được (bài 2.6), (5) nhu cầu hệ thống con (loop closure, định vị trên bản đồ có sẵn, bản đồ lưới cho Nav2), (6) bảo trì và giấy phép. Quyết định phải <strong>dựa trên số đo</strong> từ LAB-02-04/06, không dựa vào số trên bài báo.</p>
+<h3 id="45-ghim-phiên-bản-và-khả-năng-tái-lập">4.5 Ghim phiên bản và khả năng tái lập</h3>
+<p>Mỗi hệ thống bạn chạy phải có <strong>một bản ghi phiên bản</strong> (sản phẩm bàn giao &quot;cấu hình launch SLAM tái lập được, ghim phiên bản&quot;):</p>
+<pre><code><span class="nt">system</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fast_lio2</span>
+<span class="nt">repository</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;URL&gt;</span>
+<span class="nt">branch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;tên nhánh ROS 2 bạn dùng&gt;</span>
+<span class="nt">commit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;hash đầy đủ 40 ký tự&gt;</span>
+<span class="nt">fork_note</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;vì sao dùng fork này; khác biệt so với upstream&gt;</span>
+<span class="nt">ros_distro</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">humble | jazzy | ...</span>
+<span class="nt">os</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Ubuntu 22.04 | 24.04</span>
+<span class="nt">deps</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">eigen</span><span class="p">:</span><span class="w"> </span><span class="nv">x.y.z</span><span class="p p-Indicator">,</span><span class="nt"> pcl</span><span class="p">:</span><span class="w"> </span><span class="nv">x.y.z</span><span class="p p-Indicator">,</span><span class="nt"> ceres</span><span class="p">:</span><span class="w"> </span><span class="nv">x.y</span><span class="p p-Indicator">,</span><span class="nt"> gtsam</span><span class="p">:</span><span class="w"> </span><span class="nv">x.y</span><span class="p p-Indicator">,</span><span class="nt"> opencv</span><span class="p">:</span><span class="w"> </span><span class="nv">x.y.z</span><span class="p p-Indicator">}</span>
+<span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">docker_image</span><span class="p">:</span><span class="w"> </span><span class="nv">&lt;digest&gt;</span><span class="p p-Indicator">,</span><span class="nt"> cmake_flags</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">...</span><span class="p p-Indicator">]}</span>
+<span class="nt">config_files</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">&lt;đường dẫn + hash&gt;</span><span class="p p-Indicator">]</span>
+<span class="nt">dataset</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">name</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">sequence</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">sensor</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">gt_source</span><span class="p p-Indicator">}</span>
+</code></pre>
+<p>Quy trình: (1) <strong>chọn commit</strong>, không dùng <code>main</code> trôi; (2) đóng gói bằng Docker/lockfile với digest ảnh; (3) lưu tệp cấu hình đã dùng cùng kết quả; (4) kiểm tra lại sau khi nâng cấp ROS 2 hoặc thư viện (hồi quy, bài T3); (5) với port cộng đồng, ghi <strong>khác biệt so với upstream</strong> (bản đồ tham số, sửa lỗi, phụ thuộc). Ghi lại <strong>phiên bản của GTSAM/Ceres/PCL</strong> vì khác biệt nhỏ làm đổi kết quả.</p>
+<h3 id="46-đọc-mã-hiệu-quả">4.6 Đọc mã hiệu quả</h3>
+<p>Một cách đọc mã SLAM có thể lặp lại:</p>
+<ol>
+<li><strong>Tìm điểm vào</strong> (<code>main</code>, node khởi tạo) và vòng lặp chính (callback scan/IMU).</li>
+<li><strong>Vẽ luồng dữ liệu</strong>: topic vào → tiền xử lý → front end → back end → publish.</li>
+<li><strong>Tìm hàm cost/residual</strong> và đối chiếu với công thức trong bài (ví dụ <code>h_share_model</code> ↔ bài 2.5, <code>AdaptiveThreshold</code> ↔ bài 2.4).</li>
+<li><strong>Liệt kê tham số</strong>, chia thành: hình học (voxel, tầm), thống kê (nhiễu), logic (ngưỡng, số vòng), phần cứng (extrinsic, tần số). Ghi nhận giá trị mặc định và vì sao.</li>
+<li><strong>Chạy với dữ liệu hỏng có chủ ý</strong> (mất IMU, đổi extrinsic, giảm tần số) để biết nó báo lỗi hay trôi âm thầm.</li>
+<li><strong>Ghi lại điều README không nói</strong> (ví dụ cần ring, cần thứ tự trục).</li>
+</ol>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<p>Mẫu tích hợp một hệ SLAM/LIO vào robot (dùng cho mọi hệ ở trên):</p>
+<pre><code> Cảm biến ─► driver ─► tiền xử lý chung (lọc, tự lọc, ...) ─┬─► SLAM Toolbox ──► /map, map→odom ─► Nav2 (M03)
+ (2.1, 2.2)                                                 ├─► KISS-ICP / FAST-LIO2 / LIO-SAM ──► /odom, cloud
+                                                            └─► RTAB-Map / ORB-SLAM3 (camera)
+                                                                          │
+                                  ┌───────────────────────────────────────┘
+                                  ▼
+                      adapter chuyển đổi: tên topic, frame, timestamp, TF, QoS, covariance
+                                  ▼
+                 robot_localization (hợp nhất với bánh/IMU, M04) ─► odom→base_link ổn định
+                                  ▼
+                 lưới OccupancyGrid từ cloud 3D (bài 1.8) cho Nav2 (nếu hệ không cho 2D map)
+
+ Ghi chép: launch + tham số + commit pin + log + bag + kết quả evo (bài 2.6)
+</code></pre>
+<p>Điểm quan trọng: <strong>adapter</strong> giữa hệ SLAM và phần còn lại là nơi xảy ra hầu hết lỗi tích hợp (đổi tên topic, sai <code>frame_id</code>, hai nguồn TF, QoS, covariance bằng 0). Viết adapter nhỏ và có test (so sánh stamp, frame, kiểm tra TF tree).</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<p>Bảng &quot;giả định ngầm&quot; thường gặp, để kiểm tra trước khi chạy:</p>
+<table>
+<thead>
+<tr>
+<th>Giả định ngầm</th>
+<th>Hệ liên quan</th>
+<th>Hậu quả nếu sai</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Có trường <code>ring</code> và timestamp từng điểm</td>
+<td>LIO-SAM, LOAM</td>
+<td>Đặc trưng/deskew sai</td>
+<td><code>ros2 topic echo</code> một message; so tên trường</td>
+</tr>
+<tr>
+<td>IMU có orientation (9 trục)</td>
+<td>LIO-SAM (nhánh gốc)</td>
+<td>Khởi tạo roll/pitch sai</td>
+<td>Đọc README và <code>imuPreintegration</code></td>
+</tr>
+<tr>
+<td>IMU tần số cao, đồng bộ</td>
+<td>FAST-LIO2, LIO-SAM</td>
+<td>Trôi, bản đồ mờ</td>
+<td><code>ros2 topic hz</code>, khoảng trống</td>
+</tr>
+<tr>
+<td>Extrinsic LiDAR–IMU đúng</td>
+<td>FAST-LIO2, LIO-SAM</td>
+<td>Trôi hướng</td>
+<td>Hiệu chuẩn (bài 2.5)</td>
+</tr>
+<tr>
+<td>Odometry phẳng là khởi tạo tốt</td>
+<td>SLAM Toolbox</td>
+<td>Khớp CSM kém</td>
+<td>Kiểm tra chất lượng odometry bánh</td>
+</tr>
+<tr>
+<td>LiDAR 2D nằm ngang</td>
+<td>SLAM Toolbox, Cartographer 2D</td>
+<td>Vật cản ma, scan matching lệch</td>
+<td>Bài 2.2</td>
+</tr>
+<tr>
+<td>Môi trường tĩnh</td>
+<td>Tất cả</td>
+<td>Bản đồ có vết ma, drift</td>
+<td>Lọc động</td>
+</tr>
+<tr>
+<td>Camera hiệu chuẩn theo đúng mô hình</td>
+<td>ORB-SLAM3, RTAB-Map</td>
+<td>Lỗi hình học hệ thống</td>
+<td>Tái chiếu held-out (bài 2.3)</td>
+</tr>
+<tr>
+<td>Một nguồn cho mỗi cạnh TF</td>
+<td>Tất cả</td>
+<td>TF nhảy</td>
+<td><code>view_frames</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>SLAM Toolbox (2D) là điểm xuất phát; thêm KISS-ICP/FAST-LIO2 nếu có LiDAR 3D; RTAB-Map nếu chỉ có RGB-D.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Odometry bánh kém khi quay trượt ⇒ SLAM Toolbox cần <code>minimum_travel_heading</code> nhỏ và odometry có IMU; LIO ưu tiên.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>LIO 3D ngoài trời (FAST-LIO2/LIO-SAM + GNSS) với đồng bộ phần cứng; loop closure đơn giản hơn chỉ khi đi lại đường cũ.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Odometry ngang kém ⇒ scan matching rộng; hệ LiDAR 2D/3D bình thường; chú ý holonomic trong adapter TF.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>LIO tốc độ cao chịu dao động (Point-LIO, DLIO, FAST-LIO2) trên thân dao động; chuyển cloud thành bản đồ chi phí địa hình (M05).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Với mỗi hệ thống bạn nghiên cứu, ghi vào ghi chú (<code>02-lidar-visual-lio/notes/</code>, mẫu <code>templates/source-analysis-template.md</code>): URL repository, nhánh, <strong>commit đầy đủ</strong>, ngày đọc, và đường gọi đã lần theo. Gợi ý đường lần theo:</p>
+<ul>
+<li><strong>slam_toolbox</strong>: <code>slam_toolbox/src/slam_toolbox_async.cpp</code> → <code>laserCallback</code> → <code>SlamToolbox::addScan</code> → <code>karto_sdk Mapper::Process</code> → <code>ScanMatcher</code>; <code>loop closure</code>: <code>Mapper::TryCloseLoop</code>.</li>
+<li><strong>cartographer / cartographer_ros</strong>: <code>node.cc</code> (<code>HandleLaserScanMessage</code>) → <code>map_builder</code> → <code>local_trajectory_builder_2d</code> → <code>pose_graph_2d</code> → <code>constraint_builder_2d</code>.</li>
+<li><strong>rtabmap / rtabmap_ros</strong>: <code>Rtabmap::process</code>, <code>Memory</code>, <code>BayesFilter</code>; node <code>rtabmap</code> và tham số <code>RGBD/*</code>, <code>Mem/*</code>.</li>
+<li><strong>FAST_LIO</strong>: <code>laserMapping.cpp</code> (<code>main</code> → vòng lặp, <code>h_share_model</code>), <code>IMU_Processing.hpp</code>, <code>preprocess.cpp</code>.</li>
+<li><strong>LIO-SAM</strong>: <code>imageProjection.cpp</code> → <code>featureExtraction.cpp</code> → <code>imuPreintegration.cpp</code> → <code>mapOptmization.cpp</code>.</li>
+<li><strong>kiss-icp</strong>: <code>kiss_icp/pipeline.py</code> (<code>KissICP.register_frame</code>), <code>registration.py</code>, <code>threshold.py</code>, <code>voxel_hash_map.py</code>.</li>
+<li><strong>ORB_SLAM3</strong>: <code>Tracking.cc</code>, <code>LocalMapping.cc</code>, <code>LoopClosing.cc</code>, <code>Optimizer.cc</code>, <code>Atlas.cc</code>.</li>
+<li>Bản ROS 2 port: ghi <strong>người duy trì</strong>, so với upstream bằng <code>git diff</code> các tệp chính.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hệ chạy nhưng không có đầu ra</td>
+<td>Sai tên topic, QoS, <code>frame_id</code>, thiếu trường</td>
+<td><code>ros2 topic info -v</code>, log node, thử QoS sensor-data</td>
+</tr>
+<tr>
+<td>Chạy tốt trên dataset của tác giả, hỏng trên dữ liệu của bạn</td>
+<td>Khác định dạng timestamp, extrinsic, thang IMU</td>
+<td>So sánh thống kê dữ liệu từng cảm biến</td>
+</tr>
+<tr>
+<td>Build thất bại sau nâng cấp</td>
+<td>Phiên bản thư viện (Eigen, PCL, GTSAM, Ceres) đổi API</td>
+<td>So <code>package.xml</code>/CMake với ghim; dùng Docker</td>
+</tr>
+<tr>
+<td>Kết quả khác nhau giữa hai máy</td>
+<td>Phiên bản thư viện, số luồng, CPU</td>
+<td>Ghim; chạy <code>n</code> lần; xem log</td>
+</tr>
+<tr>
+<td>Trôi âm thầm không cảnh báo</td>
+<td>Hệ không có chỉ báo sức khỏe</td>
+<td>Tự thêm: trị riêng, tỉ lệ inlier, độ trễ (bài 2.4)</td>
+</tr>
+<tr>
+<td>Dùng port ROS 2 lệch upstream</td>
+<td>Sửa đổi không rõ của người port</td>
+<td><code>git diff upstream</code>; đọc issue</td>
+</tr>
+<tr>
+<td>Bản đồ hoặc quỹ đạo tốt nhưng CPU quá cao</td>
+<td>Số điểm, tham số mật độ</td>
+<td>Đo ở LAB-02-04; tăng voxel; giới hạn bản đồ</td>
+</tr>
+<tr>
+<td>Giấy phép bị xung đột khi thương mại hóa</td>
+<td>Thành phần GPL trong sản phẩm đóng</td>
+<td>Kiểm kê giấy phép (xem M07); thay thế hoặc cô lập</td>
+</tr>
+<tr>
+<td>Repo ngừng cập nhật</td>
+<td>Người duy trì rút; không hỗ trợ distro mới</td>
+<td>Kiểm tra commit, issue; lập kế hoạch fork hoặc thay thế</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Không có hệ SLAM tốt nhất tuyệt đối: SLAM Toolbox là điểm xuất phát 2D cho Nav2; Cartographer và RTAB-Map là lựa chọn mở rộng (kiểm tra bảo trì, cấu hình nhiều); FAST-LIO2 (lọc, nhanh, không loop) và LIO-SAM (factor graph, loop/GPS, yêu cầu ring/IMU chặt) là hai LIO lõi; KISS-ICP là baseline đơn giản không IMU; ORB-SLAM3 là hệ visual/visual-inertial (GPL, wrapper cộng đồng); Point-LIO, DLIO, GLIM, FAST-LIVO2 là biến thể hiện đại. Mỗi hệ phải được phân tích theo 8 trục có bằng chứng, ghim phiên bản (repository, nhánh, commit, phụ thuộc), kiểm tra giả định ngầm (ring, timestamp, IMU) và đo hiệu năng trên máy đích; tích hợp thông qua adapter có test.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Điền thẻ 8 trục cho KISS-ICP dựa trên mã bạn đã đọc; ô nào bạn không có bằng chứng và sẽ ghi &quot;chưa xác minh&quot;?</li>
+<li>Robot P-DD trong nhà với LiDAR 2D và odometry bánh. Chọn hệ SLAM, nêu hai rủi ro và cách giám sát từng rủi ro.</li>
+<li>Một dự án LIO-SAM trôi ngay khi bắt đầu. Liệt kê năm giả định ngầm cần kiểm tra theo thứ tự rẻ nhất trước.</li>
+<li>So sánh FAST-LIO2 và LIO-SAM theo: kiến trúc ước lượng, yêu cầu cảm biến, loop closure, extrinsic, ảnh hưởng của timestamp từng điểm.</li>
+<li>Viết <code>version-pin.yaml</code> cho cấu hình bạn dùng ở LAB-02-04, kể cả cách kiểm tra rằng ảnh Docker không đổi.</li>
+<li>Vì sao nói &quot;giấy phép là một ràng buộc kỹ thuật&quot; khi chọn hệ SLAM cho sản phẩm? Nêu một ví dụ cụ thể và hướng giảm thiểu.</li>
+<li>Bạn có RGB-D trong nhà và muốn bản đồ lưới cho Nav2. Thiết kế pipeline từ RTAB-Map đến Nav2 và nêu chỗ cần adapter.</li>
+<li>Hệ có &quot;port ROS 2 cộng đồng&quot;. Quy trình bạn dùng để quyết định có tin port đó không?</li>
+<li>Đề xuất một thí nghiệm gây lỗi có chủ ý để xác định xem một hệ có chỉ báo suy biến hay không.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>02-lidar-visual-lio/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Macenski &amp; Jambrecic — <em>SLAM Toolbox: SLAM for the dynamic world</em> (JOSS, 2021).</li>
+<li>Hess et al. — <em>Real-Time Loop Closure in 2D LIDAR SLAM</em>.</li>
+<li>Labbé &amp; Michaud — <em>RTAB-Map as an open-source lidar and visual SLAM library</em>.</li>
+<li>Xu et al. — <em>FAST-LIO2</em>; Shan et al. — <em>LIO-SAM</em>; Vizzo et al. — <em>KISS-ICP</em>; Campos et al. — <em>ORB-SLAM3</em>.</li>
+<li>He et al. — <em>Point-LIO</em>; Chen et al. — <em>DLIO</em>; Koide et al. — <em>GLIM</em>; Zheng et al. — <em>FAST-LIVO2</em>.</li>
+<li>README, issue tracker và danh sách release của từng repository (đọc <strong>trước</strong> khi chọn).</li>
+<li>Open Source Initiative — tổng quan giấy phép (GPL, LGPL, BSD, MIT, Apache-2.0) và hướng dẫn tuân thủ.</li>
+</ul>
+
+</body>
+</html>

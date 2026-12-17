@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 2.6 — Phương pháp đánh giá (cùng T3)</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-26--phương-pháp-đánh-giá-cùng-t3">Bài 2.6 — Phương pháp đánh giá (cùng T3)</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Thời lượng gợi ý:</strong> 6–8 giờ (đọc 2 giờ, bài tập 2 giờ, thực hành <code>evo</code> trong LAB-02-04 và LAB-02-06)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 2.6 · <strong>Bài trước:</strong> <a href="../../../01-estimation-slam-math/export/lessons/1.9-tinh-nhat-quan-cua-bo-uoc-luong.html">1.9</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.6-slam-dua-tren-do-thi.html">1.6</a>, <a href="2.4-lidar-slam.html">2.4</a>, <a href="2.5-lidar-inertial-odometry-lio.html">2.5</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-02-04.html">LAB-02-04</a>, <a href="../labs/LAB-02-06.html">LAB-02-06</a>; xây công cụ nền ở <a href="../../../01-estimation-slam-math/export/labs/LAB-01-06.html">LAB-01-06</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>&quot;Bản đồ nhìn đẹp&quot; và &quot;SLAM chạy tốt&quot; không phải kết quả đo. Để so sánh hai thuật toán, hai bộ tham số, hay hai lần hiệu chuẩn, bạn cần <strong>chỉ số định lượng, lặp lại được, có thể kiểm tra chéo</strong>. Các chỉ số quen thuộc (ATE, RPE) dễ bị dùng sai: căn chỉnh sai làm sai số trông nhỏ hơn thật, mất dấu tỉ lệ khi dùng Sim(3), thiếu ghép thời gian, hệ tọa độ ground truth khác hệ cảm biến, hay chỉ báo cáo một lần chạy.</p>
+<p>Bài này đặt <strong>phương pháp đánh giá chuẩn</strong> dùng xuyên suốt từ M02 đến M07 (track T3): các định nghĩa chính xác, các bẫy, cách đo chất lượng bản đồ, cách đo hiệu năng thời gian chạy, cách dùng công cụ <code>evo</code>, và cách báo cáo để người khác tái lập được. Nó kế thừa phần cài đặt tay ở LAB-01-06 (căn chỉnh Kabsch/Umeyama, ATE, RPE) và áp dụng cho dữ liệu thật.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Định nghĩa ATE và RPE chính xác (công thức, đơn vị, phụ thuộc vào căn chỉnh và <code>Δ</code>).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Căn chỉnh quỹ đạo SE(3), 4-DoF (yaw+tịnh tiến), Sim(3) bằng Umeyama; biết khi nào dùng cái nào và bẫy của từng cái.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghép timestamp giữa ước lượng và ground truth; xử lý sai khung tọa độ và tay đòn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đánh giá chất lượng bản đồ: khoảng cách cloud-to-cloud (độ chính xác/độ đầy đủ), độ dày tường, nhất quán loop closure.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đo chỉ số thời gian chạy: độ trễ đầu-cuối, tần số, CPU/GPU/bộ nhớ, tỉ lệ rơi khung; báo cáo theo phân vị.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dùng <code>evo</code> (<code>evo_ape</code>, <code>evo_rpe</code>, <code>evo_traj</code>) và đối chiếu kết quả với bản tự cài ở LAB-01-06.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Biết các nguồn ground truth và độ chính xác của chúng; thiết kế báo cáo tái lập được.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 1.6 (pose graph, trôi), 1.9 (tính nhất quán NEES/NIS, phân biệt &quot;nhất quán&quot; với &quot;chính xác&quot;), 0.2 (SE(3), Sim(3)), LAB-01-06 (ATE/RPE bằng tay).</li>
+<li>Bài 2.4, 2.5 để biết hệ thống nào đang đánh giá.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-ký-hiệu">4.1 Ký hiệu</h3>
+<p>Quỹ đạo ước lượng <code>{P_i ∈ SE(3)}</code> tại thời điểm <code>t_i</code> và ground truth <code>{Q_i ∈ SE(3)}</code> tại cùng thời điểm (sau ghép, 4.4). Cả hai đã biểu diễn trong <strong>cùng đối tượng</strong> (cùng khung của thân hoặc cảm biến, xem 4.5), nhưng <strong>chưa</strong> cùng khung thế giới.</p>
+<h3 id="42-căn-chỉnh-quỹ-đạo">4.2 Căn chỉnh quỹ đạo</h3>
+<p>Quỹ đạo SLAM định nghĩa trong khung thế giới tùy ý (gốc là tư thế đầu tiên); ground truth trong khung khác. Cần phép biến đổi cố định <code>S</code> để so sánh. <strong>Umeyama</strong> (bài 1.7 §4.1 mở rộng): cho các vị trí <code>p_i</code> (ước lượng) và <code>q_i</code> (GT), <code>μ_p, μ_q</code> là trung bình:</p>
+<pre><code>H = (1/N) Σ (q_i − μ_q)(p_i − μ_p)ᵀ,    H = U D Vᵀ
+R = U · diag(1, 1, det(U Vᵀ)) · Vᵀ
+c = tr(D · diag(1,1,det(UVᵀ))) / σ_p²,      σ_p² = (1/N) Σ ‖p_i − μ_p‖²      (hệ số tỉ lệ, chỉ cho Sim(3))
+t = μ_q − c · R · μ_p
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Căn chỉnh</th>
+<th>Bậc tự do</th>
+<th>Khi nào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SE(3)</strong> (<code>c = 1</code>)</td>
+<td>6</td>
+<td>Mặc định cho LiDAR/LIO/stereo/RGB-D đã có tỉ lệ metric</td>
+</tr>
+<tr>
+<td><strong>4-DoF</strong> (yaw + tịnh tiến)</td>
+<td>4</td>
+<td>Hệ có IMU: roll/pitch quan sát được từ trọng lực nên không được &quot;sửa&quot; bằng căn chỉnh; quỹ đạo SLAM đã gravity-aligned</td>
+</tr>
+<tr>
+<td><strong>Sim(3)</strong> (<code>c ≠ 1</code>)</td>
+<td>7</td>
+<td><strong>Chỉ</strong> camera đơn (tỉ lệ không quan sát được); không dùng cho LiDAR/stereo</td>
+</tr>
+<tr>
+<td><strong>Chỉ gốc</strong> (căn theo <code>N</code> khung đầu)</td>
+<td>6</td>
+<td>Đánh giá odometry khi đo drift tích lũy từ điểm xuất phát</td>
+</tr>
+<tr>
+<td><strong>Không căn chỉnh</strong></td>
+<td>0</td>
+<td>Khi hai khung đã trùng nhờ hiệu chuẩn (ví dụ GNSS và map)</td>
+</tr>
+</tbody>
+</table>
+<p>Căn chỉnh tốt nhất toàn quỹ đạo (hay <code>N</code> khung đầu) <strong>giảm</strong> ATE so với không căn chỉnh; chọn kiểu căn chỉnh phải ghi vào báo cáo. Căn chỉnh toàn quỹ đạo ưu ái odometry (phân bổ sai số đều), còn căn theo gốc phản ánh trôi thực.</p>
+<h3 id="43-ate-và-rpe">4.3 ATE và RPE</h3>
+<p><strong>ATE (Absolute Trajectory Error)</strong>, sai số tuyệt đối sau căn chỉnh <code>S</code>:</p>
+<pre><code>E_i = Q_i⁻¹ · S · P_i                                  (sai số tư thế còn lại)
+ATE_trans = sqrt( (1/N) Σ ‖ trans(E_i) ‖² )            (RMSE vị trí, đơn vị m)
+ATE_rot   = sqrt( (1/N) Σ ∠(E_i)² )                    (RMSE góc, độ hoặc rad)
+</code></pre>
+<p>Cũng báo cáo trung bình, trung vị, lớn nhất, độ lệch chuẩn (RMSE nhạy với ngoại lai). ATE đo <strong>nhất quán toàn cục</strong> của quỹ đạo, nhạy với chiều dài chuyến đi (quỹ đạo dài có ATE lớn dù drift/m như nhau).</p>
+<p><strong>RPE (Relative Pose Error)</strong> với khoảng <code>Δ</code> (số khung, giây, hoặc mét):</p>
+<pre><code>E_i^Δ = ( Q_i⁻¹ Q_{i+Δ} )⁻¹ · ( P_i⁻¹ P_{i+Δ} )         (không cần căn chỉnh toàn cục)
+RPE_trans(Δ) = sqrt( (1/M) Σ ‖ trans(E_i^Δ) ‖² )
+</code></pre>
+<p>RPE đo <strong>drift cục bộ</strong> và không phụ thuộc khung thế giới. Để so sánh giữa các chuỗi, chuẩn hóa: <code>drift % = RPE_trans(Δ)/Δ · 100</code> với <code>Δ</code> mét (kiểu KITTI: lấy trung bình trên <code>Δ ∈ {100, …, 800} m</code>). Chọn <code>Δ</code> có ý nghĩa vật lý: <code>Δ = 1 s</code> đo nhiễu cục bộ; <code>Δ = 10–100 m</code> đo drift; <code>Δ</code> quá lớn làm ít mẫu độc lập.</p>
+<p><strong>ATE và RPE trả lời khác câu hỏi.</strong> Hai quỹ đạo có thể: (a) ATE nhỏ nhờ loop closure nhưng RPE xấu (nhảy tại điểm sửa); (b) RPE nhỏ (mượt) nhưng ATE lớn (trôi chậm hệ thống). Luôn báo cáo cả hai, cộng với ví dụ trực quan (vẽ quỹ đạo).</p>
+<p><strong>Ví dụ về bẫy tỉ lệ.</strong> Một đường thẳng dài 100 m, quỹ đạo ước lượng bị co <code>0.9</code> lần (<code>x_est = 0.9 x_gt</code>). Nếu dùng Sim(3), căn chỉnh tìm <code>c = 1/0.9</code> và <strong>ATE = 0</strong>: lỗi tỉ lệ bị che hoàn toàn. Nếu dùng SE(3) (đúng cho LiDAR), tịnh tiến tối ưu bù trung bình, phần dư <code>e_i = 0.1 (x_i − x̄)</code> có RMSE <code>0.1 · 100/√12 = 0.1 · 28.9 ≈ 2.89 m</code>; RPE ở <code>Δ = 10 m</code> cho <code>1.0 m</code> (10 %), phản ánh đúng lỗi. Kết luận: <strong>dùng Sim(3) cho LiDAR giấu sai số tỉ lệ có thật</strong>.</p>
+<h3 id="44-ghép-timestamp">4.4 Ghép timestamp</h3>
+<ul>
+<li>Ước lượng và GT có tần số khác nhau (LIO 10–100 Hz, GT 1–200 Hz). Với mỗi <code>t_i</code> của ước lượng tìm GT gần nhất trong <code>|Δt| ≤ t_max_diff</code> (ví dụ <code>0.01 s</code> = một nửa chu kỳ của GT 50 Hz), <strong>hoặc nội suy GT</strong> (SLERP + tuyến tính) tại <code>t_i</code>.</li>
+<li>Đồng hồ ước lượng và GT thường lệch: ghi lại offset cố định đã ước lượng (tương quan chéo <code>‖ω‖</code>, bài 2.5) và áp dụng <strong>trước</strong> khi ghép.</li>
+<li>Nếu <code>t_max_diff</code> quá lớn, bạn ghép nhầm khung; nếu quá nhỏ, mất nhiều cặp. Báo cáo số cặp ghép được và tỉ lệ.</li>
+<li>Nội suy GT chỉ hợp lệ khi GT liên tục (không có khoảng trống); GT thiếu ở đầu chuỗi là thường gặp (chờ khóa RTK).</li>
+</ul>
+<h3 id="45-khung-tọa-độ-và-tay-đòn">4.5 Khung tọa độ và tay đòn</h3>
+<p>GT thường đo một <strong>điểm khác</strong> (gương/prism, anten GNSS, marker mocap) so với điểm mà SLAM ước lượng (khung IMU hoặc LiDAR). Cần chuyển cả hai về <strong>cùng một khung thân</strong> bằng extrinsic cố định: <code>P_i^body = P_i^sensor · T_sensor_body</code>. Bỏ qua tay đòn 30 cm với quay <code>10°</code> cho sai số vị trí <code>≈ 0.3·0.17 = 5 cm</code> ngay cả khi thuật toán hoàn hảo. Ghi trong báo cáo: điểm tham chiếu của ground truth, extrinsic đã dùng, và độ chắc chắn của nó. Cũng kiểm tra <strong>quy ước</strong>: thứ tự quaternion (<code>xyzw</code> trong ROS/TUM, <code>wxyz</code> trong Eigen constructor và nhiều thư viện), đơn vị (m, giây hay ns), khung quay (trục quang học vs ROS).</p>
+<h3 id="46-ground-truth-và-độ-chính-xác-của-nó">4.6 Ground truth và độ chính xác của nó</h3>
+<p>Ground truth chỉ có ý nghĩa khi <strong>chính xác hơn nhiều</strong> so với sai số cần đo:</p>
+<table>
+<thead>
+<tr>
+<th>Nguồn</th>
+<th>Độ chính xác điển hình (thứ tự độ lớn)</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mocap (Vicon/OptiTrack)</td>
+<td>mm</td>
+<td>Chỉ trong nhà, thể tích hạn chế</td>
+</tr>
+<tr>
+<td>Total station/laser tracker</td>
+<td>mm–cm</td>
+<td>Tư thế gồm điểm, quay cần nhiều prism</td>
+</tr>
+<tr>
+<td>RTK-GNSS</td>
+<td>cm (khi fix)</td>
+<td>Ngoài trời, mất khi che; kiểm tra fix status; không có hướng chính xác</td>
+</tr>
+<tr>
+<td>GNSS/INS cấp cao</td>
+<td>cm–dm</td>
+<td>Cần hiệu chuẩn tay đòn; trôi khi mất tín hiệu</td>
+</tr>
+<tr>
+<td>Bản đồ tham chiếu quét tĩnh (TLS) + căn chỉnh LiDAR (cách của Newer College, Hilti)</td>
+<td>cm</td>
+<td>GT tạo bằng ICP so với bản đồ chuẩn; <strong>chính nó có sai số</strong></td>
+</tr>
+<tr>
+<td>SLAM offline tốt nhất (làm &quot;GT&quot;)</td>
+<td>≥ sai số hệ thống</td>
+<td>Chỉ để so sánh tương đối, không phải GT thật</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc kiểm tra: sai số GT nên <strong>nhỏ hơn ≥ 3–5 lần</strong> giá trị bạn báo cáo; nếu sai số hệ cỡ 5 cm mà GT có 5 cm thì kết quả không phân biệt được. Dataset công khai thường có hướng dẫn về GT (Newer College, Hilti, KITTI, EuRoC, TUM-RGBD): đọc kỹ giao thức và khung tọa độ.</p>
+<h3 id="47-chất-lượng-bản-đồ">4.7 Chất lượng bản đồ</h3>
+<p>Odometry/ATE không bao quát hết: bản đồ có thể kém dù quỹ đạo tốt (lọc động kém, tích lũy nhiễu) hoặc ngược lại. Các thước đo:</p>
+<ul>
+<li><strong>Cloud-to-cloud (C2C):</strong> với mỗi điểm bản đồ ước lượng <code>a</code> tìm khoảng cách đến điểm gần nhất trong bản đồ tham chiếu <code>B</code>: <code>d(a, B) = min_b ‖a − b‖</code>. Báo cáo <strong>accuracy</strong> (trung bình/trung vị/phân vị 95 của <code>d(A→B)</code>), <strong>completeness</strong> (<code>d(B→A)</code>, phần bề mặt thật được che phủ), và F-score tại một ngưỡng <code>τ</code> (ví dụ 10 cm): <code>F = 2PR/(P+R)</code> với <code>P</code> = tỉ lệ điểm của <code>A</code> có <code>d ≤ τ</code>, <code>R</code> = tỉ lệ điểm của <code>B</code> có <code>d ≤ τ</code>. Căn chỉnh bản đồ vào GT trước (ICP), ghi lại.</li>
+<li><strong>Độ dày tường:</strong> chọn một mảng tường phẳng và dày đặc; khớp mặt phẳng; tính độ lệch chuẩn khoảng cách có dấu của điểm tới mặt phẳng. Nếu cảm biến có nhiễu <code>σ_s</code> (1–3 cm), độ dày bản đồ phải ≈ <code>σ_s</code>; lớn hơn đáng kể (hai lớp tường tách nhau 10 cm) báo hiệu <strong>sai căn chỉnh giữa các lần quét</strong> (drift, hiệu chuẩn sai, vật động). Đây là chỉ số rất nhạy, không cần GT.</li>
+<li><strong>Nhất quán loop closure:</strong> tại vùng đi qua hai lần, tính C2C giữa hai lần đi (đã đưa về cùng khung bản đồ); phân bố <code>d</code> lớn ⇒ loop closure thiếu/sai. Với lưới 2D: so sánh ô chiếm dụng giữa hai lần (IoU), kiểm tra tường &quot;đôi&quot;.</li>
+<li><strong>Phủ và lỗ trống:</strong> tỷ lệ diện tích đã quét; lỗ ở vùng đáng lẽ có tường (do kính, bề mặt đen, bài 2.1).</li>
+<li><strong>Lưới 2D cho Nav2:</strong> kiểm tra kích thước hành lang đo ngoài thực tế so với bản đồ; so với bản đồ vẽ tay (M04).</li>
+</ul>
+<h3 id="48-chỉ-số-thời-gian-chạy">4.8 Chỉ số thời gian chạy</h3>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Định nghĩa</th>
+<th>Cách đo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Độ trễ đầu-cuối</strong></td>
+<td><code>t_publish_output − t_stamp_input_scan</code> (thời gian từ khi dữ liệu thu đến khi kết quả sẵn sàng)</td>
+<td>Trừ <code>header.stamp</code> của đầu vào và thời gian nhận đầu ra; đo trên máy đích</td>
+</tr>
+<tr>
+<td><strong>Tần số đầu ra</strong></td>
+<td>Hz thật sự</td>
+<td><code>ros2 topic hz</code>, kiểm tra khoảng trống</td>
+</tr>
+<tr>
+<td><strong>Throughput so với yêu cầu</strong></td>
+<td>% scan bị bỏ hoặc xử lý trễ</td>
+<td>Đếm so với đầu vào</td>
+</tr>
+<tr>
+<td><strong>CPU</strong></td>
+<td>% trên mỗi lõi, tổng</td>
+<td><code>top</code>/<code>pidstat</code>/<code>htop</code>, ghi log</td>
+</tr>
+<tr>
+<td><strong>GPU</strong></td>
+<td>Sử dụng, bộ nhớ</td>
+<td><code>nvidia-smi dmon</code>, <code>tegrastats</code> (Jetson)</td>
+</tr>
+<tr>
+<td><strong>Bộ nhớ</strong></td>
+<td>RSS theo thời gian; tăng tuyến tính ⇒ rò rỉ hoặc bản đồ không giới hạn</td>
+<td><code>pidstat -r</code>, <code>/proc/&lt;pid&gt;/status</code></td>
+</tr>
+<tr>
+<td><strong>Năng lượng/nhiệt</strong></td>
+<td>W, nhiệt độ</td>
+<td><code>tegrastats</code>, cảm biến; hạ xung khi nóng</td>
+</tr>
+<tr>
+<td><strong>Real-time factor</strong></td>
+<td>Thời gian xử lý/thời gian dữ liệu khi phát lại bag</td>
+<td>Phát bag <code>--rate 1</code> (không nhanh hơn), so thời gian</td>
+</tr>
+</tbody>
+</table>
+<p>Báo cáo <strong>phân vị (p50, p95, p99, max)</strong>, không chỉ trung bình: độ trễ đuôi quyết định an toàn. Đo trên <strong>máy tính đích</strong> với tải thật (Nav2, ghi bag, driver đang chạy), không trên máy phát triển mạnh. Phát lại bag nhanh hơn thời gian thực che giấu vấn đề thời gian chạy.</p>
+<h3 id="49-thiết-kế-thí-nghiệm-và-báo-cáo">4.9 Thiết kế thí nghiệm và báo cáo</h3>
+<ul>
+<li><strong>Nhiều lần chạy:</strong> thuật toán đa luồng hoặc có ngẫu nhiên (RANSAC, voxel) không tái lập bit-by-bit. Chạy <code>n ≥ 5</code> lần (hoặc nhiều hạt giống); báo cáo trung vị và khoảng (min–max hoặc IQR), không chỉ lần tốt nhất.</li>
+<li><strong>Nhiều chuỗi:</strong> ít nhất một chuỗi trong nhà và một ngoài trời (giáo trình, mục dataset), có và không có loop; cảnh giàu cấu trúc và nghèo cấu trúc.</li>
+<li><strong>Điều khiển biến:</strong> đổi một yếu tố mỗi lần (tham số, cảm biến); ghim phiên bản (commit, tham số), phiên bản OS, CPU governor.</li>
+<li><strong>Báo cáo tối thiểu:</strong> (1) đối tượng (phần mềm, commit, cấu hình), (2) dữ liệu (chuỗi, cảm biến, GT, khung), (3) quy trình (căn chỉnh, <code>Δ</code>, <code>t_max_diff</code>), (4) kết quả (bảng số + hình quỹ đạo), (5) thời gian chạy trên máy đích, (6) hạn chế và mối đe dọa tính hợp lệ.</li>
+<li><strong>Phân tích lỗi:</strong> ngoài con số, tìm <strong>đoạn nào</strong> sai (vẽ sai số theo thời gian), liên hệ với sự kiện (quay gấp, suy biến, vật động).</li>
+</ul>
+<h3 id="410-công-cụ-evo">4.10 Công cụ <code>evo</code></h3>
+<p><code>evo</code> (Python, <code>pip install evo</code>) đọc nhiều định dạng (TUM, KITTI, EuRoC, ROS bag) và tính ATE/RPE. Định dạng TUM: mỗi dòng <code>timestamp tx ty tz qx qy qz qw</code>. Lệnh thường dùng (kiểm tra <code>--help</code> của phiên bản bạn cài):</p>
+<pre><code>evo_traj tum est.txt gt.txt --ref gt.txt -p --plot_mode xy          # xem quỹ đạo
+evo_ape  tum gt.txt est.txt -a --t_max_diff 0.01 -v --plot           # ATE, căn chỉnh SE(3)
+evo_ape  tum gt.txt est.txt -a -s ...                                 # Sim(3) (-s: hiệu chỉnh tỉ lệ), chỉ cho camera đơn
+evo_rpe  tum gt.txt est.txt -a -r trans_part --delta 10 --delta_unit m -v
+</code></pre>
+<p>Tùy chọn quan trọng: <code>-a/--align</code> (SE(3)), <code>-s/--correct_scale</code> (Sim(3)), <code>--align_origin</code>, <code>--n_to_align</code>, <code>--t_offset</code>, <code>--t_max_diff</code>, <code>-r</code> (loại sai số: <code>trans_part</code>, <code>rot_part</code>, <code>angle_deg</code>...). Đối chiếu kết quả <code>evo</code> với bản tự cài ở LAB-01-06 trên cùng dữ liệu: lệch nghĩa là hiểu sai căn chỉnh hoặc ghép thời gian.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> ┌── ghi bag (mcap/sqlite3): /points /imu /tf /tf_static + topic GT (mocap/GNSS) + diagnostic ──┐
+ │                                                                                              │
+ ▼                                                                                              │
+ phát lại bag (--clock, rate 1) ─► thuật toán cần đánh giá ─► /odom hoặc /Odometry, /cloud_map ─┘
+                                                              │
+                                      ghi quỹ đạo ước lượng ──┘ (TUM, cùng khung với GT)
+ trích GT ──► TUM ─────────────────────────┐
+                                           ▼
+                      evo_ape / evo_rpe / evo_traj ─► số + hình ─► báo cáo
+ map: .pcd/.ply ─► CloudCompare / Open3D: C2C, độ dày tường, phủ
+ hệ thống: pidstat, tegrastats, ros2 topic hz/delay, log độ trễ ─► bảng phân vị
+</code></pre>
+<p>Lưu ý:</p>
+<ul>
+<li>Dùng <strong>cùng khung</strong> khi xuất: nếu ước lượng là <code>odom→base_link</code> thì GT phải chuyển về <code>base_link</code> (4.5).</li>
+<li>Xuất quỹ đạo <strong>trực tiếp từ node SLAM</strong> (không qua TF lookup với timestamp xấp xỉ) để tránh sai ghép.</li>
+<li>Bag phải ghi <code>/tf_static</code>, <code>/clock</code>; để phát lại có điều kiện thật, đặt QoS tương thích (bài 0.6).</li>
+<li>Tách script đánh giá khỏi script chạy: đánh giá phải chạy được lại từ bag + quỹ đạo đã lưu.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E_i = Q_i⁻¹ S P_i</code>, RMSE</td>
+<td>ATE</td>
+<td>Căn chỉnh chọn sai; ngoại lai chi phối; ghép thời gian sai</td>
+</tr>
+<tr>
+<td><code>E^Δ = (Q_i⁻¹Q_{i+Δ})⁻¹(P_i⁻¹P_{i+Δ})</code></td>
+<td>RPE</td>
+<td><code>Δ</code> không có ý nghĩa; GT nhiễu ở tần số cao</td>
+</tr>
+<tr>
+<td>Umeyama SE(3), Sim(3)</td>
+<td>Căn chỉnh tối ưu bình phương</td>
+<td>Sim(3) che lỗi tỉ lệ; khối lượng điểm nghèo (thẳng hàng)</td>
+</tr>
+<tr>
+<td>GT chính xác hơn ≥ 3×</td>
+<td>GT là chuẩn</td>
+<td>GT từ SLAM/ICP; RTK float; mất fix</td>
+</tr>
+<tr>
+<td>Cùng khung tham chiếu</td>
+<td>So sánh cùng điểm</td>
+<td>Tay đòn bỏ qua; quaternion/đơn vị nhầm</td>
+</tr>
+<tr>
+<td><code>d(A→B)</code>, <code>d(B→A)</code></td>
+<td>Accuracy, completeness</td>
+<td>Hai bản đồ chưa căn chỉnh; mật độ khác nhau</td>
+</tr>
+<tr>
+<td>Độ dày tường ≈ <code>σ_s</code></td>
+<td>Bản đồ nhất quán</td>
+<td>Vật động; bề mặt không phẳng</td>
+</tr>
+<tr>
+<td>p95, p99 độ trễ</td>
+<td>An toàn thời gian thực</td>
+<td>Đo ở máy mạnh; tải khác tải thật</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Trong nhà: mocap hoặc bản đồ tham chiếu; tay đòn nhỏ; quay tại chỗ nhiều ⇒ RPE góc quan trọng; chuẩn hóa drift theo quãng đường thường nhỏ vì chuyến ngắn.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Dùng GT tốt để phân biệt lỗi odometry bánh (trượt) với lỗi SLAM: so sánh odometry bánh, IMU, LIO riêng; dự kiến RPE lớn khi quay.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Ngoài trời, quãng đường dài: RTK-GNSS làm GT, kiểm tra fix; KITTI-style drift % trên 100–800 m; GT mất khi che ⇒ đánh giá theo đoạn có fix.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Cần đánh giá cả tịnh tiến ngang; RPE theo trục; mocap hoặc marker.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Thân dao động; GT từ mocap trong nhà, RTK + IMU ngoài trời; tay đòn giữa cảm biến và điểm tham chiếu thay đổi theo tư thế thân (hoặc cố định nếu gắn trên thân): ghi rõ; ATE gồm dao động cao tần nên báo cáo RPE ở <code>Δ</code> lớn hơn chu kỳ dáng đi.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>evo</strong> (<code>evo/core/trajectory.py</code>, <code>evo/core/metrics.py</code>: <code>APE</code>, <code>RPE</code>; <code>evo/core/geometry.py</code>: <code>umeyama_alignment</code>; <code>evo/core/sync.py</code>: ghép timestamp) và CLI <code>evo/main_ape.py</code>, <code>main_rpe.py</code>.</li>
+<li><strong>rpg_trajectory_evaluation</strong> (ETH RPG), công cụ KITTI odometry eval.</li>
+<li><strong>CloudCompare</strong> (C2C, thống kê), <strong>Open3D</strong> (<code>compute_point_cloud_distance</code>, <code>registration_icp</code>).</li>
+<li>Dữ liệu và giao thức: Newer College, Hilti SLAM Challenge, KITTI, EuRoC, TUM-RGBD (đọc tài liệu GT và khung tọa độ).</li>
+<li>Cài đặt tay của bạn ở <code>01-estimation-slam-math/implementations/reference/lab-01-06/ate.py</code> để so sánh với <code>evo</code>.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ATE rất lớn (hàng chục mét) dù quỹ đạo giống hình dạng</td>
+<td>Không căn chỉnh, khung/đơn vị/quaternion sai</td>
+<td><code>evo_traj -p</code>; thử <code>-a</code>; kiểm tra thứ tự quaternion</td>
+</tr>
+<tr>
+<td>ATE nhỏ bất thường</td>
+<td>Sim(3) che tỉ lệ; căn chỉnh quá ưu ái; ghép nhầm</td>
+<td>Dùng SE(3); xem RPE; vẽ sai số theo thời gian</td>
+</tr>
+<tr>
+<td>RPE lớn dù quỹ đạo mượt</td>
+<td><code>Δ</code> quá nhỏ, GT nhiễu; lệch thời gian</td>
+<td>Tăng <code>Δ</code>; kiểm tra offset thời gian</td>
+</tr>
+<tr>
+<td>Số cặp ghép rất ít</td>
+<td><code>t_max_diff</code> nhỏ; đồng hồ lệch; GT thưa</td>
+<td>In <code>n</code> cặp; ước lượng offset</td>
+</tr>
+<tr>
+<td>ATE khác nhau giữa các lần chạy</td>
+<td>Đa luồng/ngẫu nhiên; phát lại không <code>--clock</code></td>
+<td>Chạy <code>n</code> lần, báo cáo khoảng; cố định hạt giống</td>
+</tr>
+<tr>
+<td><code>evo</code> và bản tự cài lệch nhau</td>
+<td>Căn chỉnh khác (toàn quỹ đạo vs gốc), loại sai số khác</td>
+<td>So từng bước: sau căn chỉnh, ghép</td>
+</tr>
+<tr>
+<td>Độ dày tường lớn</td>
+<td>Sai căn chỉnh giữa lần quét; hiệu chuẩn thời gian</td>
+<td>Quét một vật cố định từ hai hướng; sửa <code>t_d</code></td>
+</tr>
+<tr>
+<td>Độ trễ p99 lớn</td>
+<td>Giật GC/ghi đĩa, khóa, tải CPU</td>
+<td>Đo theo thời gian; tách tiến trình; kiểm tra đĩa</td>
+</tr>
+<tr>
+<td>Kết quả đẹp trên dataset, xấu trên robot</td>
+<td>Khác cảm biến/đồng bộ/thời gian</td>
+<td>So thống kê dữ liệu; đánh giá từng nguồn (bài 2.1, 2.5)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Đánh giá có phương pháp gồm: ghép thời gian, đưa về cùng khung (tay đòn), căn chỉnh (SE(3) cho LiDAR/stereo, 4-DoF cho hệ có gravity, Sim(3) chỉ cho camera đơn), rồi tính ATE (nhất quán toàn cục) và RPE (drift cục bộ, chuẩn hóa theo quãng đường). Sim(3) che sai số tỉ lệ (ví dụ co 0.9: ATE = 0 nhưng SE(3) cho 2.89 m và RPE 10 %). Ground truth phải chính xác hơn nhiều so với sai số cần đo. Bản đồ cần chỉ số riêng: C2C accuracy/completeness, độ dày tường, nhất quán loop. Thời gian chạy phải đo trên máy đích với phân vị. Báo cáo cần nhiều lần chạy, ghim phiên bản, và phân tích lỗi theo đoạn. <code>evo</code> là công cụ chuẩn, đối chiếu với bản tự cài.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Tính ATE (RMSE) cho <code>N = 4</code> điểm có sai số sau căn chỉnh <code>(0.1, 0)</code>, <code>(0, 0.1)</code>, <code>(−0.1, 0)</code>, <code>(0, −0.1)</code>. Nếu một điểm có sai số <code>0.5 m</code> thay vì <code>0.1</code>, RMSE và trung vị đổi thế nào? Chỉ số nào bền hơn?</li>
+<li>Đường thẳng 200 m, quỹ đạo ước lượng nhân <code>1.05</code> lần theo chiều dài. Tính ATE (SE(3), căn chỉnh tịnh tiến), RPE <code>Δ = 20 m</code> và drift %. Sim(3) cho gì?</li>
+<li>Vì sao dùng 4-DoF (yaw + tịnh tiến) cho LIO, nhưng 6-DoF cho LiDAR odometry không IMU? (Gợi ý: quan sát của roll/pitch.)</li>
+<li>GT là mocap 50 Hz, ước lượng LIO 10 Hz, đồng hồ lệch 35 ms. Nêu quy trình ghép đúng; chọn <code>t_max_diff</code>; ảnh hưởng của lệch 35 ms khi robot quay <code>1 rad/s</code> ở vị trí cách tâm quay 0.3 m.</li>
+<li>Cảm biến GT đo anten cách IMU <code>0.4 m</code>; robot quay <code>15°</code> quanh trục đứng. Sai số vị trí nếu bỏ qua tay đòn nằm trong mặt phẳng ngang?</li>
+<li>Hai bản đồ có F-score 0.9 và 0.7 ở <code>τ = 10 cm</code>; accuracy tương tự, completeness khác nhau. Giải thích ý nghĩa; hãy nêu một nguyên nhân thực tế.</li>
+<li>Độ dày tường 8 cm với <code>σ_s = 2 cm</code>. Có thể nói gì? Làm sao tách lỗi hiệu chuẩn thời gian khỏi lỗi drift?</li>
+<li>Vì sao báo cáo p99 của độ trễ quan trọng hơn trung bình cho robot di chuyển 2 m/s? Một độ trễ 200 ms tương ứng quãng đường bao nhiêu?</li>
+<li>Thiết kế bảng báo cáo cho LAB-02-04 (FAST-LIO2 vs KISS-ICP): cột, hàng, số lần chạy, cách trình bày khoảng.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>02-lidar-visual-lio/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Sturm et al. — <em>A Benchmark for the Evaluation of RGB-D SLAM Systems</em> (ATE/RPE gốc).</li>
+<li>Zhang &amp; Scaramuzza — <em>A Tutorial on Quantitative Trajectory Evaluation for Visual(-Inertial) Odometry</em> (căn chỉnh, bẫy).</li>
+<li>Umeyama — <em>Least-Squares Estimation of Transformation Parameters Between Two Point Patterns</em>.</li>
+<li>Geiger et al. — <em>KITTI</em>; Ramezani et al. — <em>Newer College Dataset</em>; Hilti SLAM Challenge (báo cáo tổ chức).</li>
+<li>Grupp — <code>evo</code> (tài liệu GitHub của dự án).</li>
+</ul>
+
+</body>
+</html>
