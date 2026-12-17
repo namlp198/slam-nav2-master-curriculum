@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 700" width="980" height="700" font-family="Segoe UI, Arial, sans-serif"><rect width="980" height="700" fill="white"/>
+<text x="24.0" y="32.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="bold">Hình 3. Chuỗi biến đổi: lidar_link → base_link → map</text>
+<text x="24.0" y="54.0" font-size="13" fill="#8c959f" text-anchor="start">Bài 0.2 §4.2: ᵂp = ᵂT_B · ᴮT_S · ˢp (nhìn từ trên xuống; mỗi ô 1 m)</text>
+<rect x="70.0" y="110.0" width="500.0" height="540.0" rx="0" stroke="#8c959f" stroke-width="1" fill="white"/>
+<line x1="120.0" y1="110.0" x2="120.0" y2="650.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="120.0" y="666.0" font-size="11" fill="#8c959f" text-anchor="middle">-1</text>
+<line x1="170.0" y1="110.0" x2="170.0" y2="650.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="170.0" y="666.0" font-size="11" fill="#8c959f" text-anchor="middle">0</text>
+<line x1="220.0" y1="110.0" x2="220.0" y2="650.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="220.0" y="666.0" font-size="11" fill="#8c959f" text-anchor="middle">1</text>
+<line x1="270.0" y1="110.0" x2="270.0" y2="650.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="270.0" y="666.0" font-size="11" fill="#8c959f" text-anchor="middle">2</text>
+<line x1="320.0" y1="110.0" x2="320.0" y2="650.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="320.0" y="666.0" font-size="11" fill="#8c959f" text-anchor="middle">3</text>
+<line x1="370.0" y1="110.0" x2="370.0" y2="650.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="370.0" y="666.0" font-size="11" fill="#8c959f" text-anchor="middle">4</text>
+<line x1="420.0" y1="110.0" x2="420.0" y2="650.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="420.0" y="666.0" font-size="11" fill="#8c959f" text-anchor="middle">5</text>
+<line x1="470.0" y1="110.0" x2="470.0" y2="650.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="470.0" y="666.0" font-size="11" fill="#8c959f" text-anchor="middle">6</text>
+<line x1="520.0" y1="110.0" x2="520.0" y2="650.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="520.0" y="666.0" font-size="11" fill="#8c959f" text-anchor="middle">7</text>
+<line x1="70.0" y1="600.0" x2="570.0" y2="600.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="604.0" font-size="11" fill="#8c959f" text-anchor="end">0</text>
+<line x1="70.0" y1="550.0" x2="570.0" y2="550.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="554.0" font-size="11" fill="#8c959f" text-anchor="end">1</text>
+<line x1="70.0" y1="500.0" x2="570.0" y2="500.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="504.0" font-size="11" fill="#8c959f" text-anchor="end">2</text>
+<line x1="70.0" y1="450.0" x2="570.0" y2="450.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="454.0" font-size="11" fill="#8c959f" text-anchor="end">3</text>
+<line x1="70.0" y1="400.0" x2="570.0" y2="400.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="404.0" font-size="11" fill="#8c959f" text-anchor="end">4</text>
+<line x1="70.0" y1="350.0" x2="570.0" y2="350.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="354.0" font-size="11" fill="#8c959f" text-anchor="end">5</text>
+<line x1="70.0" y1="300.0" x2="570.0" y2="300.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="304.0" font-size="11" fill="#8c959f" text-anchor="end">6</text>
+<line x1="70.0" y1="250.0" x2="570.0" y2="250.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="254.0" font-size="11" fill="#8c959f" text-anchor="end">7</text>
+<line x1="70.0" y1="200.0" x2="570.0" y2="200.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="204.0" font-size="11" fill="#8c959f" text-anchor="end">8</text>
+<line x1="70.0" y1="150.0" x2="570.0" y2="150.0" stroke="#eaeef2" stroke-width="1"/>
+<text x="64.0" y="154.0" font-size="11" fill="#8c959f" text-anchor="end">9</text>
+<text x="320.0" y="684.0" font-size="12" fill="#1f2328" text-anchor="middle">x trong map (m)</text>
+<text x="70.0" y="84.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold"></text>
+<text x="70.0" y="101.0" font-size="12" fill="#8c959f" text-anchor="start">y trong map (m)</text>
+<line x1="170.0" y1="600.0" x2="210.0" y2="600.0" stroke="#cf222e" stroke-width="2.5"/>
+<polygon points="220.0,600.0 210.0,604.5 210.0,595.5" stroke="none" stroke-width="1.5" fill="#cf222e" fill-opacity="1"/>
+<text x="224.0" y="596.0" font-size="12" fill="#cf222e" text-anchor="start" font-weight="bold">x</text>
+<line x1="170.0" y1="600.0" x2="170.0" y2="560.0" stroke="#1a7f37" stroke-width="2.5"/>
+<polygon points="170.0,550.0 174.5,560.0 165.5,560.0" stroke="none" stroke-width="1.5" fill="#1a7f37" fill-opacity="1"/>
+<text x="174.0" y="546.0" font-size="12" fill="#1a7f37" text-anchor="start" font-weight="bold">y</text>
+<circle cx="170.0" cy="600.0" r="4" fill="#1f2328" stroke="none" fill-opacity="1"/>
+<text x="176.0" y="616.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">map</text>
+<polygon points="250.0,470.0 290.0,470.0 290.0,427.5 250.0,427.5" stroke="#8c959f" stroke-width="1.5" fill="#8c959f" fill-opacity="0.2"/>
+<line x1="170.0" y1="600.0" x2="265.0" y2="457.5" stroke="#8250df" stroke-width="2" stroke-dasharray="6,4"/>
+<polygon points="270.0,450.0 268.4,459.7 261.6,455.2" stroke="none" stroke-width="1.5" fill="#8250df" fill-opacity="1"/>
+<line x1="270.0" y1="450.0" x2="270.0" y2="410.0" stroke="#cf222e" stroke-width="2.5"/>
+<polygon points="270.0,400.0 274.5,410.0 265.5,410.0" stroke="none" stroke-width="1.5" fill="#cf222e" fill-opacity="1"/>
+<text x="274.0" y="396.0" font-size="12" fill="#cf222e" text-anchor="start" font-weight="bold">x</text>
+<line x1="270.0" y1="450.0" x2="230.0" y2="450.0" stroke="#1a7f37" stroke-width="2.5"/>
+<polygon points="220.0,450.0 230.0,445.5 230.0,454.5" stroke="none" stroke-width="1.5" fill="#1a7f37" fill-opacity="1"/>
+<text x="224.0" y="446.0" font-size="12" fill="#1a7f37" text-anchor="start" font-weight="bold">y</text>
+<circle cx="270.0" cy="450.0" r="4" fill="#1f2328" stroke="none" fill-opacity="1"/>
+<text x="280.0" y="464.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">base_link</text>
+<circle cx="270.0" cy="440.0" r="5" fill="#1f6feb" stroke="none" fill-opacity="1"/>
+<text x="280.0" y="438.0" font-size="12" fill="#1f6feb" text-anchor="start">lidar_link</text>
+<line x1="270.0" y1="440.0" x2="221.8" y2="198.8" stroke="#1f6feb" stroke-width="2" stroke-dasharray="6,4"/>
+<polygon points="220.0,190.0 225.7,198.0 217.8,199.6" stroke="none" stroke-width="1.5" fill="#1f6feb" fill-opacity="1"/>
+<circle cx="220.0" cy="190.0" r="8" fill="#d9730d" stroke="none" fill-opacity="1"/>
+<text x="234.0" y="194.0" font-size="13" fill="#d9730d" text-anchor="start" font-weight="bold">điểm (1, 8.20) trong map</text>
+<rect x="600.0" y="140.0" width="356.0" height="70.0" rx="6" stroke="#1f6feb" stroke-width="2" fill="white"/>
+<text x="614.0" y="167.0" font-size="14" fill="#1f6feb" text-anchor="start" font-weight="bold">1. Trong lidar_link (LiDAR đo được)</text>
+<text x="614.0" y="192.0" font-size="13" fill="#1f2328" text-anchor="start">ˢp = (5, 1, 0)</text>
+<line x1="778.0" y1="212.0" x2="778.0" y2="229.0" stroke="#8c959f" stroke-width="2"/>
+<polygon points="778.0,238.0 774.0,229.0 782.0,229.0" stroke="none" stroke-width="1.5" fill="#8c959f" fill-opacity="1"/>
+<rect x="600.0" y="240.0" width="356.0" height="70.0" rx="6" stroke="#1a7f37" stroke-width="2" fill="white"/>
+<text x="614.0" y="267.0" font-size="14" fill="#1a7f37" text-anchor="start" font-weight="bold">2. Trong base_link</text>
+<text x="614.0" y="292.0" font-size="13" fill="#1f2328" text-anchor="start">ᴮp = ᴮT_S ˢp = (5.20, 1, 0.35)</text>
+<line x1="778.0" y1="312.0" x2="778.0" y2="329.0" stroke="#8c959f" stroke-width="2"/>
+<polygon points="778.0,338.0 774.0,329.0 782.0,329.0" stroke="none" stroke-width="1.5" fill="#8c959f" fill-opacity="1"/>
+<rect x="600.0" y="340.0" width="356.0" height="70.0" rx="6" stroke="#8250df" stroke-width="2" fill="white"/>
+<text x="614.0" y="367.0" font-size="14" fill="#8250df" text-anchor="start" font-weight="bold">3. Trong map</text>
+<text x="614.0" y="392.0" font-size="13" fill="#1f2328" text-anchor="start">ᵂp = R_z(90°) ᴮp + (2, 3, 0) = (1, 8.20, 0.35)</text>
+<text x="600.0" y="470.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">Mẹo kiểm tra: chỉ số ở giữa triệt tiêu</text>
+<text x="600.0" y="496.0" font-size="16" fill="#8250df" text-anchor="start">ᵂT_B · ᴮT_S = ᵂT_S</text>
+<text x="600.0" y="536.0" font-size="13" fill="#1f2328" text-anchor="start">Thứ tự nhân không giao hoán:</text>
+<text x="600.0" y="556.0" font-size="13" fill="#1f2328" text-anchor="start">đảo thứ tự hoặc đảo chiều T là điểm sẽ “bay” sai chỗ.</text>
+<text x="600.0" y="596.0" font-size="12" fill="#8c959f" text-anchor="start">LiDAR đặt tại (0.20, 0, 0.35) m, không xoay.</text></svg>
