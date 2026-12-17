@@ -222,6 +222,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li><code>base_link</code> vị trí: REP-105 chỉ nói &quot;gắn cứng với thân&quot;, <strong>không</strong> chỉ định điểm. Chọn rõ ràng và ghi vào Platform Profile: bánh vi sai/skid-steer thường ở <strong>tâm trục bánh</strong> hoặc tâm hình học; Ackermann thường ở <strong>trục sau</strong> (khớp mô hình bicycle ở bài 0.4); robot chân ở tâm thân. Frame phụ: <code>base_footprint</code> (chiếu <code>base_link</code> xuống mặt đất, roll/pitch bằng 0, z = 0) hữu ích cho Nav2 trên địa hình có nghiêng.</li>
 <li>Hệ tọa độ thế giới đa robot: dùng <strong><code>namespace</code> + <code>tf_prefix</code></strong> (ví dụ <code>robot1/base_link</code>) hoặc remap <code>/tf</code> theo namespace; tránh hai robot cùng phát <code>odom → base_link</code>.</li>
 </ul>
+<p><img src="../../assets/m00-06-rep105-tf.svg" alt="Cây TF theo REP-105: map, odom, base_link" /></p>
 <h3 id="43-frame-earthecef-tọa-độ-trắc-địa-và-map">4.3 Frame <code>earth</code>/ECEF, tọa độ trắc địa và <code>map</code></h3>
 <p>GNSS cho vĩ độ <code>φ</code>, kinh độ <code>λ</code>, độ cao <code>h</code> (WGS-84). Quy trình chuẩn:</p>
 <pre><code>(φ, λ, h)  ──►  ECEF (X, Y, Z)  ──►  ENU cục bộ quanh điểm tham chiếu (φ₀, λ₀, h₀)

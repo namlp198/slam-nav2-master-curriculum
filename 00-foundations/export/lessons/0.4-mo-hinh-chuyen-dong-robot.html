@@ -141,6 +141,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 θ̇ = wz
 </code></pre>
 <p>Đây là chỗ mọi mô hình bên dưới gặp nhau; chúng khác nhau ở <strong>những <code>(vx, vy, wz)</code> nào đạt được</strong> và <strong>tính chúng từ bánh thế nào</strong>.</p>
+<p><img src="../../assets/m00-04-kinematics.svg" alt="Bốn mô hình chuyển động: vi sai, skid-steer, Ackermann, mecanum" /></p>
 <h3 id="42-bánh-vi-sai-p-dd">4.2 Bánh vi sai (P-DD)</h3>
 <p>Hai bánh bán kính <code>r</code>, cách nhau <code>b</code> (track width), tốc độ góc <code>ω_L, ω_R</code>. Vận tốc dài bánh <code>v_L = rω_L</code>, <code>v_R = rω_R</code>.</p>
 <pre><code>vx = (v_R + v_L) / 2         wz = (v_R − v_L) / b         vy = 0
@@ -166,6 +167,7 @@ y ← y − (v/w)[ cos(θ + wΔt) − cos θ ]
 <blockquote>
 <p>Ghi chú SE(2): cung tròn chính xác chính là <code>Exp</code> của vận tốc trên SE(2) (bài 0.2, mục 4.6): <code>T ← T · Exp(ξΔt)</code> với <code>ξ = (vx, vy, wz)</code>. Khi <code>wz → 0</code> phải chuyển sang xấp xỉ khai triển Taylor để tránh chia cho 0.</p>
 </blockquote>
+<p><img src="../../assets/m00-05-dead-reckoning.svg" alt="Dead reckoning: Euler, midpoint, cung tròn và sai số hệ thống" /></p>
 <h3 id="44-skid-steer-và-xích-p-ss">4.4 Skid-steer và xích (P-SS)</h3>
 <p>Bánh/xích bên trái và phải quay cùng tốc độ trong mỗi bên nhưng <strong>bị ép trượt</strong> khi rẽ. Mô hình lý tưởng giống vi sai nhưng track width <strong>hiệu dụng</strong> lớn hơn:</p>
 <pre><code>wz = (v_R − v_L) / b_eff,       b_eff = χ · b        (χ ≥ 1, đo thực nghiệm)
