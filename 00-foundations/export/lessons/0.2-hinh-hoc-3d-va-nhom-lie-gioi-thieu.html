@@ -153,6 +153,7 @@ T⁻¹ =   ⎢            ⎥
 <blockquote>
 <p><strong>Ví dụ số.</strong> Cảm biến LiDAR đặt ở <code>(0.20, 0, 0.35)</code> m so với <code>base_link</code>, không xoay. Một điểm ở <code>(5, 1, 0)</code> trong frame LiDAR. Trong <code>base_link</code>: <code>(5.20, 1, 0.35)</code>. Nếu <code>base_link</code> quay quanh z một góc 90° và đặt tại <code>(2, 3, 0)</code> trong <code>map</code>, điểm đó trong <code>map</code>: <code>R_z(90°)·(5.20, 1, 0.35) + (2, 3, 0) = (−1 + 2, 5.20 + 3, 0.35) = (1, 8.20, 0.35)</code>. Bạn nên tự kiểm chứng bằng code ở LAB-00-01.</p>
 </blockquote>
+<p><img src="../../assets/m00-03-frames.svg" alt="Chuỗi biến đổi từ lidar_link qua base_link sang map" /></p>
 <h3 id="43-các-biểu-diễn-phép-quay">4.3 Các biểu diễn phép quay</h3>
 <table>
 <thead>

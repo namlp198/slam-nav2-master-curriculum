@@ -199,6 +199,7 @@ Tương quan:   ρᵢⱼ = Σᵢⱼ / (σᵢ σⱼ),   −1 ≤ ρ ≤ 1
 <pre><code>1/σ² = 1/σ₁² + 1/σ₂²              μ = σ² ( μ₁/σ₁² + μ₂/σ₂² )
 </code></pre>
 <p>Ví dụ: odometry cho <code>x = 10.0 m, σ = 0.5</code> và GNSS cho <code>x = 10.6 m, σ = 0.3</code>. Khi đó <code>1/σ² = 4 + 11.11 = 15.11</code> → <code>σ = 0.257 m</code>, <code>μ = 0.0662·(10/0.25 + 10.6/0.09) = 0.0662·(40 + 117.78) = 10.44 m</code>. Kết quả nghiêng về GNSS (chính xác hơn) và <strong>chắc hơn cả hai</strong>. Đa biến: cộng ma trận thông tin <code>Σ⁻¹</code>. Đây chính là bước cập nhật của bộ lọc Kalman.</p>
+<p><img src="../../assets/m00-02-bayes.svg" alt="Hợp nhất Bayes hai ước lượng Gauss" /></p>
 <h3 id="44-nhiễu-đo-lường-và-nhiễu-quá-trình">4.4 Nhiễu đo lường và nhiễu quá trình</h3>
 <p>Mô hình trạng thái–đo lường kinh điển:</p>
 <pre><code>x_k = f(x_{k−1}, u_k) + w_k        w_k ~ N(0, Q)     nhiễu quá trình
@@ -263,6 +264,7 @@ z_k = h(x_k) + v_k                 v_k ~ N(0, R)     nhiễu đo lường
 </code></pre>
 <p>Nhận xét: sai số góc nhỏ (1°) ở 10 m tạo sai số ngang ~0.17 m, <strong>lớn hơn</strong> sai số khoảng cách 0.1 m, và nó làm <code>x</code>, <code>y</code> <strong>tương quan âm</strong>. Càng xa, bất định ngang càng lớn (<code>∝ r σ_θ</code>). Điều này giải thích vì sao điểm LiDAR ở xa kém tin cậy hơn và vì sao ICP nên trọng số theo khoảng cách.</p>
 <p><strong>Giới hạn của tuyến tính hóa.</strong> Chính xác khi <code>Σ</code> nhỏ so với độ cong của <code>g</code>. Ví dụ <code>y = x²</code> với <code>x ~ N(0, 1)</code>: tuyến tính hóa tại 0 cho <code>J = 0</code> nên <code>Σ_y = 0</code>, trong khi phương sai thật bằng 2. Hệ quả: với góc/khoảng cách bất định lớn (yaw ±20°), EKF có thể <strong>quá tự tin</strong>. Giải pháp: unscented transform, particle, hoặc tuyến tính hóa lại (iterated EKF, M01).</p>
+<p><img src="../../assets/m00-01-covariance.svg" alt="Ellipse bất định của covariance và lan truyền qua hàm phi tuyến" /></p>
 <h3 id="47-kiểm-chứng-bằng-monte-carlo">4.7 Kiểm chứng bằng Monte Carlo</h3>
 <p>Cách kiểm tra mọi công thức lan truyền: lấy <code>N = 10⁵</code> mẫu <code>x ~ N(μ, Σ)</code>, tính <code>y = g(x)</code>, rồi so covariance mẫu với <code>JΣJᵀ</code>.</p>
 <pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

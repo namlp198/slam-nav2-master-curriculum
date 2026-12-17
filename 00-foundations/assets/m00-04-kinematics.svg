@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 800" width="980" height="800" font-family="Segoe UI, Arial, sans-serif"><rect width="980" height="800" fill="white"/>
+<text x="24.0" y="32.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="bold">Hình 4. Bốn mô hình chuyển động (nhìn từ trên, x hướng lên, y sang trái)</text>
+<text x="24.0" y="54.0" font-size="13" fill="#8c959f" text-anchor="start">Bài 0.4 §4.2–4.6 · xanh lá: hướng chuyển động · đỏ: trượt · tím: tâm quay tức thời (ICR)</text>
+<rect x="16.0" y="70.0" width="466.0" height="355.0" rx="6" stroke="#d0d7de" stroke-width="1.5" fill="white"/>
+<text x="30.0" y="96.0" font-size="15" fill="#1f6feb" text-anchor="start" font-weight="bold">P-DD: vi sai (vR &gt; vL nên rẽ trái)</text>
+<text x="30.0" y="375.0" font-size="13" fill="#1f2328" text-anchor="start">vx = (vR + vL)/2    wz = (vR − vL)/b    vy = 0</text>
+<text x="30.0" y="394.0" font-size="13" fill="#1f2328" text-anchor="start">ICR nằm trên trục bánh, R = vx / wz; quay tại chỗ được.</text>
+<rect x="285.0" y="180.0" width="110.0" height="120.0" rx="6" stroke="#8c959f" stroke-width="1.5" fill="#eaeef2"/>
+<polygon points="261.0,217.0 279.0,217.0 279.0,263.0 261.0,263.0" stroke="#1f2328" stroke-width="1.5" fill="#1f2328" fill-opacity="0.85"/>
+<polygon points="401.0,217.0 419.0,217.0 419.0,263.0 401.0,263.0" stroke="#1f2328" stroke-width="1.5" fill="#1f2328" fill-opacity="0.85"/>
+<line x1="90.0" y1="240.0" x2="410.0" y2="240.0" stroke="#8250df" stroke-width="1.5" stroke-dasharray="5,4"/>
+<circle cx="90.0" cy="240.0" r="6" fill="#8250df" stroke="none" fill-opacity="1"/>
+<text x="90.0" y="262.0" font-size="13" fill="#8250df" text-anchor="middle" font-weight="bold">ICR</text>
+<line x1="270.0" y1="212.0" x2="270.0" y2="183.0" stroke="#1a7f37" stroke-width="3"/>
+<polygon points="270.0,172.0 274.9,183.0 265.1,183.0" stroke="none" stroke-width="1.5" fill="#1a7f37" fill-opacity="1"/>
+<text x="264.0" y="166.0" font-size="13" fill="#1a7f37" text-anchor="end">vL</text>
+<line x1="410.0" y1="212.0" x2="410.0" y2="141.0" stroke="#1a7f37" stroke-width="3"/>
+<polygon points="410.0,130.0 414.9,141.0 405.1,141.0" stroke="none" stroke-width="1.5" fill="#1a7f37" fill-opacity="1"/>
+<text x="420.0" y="144.0" font-size="13" fill="#1a7f37" text-anchor="start">vR</text>
+<text x="200.0" y="232.0" font-size="14" fill="#8250df" text-anchor="start">R</text>
+<rect x="498.0" y="70.0" width="466.0" height="355.0" rx="6" stroke="#d0d7de" stroke-width="1.5" fill="white"/>
+<text x="512.0" y="96.0" font-size="15" fill="#d9730d" text-anchor="start" font-weight="bold">P-SS: skid-steer (bánh bị ép trượt khi rẽ)</text>
+<text x="512.0" y="375.0" font-size="13" fill="#1f2328" text-anchor="start">wz = (vR − vL)/(χ·b),  χ ≥ 1 (thường 1.1–2.5)</text>
+<text x="512.0" y="394.0" font-size="13" fill="#1f2328" text-anchor="start">Yaw từ encoder kém tin cậy: lấy wz từ gyro/IMU.</text>
+<rect x="676.0" y="142.0" width="110.0" height="160.0" rx="6" stroke="#8c959f" stroke-width="1.5" fill="#eaeef2"/>
+<polygon points="652.0,151.0 670.0,151.0 670.0,197.0 652.0,197.0" stroke="#1f2328" stroke-width="1.5" fill="#1f2328" fill-opacity="0.85"/>
+<line x1="661.0" y1="174.0" x2="625.0" y2="174.0" stroke="#cf222e" stroke-width="2.5"/>
+<polygon points="615.0,174.0 625.0,169.5 625.0,178.5" stroke="none" stroke-width="1.5" fill="#cf222e" fill-opacity="1"/>
+<polygon points="652.0,247.0 670.0,247.0 670.0,293.0 652.0,293.0" stroke="#1f2328" stroke-width="1.5" fill="#1f2328" fill-opacity="0.85"/>
+<line x1="661.0" y1="270.0" x2="697.0" y2="270.0" stroke="#cf222e" stroke-width="2.5"/>
+<polygon points="707.0,270.0 697.0,274.5 697.0,265.5" stroke="none" stroke-width="1.5" fill="#cf222e" fill-opacity="1"/>
+<polygon points="792.0,151.0 810.0,151.0 810.0,197.0 792.0,197.0" stroke="#1f2328" stroke-width="1.5" fill="#1f2328" fill-opacity="0.85"/>
+<line x1="801.0" y1="174.0" x2="765.0" y2="174.0" stroke="#cf222e" stroke-width="2.5"/>
+<polygon points="755.0,174.0 765.0,169.5 765.0,178.5" stroke="none" stroke-width="1.5" fill="#cf222e" fill-opacity="1"/>
+<polygon points="792.0,247.0 810.0,247.0 810.0,293.0 792.0,293.0" stroke="#1f2328" stroke-width="1.5" fill="#1f2328" fill-opacity="0.85"/>
+<line x1="801.0" y1="270.0" x2="837.0" y2="270.0" stroke="#cf222e" stroke-width="2.5"/>
+<polygon points="847.0,270.0 837.0,274.5 837.0,265.5" stroke="none" stroke-width="1.5" fill="#cf222e" fill-opacity="1"/>
+<line x1="711.0" y1="262.0" x2="711.0" y2="223.0" stroke="#1a7f37" stroke-width="3"/>
+<polygon points="711.0,212.0 716.0,223.0 706.0,223.0" stroke="none" stroke-width="1.5" fill="#1a7f37" fill-opacity="1"/>
+<line x1="751.0" y1="282.0" x2="751.0" y2="173.0" stroke="#1a7f37" stroke-width="3"/>
+<polygon points="751.0,162.0 756.0,173.0 746.0,173.0" stroke="none" stroke-width="1.5" fill="#1a7f37" fill-opacity="1"/>
+<text x="711.0" y="206.0" font-size="13" fill="#1a7f37" text-anchor="middle">vL</text>
+<text x="751.0" y="156.0" font-size="13" fill="#1a7f37" text-anchor="middle">vR</text>
+<rect x="16.0" y="440.0" width="466.0" height="355.0" rx="6" stroke="#d0d7de" stroke-width="1.5" fill="white"/>
+<text x="30.0" y="466.0" font-size="15" fill="#1a7f37" text-anchor="start" font-weight="bold">P-AK: Ackermann (mô hình xe đạp)</text>
+<text x="30.0" y="745.0" font-size="13" fill="#1f2328" text-anchor="start">θ̇ = (v/L)·tan δ    R = L / tan δ</text>
+<text x="30.0" y="764.0" font-size="13" fill="#1f2328" text-anchor="start">R_min = L / tan δmax (L=0.6 m, 30° → 1.04 m); không quay tại chỗ.</text>
+<line x1="340.0" y1="660.0" x2="340.0" y2="540.0" stroke="#1f2328" stroke-width="3"/>
+<line x1="114.3" y1="660.0" x2="340.0" y2="660.0" stroke="#8250df" stroke-width="1.5" stroke-dasharray="5,4"/>
+<line x1="114.3" y1="660.0" x2="340.0" y2="540.0" stroke="#8250df" stroke-width="1.5" stroke-dasharray="5,4"/>
+<polygon points="331.0,637.0 349.0,637.0 349.0,683.0 331.0,683.0" stroke="#1f2328" stroke-width="1.5" fill="#1f2328" fill-opacity="0.85"/>
+<polygon points="321.3,523.9 337.1,515.5 358.7,556.1 342.9,564.5" stroke="#1f2328" stroke-width="1.5" fill="#1f2328" fill-opacity="0.85"/>
+<line x1="340.0" y1="540.0" x2="312.3" y2="487.9" stroke="#1a7f37" stroke-width="3"/>
+<polygon points="307.1,478.2 316.7,485.6 307.9,490.2" stroke="none" stroke-width="1.5" fill="#1a7f37" fill-opacity="1"/>
+<line x1="340.0" y1="512.0" x2="340.0" y2="465.0" stroke="#8c959f" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="326.0" y="474.0" font-size="15" fill="#1a7f37" text-anchor="middle">δ</text>
+<circle cx="114.3" cy="660.0" r="6" fill="#8250df" stroke="none" fill-opacity="1"/>
+<text x="114.3" y="682.0" font-size="13" fill="#8250df" text-anchor="middle" font-weight="bold">ICR</text>
+<text x="227.2" y="678.0" font-size="14" fill="#8250df" text-anchor="start">R</text>
+<text x="356.0" y="600.0" font-size="14" fill="#1f2328" text-anchor="start">L</text>
+<text x="356.0" y="666.0" font-size="12" fill="#8c959f" text-anchor="start">base_link (trục sau)</text>
+<rect x="498.0" y="440.0" width="466.0" height="355.0" rx="6" stroke="#d0d7de" stroke-width="1.5" fill="white"/>
+<text x="512.0" y="466.0" font-size="15" fill="#8250df" text-anchor="start" font-weight="bold">P-OM: mecanum (holonomic)</text>
+<text x="512.0" y="745.0" font-size="13" fill="#1f2328" text-anchor="start">vx, vy, wz độc lập: đi ngang, đi chéo, quay.</text>
+<text x="512.0" y="764.0" font-size="13" fill="#1f2328" text-anchor="start">Con lăn trượt: σ(vy) thường gấp 2–5 lần σ(vx).</text>
+<rect x="676.0" y="535.0" width="110.0" height="150.0" rx="6" stroke="#8c959f" stroke-width="1.5" fill="#eaeef2"/>
+<rect x="645.0" y="530.0" width="28.0" height="56.0" rx="3" stroke="#1f2328" stroke-width="1.5" fill="white"/>
+<line x1="648.0" y1="533.0" x2="670.0" y2="551.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="648.0" y1="549.0" x2="670.0" y2="567.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="648.0" y1="565.0" x2="670.0" y2="583.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="631.0" y1="536.0" x2="631.0" y2="570.0" stroke="#d9730d" stroke-width="2.5"/>
+<polygon points="631.0,580.0 626.5,570.0 635.5,570.0" stroke="none" stroke-width="1.5" fill="#d9730d" fill-opacity="1"/>
+<text x="621.0" y="562.0" font-size="12" fill="#d9730d" text-anchor="end">ω1</text>
+<rect x="789.0" y="530.0" width="28.0" height="56.0" rx="3" stroke="#1f2328" stroke-width="1.5" fill="white"/>
+<line x1="792.0" y1="551.0" x2="814.0" y2="533.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="792.0" y1="567.0" x2="814.0" y2="549.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="792.0" y1="583.0" x2="814.0" y2="565.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="831.0" y1="580.0" x2="831.0" y2="546.0" stroke="#d9730d" stroke-width="2.5"/>
+<polygon points="831.0,536.0 835.5,546.0 826.5,546.0" stroke="none" stroke-width="1.5" fill="#d9730d" fill-opacity="1"/>
+<text x="841.0" y="562.0" font-size="12" fill="#d9730d" text-anchor="start">ω2</text>
+<rect x="645.0" y="634.0" width="28.0" height="56.0" rx="3" stroke="#1f2328" stroke-width="1.5" fill="white"/>
+<line x1="648.0" y1="655.0" x2="670.0" y2="637.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="648.0" y1="671.0" x2="670.0" y2="653.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="648.0" y1="687.0" x2="670.0" y2="669.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="631.0" y1="684.0" x2="631.0" y2="650.0" stroke="#d9730d" stroke-width="2.5"/>
+<polygon points="631.0,640.0 635.5,650.0 626.5,650.0" stroke="none" stroke-width="1.5" fill="#d9730d" fill-opacity="1"/>
+<text x="621.0" y="666.0" font-size="12" fill="#d9730d" text-anchor="end">ω3</text>
+<rect x="789.0" y="634.0" width="28.0" height="56.0" rx="3" stroke="#1f2328" stroke-width="1.5" fill="white"/>
+<line x1="792.0" y1="637.0" x2="814.0" y2="655.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="792.0" y1="653.0" x2="814.0" y2="671.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="792.0" y1="669.0" x2="814.0" y2="687.0" stroke="#1f2328" stroke-width="2.5"/>
+<line x1="831.0" y1="640.0" x2="831.0" y2="674.0" stroke="#d9730d" stroke-width="2.5"/>
+<polygon points="831.0,684.0 826.5,674.0 835.5,674.0" stroke="none" stroke-width="1.5" fill="#d9730d" fill-opacity="1"/>
+<text x="841.0" y="666.0" font-size="12" fill="#d9730d" text-anchor="start">ω4</text>
+<line x1="771.0" y1="610.0" x2="701.0" y2="610.0" stroke="#1a7f37" stroke-width="5"/>
+<polygon points="686.0,610.0 701.0,603.2 701.0,616.8" stroke="none" stroke-width="1.5" fill="#1a7f37" fill-opacity="1"/>
+<text x="731.0" y="596.0" font-size="13" fill="#1a7f37" text-anchor="middle" font-weight="bold">vy &gt; 0</text></svg>
