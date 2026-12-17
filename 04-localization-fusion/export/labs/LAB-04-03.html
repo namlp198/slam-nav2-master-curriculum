@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-04-03 — Định vị LiDAR theo bản đồ có sẵn (AMCL 2D và NDT/GICP 3D); đo hội tụ từ tư thế khởi đầu sai</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-04-03--định-vị-lidar-theo-bản-đồ-có-sẵn-amcl-2d-và-ndtgicp-3d-đo-hội-tụ-từ-tư-thế-khởi-đầu-sai">LAB-04-03 — Định vị LiDAR theo bản đồ có sẵn (AMCL 2D và NDT/GICP 3D); đo hội tụ từ tư thế khởi đầu sai</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/4.1-co-ban-ve-dinh-vi.html">4.1</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.2-loc-bayes.html">1.2</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.7-scan-matching.html">1.7</a>, <a href="../../../03-nav2/export/labs/LAB-03-03.html">LAB-03-03</a> · <strong>Thời lượng:</strong> 8–12 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>mcl.py</code>, 14 test, thế giới <code>sim_world.py</code>) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Phần <strong>AMCL/NDT/GICP thật trên ROS 2</strong> (bước 5–8) chưa được tác giả chạy thử; gói và tham số là điểm xuất phát, <strong>xác minh theo bản</strong>.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Chạy định vị trên bản đồ có sẵn (cả <code>AMCL</code> 2D và một bộ định vị NDT/GICP 3D trên bản đồ đám mây điểm thu từ M02); đo bán kính miền hội tụ và thời gian hội tụ khi cố tình đặt sai tư thế khởi tạo (<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x000B1;</mi><mn>1.5</mn><mtext>&#x000A0;m</mtext><mo>&#x0002C;</mo><mi>&#x000B1;</mi><msup><mn>25</mn><mo>&#x02218;</mo></msup></mrow></math></span>) <em>(tích lũy vào Dự án P08)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Tự cài một <strong>bộ lọc hạt (MCL)</strong> nhỏ trên bản đồ đoạn thẳng: mô hình chuyển động xoay–tịnh tiến–xoay, likelihood theo tia, lấy mẫu lại có hệ thống, <code>N_eff</code>, ước lượng trung bình vòng và đo độ phân tán. Dùng nó để <strong>đo</strong> hội tụ từ tư thế khởi đầu sai (Gauss) và từ phân bố đều (định vị toàn cục), nhận ra hội tụ sai do đối xứng; sau đó lặp lại phép đo với AMCL 2D và một phương pháp NDT/GICP 3D trên ROS 2 và so sánh tỉ lệ hội tụ, thời gian, độ chính xác.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền (quyết định mô hình chuyển động và <code>α</code>)</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>ROS 2 / AMCL / NDT-GICP</td>
+<td><em>ghim phiên bản; gói 3D (ví dụ định vị theo bản đồ PCD)</em></td>
+</tr>
+<tr>
+<td>Bản đồ</td>
+<td><em>2D lưới và PCD 3D từ M02</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: Python. Phần ROS 2: bản đồ 2D (LAB-02-03) và PCD (LAB-02-04…), bag có ground truth hoặc mô phỏng. Lưu ý thời gian: phần Python dùng ray casting thuần nên 300 hạt × 40 bước mất vài giây.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">04</span>-localization-fusion/implementations/lab-04-03<span class="w">   </span><span class="c1"># sim_world.py (cho sẵn), test_mcl.py (đặc tả); bạn viết mcl.py</span>
+python3<span class="w"> </span>test_mcl.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-04-03/mcl.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_world</code>: <code>WALLS</code> (phòng 12×8 m với vách và cột), <code>BEAMS</code> (16 tia), <code>scan_at(pose, sigma, rng)</code>, <code>trajectory(n)</code> → tư thế thật và chuyển động <code>(rot1, trans, rot2)</code>. Dữ liệu thật: bản đồ và bag có <code>/scan</code> hoặc <code>/points</code>, <code>/odom</code>, ground truth.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Thành phần.</strong> <code>expected_scan(pose)</code> bằng <code>ray_segment</code>; <code>scan_likelihood(measured, expected, sigma, z_rand)</code> (hỗn hợp Gauss + ngẫu nhiên, tổng log); <code>systematic_resample(weights, rng)</code>; <code>n_eff(weights)</code>. Kiểm: tại <code>(2, 2, 0)</code> các tia 0°, 90°, 180°, 270° cho <code>2.0, 6.0, 2.0, 2.0</code>; <code>N_eff([0.25]×4) = 4</code>.</p>
+<p><strong>Bước 2 — Bộ lọc.</strong> <code>MCL(n, rng)</code>: <code>init_gaussian</code>, <code>init_uniform</code>; <code>predict(rot1, trans, rot2, a)</code> (nhiễu <code>α₁…α₄</code>); <code>weight(measured, sigma, temper)</code> — <em>làm phẳng log-likelihood</em> (<code>temper &lt; 1</code>) vì các tia không độc lập; <code>resample(thresh)</code> khi <code>N_eff &lt; thresh·N</code>; <code>estimate()</code> (trung bình có trọng số, <strong>trung bình vòng</strong> cho yaw); <code>spread()</code>; <code>converged()</code>.</p>
+<p><strong>Bước 3 — Hội tụ từ tư thế sai.</strong> Khởi tạo Gauss lệch <code>(+0.5 m, −0.4 m, +0.3 rad)</code>, <code>σ = 0.25 m / 0.1 rad</code>, 300 hạt: sau 39 bước sai số &lt; 0.45 m và &lt; 0.12 rad (hai seed). Ghi: thời gian tới hội tụ (số bước), độ tự tin quá mức (<code>σ_pos</code> báo cáo / sai số thật).</p>
+<p><strong>Bước 4 — Định vị toàn cục và đối xứng.</strong> Khởi tạo đều (400–600 hạt); đo tỉ lệ hội tụ đúng trên ≥ 20 seed; ghi các trường hợp hội tụ sai (lệch lớn, spread nhỏ). Thử bỏ <code>temper</code> (=1.0) và đổi số tia: mô tả hiện tượng <strong>suy biến hạt</strong>. Đề xuất cách giảm (thêm tia, thêm chuyển động, mốc, GNSS).</p>
+<p><strong>Bước 5 — Độ nhạy.</strong> Quét <code>N ∈ {100, 300, 1000}</code>, <code>α</code> (×0.25, ×1, ×4), <code>σ</code> mô hình cảm biến, <code>temper</code>: bảng (tỉ lệ hội tụ, sai số, thời gian chạy). Chọn cấu hình; liên hệ với tham số AMCL (<code>min/max_particles</code>, <code>alpha*</code>, <code>sigma_hit</code>, <code>laser_max_range</code>).</p>
+<p><strong>Bước 6 — AMCL 2D trên ROS 2.</strong> Chạy theo LAB-03-03 với ≥ 5 độ lệch khởi tạo (0, 0.3 m/10°, 1 m/30°, 2 m/90°, sai hoàn toàn); lặp ≥ 10 lần mỗi độ lệch; định nghĩa hội tụ (ví dụ sai số &lt; 0.15 m và 5° trong 2 s liên tiếp); đo tỉ lệ hội tụ (Wilson, LAB-03-05), thời gian, sai số ổn định. So với MCL của bạn ở bước 3–4.</p>
+<p><strong>Bước 7 — NDT/GICP 3D theo bản đồ PCD.</strong> Chọn một gói định vị theo bản đồ point cloud; khởi tạo từ <code>/initialpose</code> lệch như trên; đo <strong>vùng hội tụ</strong> (độ lệch lớn nhất mà vẫn hội tụ đúng: quét <code>{0.2, 0.5, 1, 2, 4} m × {5°, 15°, 30°, 60°}</code>), thời gian mỗi bước, CPU, sai số. Xác định khởi tạo cần gần tới đâu và nối với bài 4.1 mục 4.4.</p>
+<p><strong>Bước 8 — Chỉ số tin cậy.</strong> Với cả hai phương pháp: ghi <code>σ</code> báo cáo, <code>N_eff</code>/<code>fitness</code>, so với sai số thật; kiểm tra <strong>chỉ số nào báo trước hội tụ sai</strong> (ví dụ fitness giảm, <code>N_eff</code> thấp kéo dài). Kết luận đề xuất cho bộ giám sát LAB-04-08.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_mcl.py</code> → <code>OK</code> (14 test).</li>
+<li>Bảng hội tụ vs độ lệch cho MCL tự viết, AMCL, NDT/GICP; vùng hội tụ của scan matching 3D.</li>
+<li>Danh sách chỉ số tin cậy đã kiểm chứng có/không báo trước hội tụ sai.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_mcl.py</code></td>
+<td>14/14</td>
+<td></td>
+</tr>
+<tr>
+<td>MCL từ độ lệch nhỏ</td>
+<td>Bước 3</td>
+<td>sai số &lt; 0.45 m, &lt; 0.12 rad</td>
+<td></td>
+</tr>
+<tr>
+<td>Hội tụ toàn cục MCL</td>
+<td>Bước 4, ≥ 20 seed</td>
+<td>báo cáo tỉ lệ + Wilson</td>
+<td></td>
+</tr>
+<tr>
+<td>AMCL hội tụ (≤ 0.3 m/10°)</td>
+<td>Bước 6</td>
+<td>≥ 90 %</td>
+<td></td>
+</tr>
+<tr>
+<td>Vùng hội tụ NDT/GICP</td>
+<td>Bước 7</td>
+<td>bảng quét có biên</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ tự tin quá mức</td>
+<td>Bước 3, 8</td>
+<td>tỉ số σ/sai số báo cáo</td>
+<td></td>
+</tr>
+<tr>
+<td>Chỉ số báo trước hội tụ sai</td>
+<td>Bước 8</td>
+<td>≥ 1 chỉ số có bằng chứng</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mọi hạt cùng một điểm sau 1 bước</td>
+<td>Likelihood quá nhọn</td>
+<td>Tăng <code>σ</code>; làm phẳng; giảm số tia</td>
+</tr>
+<tr>
+<td>Hạt trôi, không hội tụ</td>
+<td><code>α</code> quá nhỏ; mô hình chuyển động sai dấu</td>
+<td>Tăng <code>α</code>; kiểm tra <code>predict</code> bằng test không nhiễu</td>
+</tr>
+<tr>
+<td>Yaw trung bình sai ở ±π</td>
+<td>Trung bình số học</td>
+<td>Trung bình vòng</td>
+</tr>
+<tr>
+<td>Hội tụ sai lệch 180°</td>
+<td>Phòng đối xứng; ít chuyển động</td>
+<td>Thêm chuyển động/mốc; kiểm tra nguồn ngoài</td>
+</tr>
+<tr>
+<td>Chạy rất chậm</td>
+<td>Ray casting nhiều hạt/tia</td>
+<td>Giảm hạt/tia; tiền tính bản đồ khoảng cách</td>
+</tr>
+<tr>
+<td>NDT kẹt ở chỗ cũ</td>
+<td>Khởi tạo ngoài vùng hội tụ</td>
+<td>Định vị toàn cục trước; kiểm tra degeneracy</td>
+</tr>
+<tr>
+<td>AMCL báo σ nhỏ nhưng sai</td>
+<td>Hạt suy biến, quá tự tin</td>
+<td>Dùng NIS và nhất quán chéo</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>mcl.py</code> qua test (14/14).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng/đồ thị hội tụ (bước 3–5) và nhận xét về suy biến, đối xứng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng AMCL (bước 6) và bảng vùng hội tụ NDT/GICP (bước 7).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Danh sách chỉ số tin cậy và kiểm chứng (bước 8).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: phương pháp định vị bạn khuyến nghị cho profile và cách khởi tạo.</li>
+</ul>
+
+</body>
+</html>

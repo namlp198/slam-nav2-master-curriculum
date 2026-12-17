@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-03-03 — Cấu hình bản đồ tĩnh và định vị AMCL</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-03-03--cấu-hình-bản-đồ-tĩnh-và-định-vị-amcl">LAB-03-03 — Cấu hình bản đồ tĩnh và định vị AMCL</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/3.1-kien-truc-nav2.html">3.1</a>, <a href="../lessons/3.2-costmap.html">3.2</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.2-loc-bayes.html">1.2</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">1.8</a>, <a href="../../../04-localization-fusion/export/lessons/4.1-co-ban-ve-dinh-vi.html">4.1</a>, <a href="../../../02-lidar-visual-lio/export/labs/LAB-02-03.html">LAB-02-03</a> · <strong>Thời lượng:</strong> 5–8 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> lab chạy trên ROS 2 thật và <strong>không có mã nền hay test tự động</strong> (phần hạt nhân thuật toán của bộ lọc hạt có ở LAB-01-02/04-03). Tên tham số AMCL liệt kê là điểm xuất phát từ tài liệu Nav2; <strong>xác minh bằng <code>ros2 param list /amcl</code> ở bản bạn dùng</strong>. Chưa được tác giả chạy thử.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Cấu hình <code>map_server</code> và <code>nav2_amcl</code> (hoặc chế độ định vị của <code>slam_toolbox</code>) trên bản đồ tĩnh trong nhà.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Cấu hình <strong>Map Server</strong> với bản đồ tĩnh (từ LAB-02-03 hoặc bản đồ mẫu) và <strong>AMCL</strong> (định vị Monte Carlo trên bản đồ lưới 2D), rồi <strong>đo</strong> định vị thay vì tin vào hình dạng đám hạt trên RViz: thời gian và tỉ lệ hội tụ từ tư thế khởi tạo đúng/sai, độ chính xác so với ground truth (mô phỏng), ảnh hưởng của mô hình nhiễu odometry (<code>alpha1..alpha5</code>) và mô hình cảm biến, hành vi khi bị &quot;bắt cóc&quot; (kidnapped), và tính liên tục của TF <code>map→odom</code>.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; kiểu odometry quyết định <code>robot_model_type</code> và <code>alpha*</code></em></td>
+</tr>
+<tr>
+<td>ROS 2 / Nav2 / AMCL</td>
+<td><em>ghim phiên bản</em></td>
+</tr>
+<tr>
+<td>Bản đồ</td>
+<td><em>nguồn (LAB-02-03 hoặc mẫu), độ phân giải, kích thước, ngày</em></td>
+</tr>
+<tr>
+<td>Nguồn ground truth</td>
+<td><em>mô phỏng (<code>/gazebo</code> pose thật) hoặc mocap/điểm mốc</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Mô phỏng (LAB-03-01/02) là đủ; robot thật cần LiDAR 2D, odometry và (nếu có) ground truth. Bản đồ phải khớp môi trường (bản đồ lệch làm AMCL tệ dù tham số tốt).</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>ros-jazzy-nav2-map-server<span class="w"> </span>ros-jazzy-nav2-amcl
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/curriculum/03-nav2/experiments/lab-03-03<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span><span class="nv">$_</span>
+cp<span class="w"> </span><span class="k">$(</span>ros2<span class="w"> </span>pkg<span class="w"> </span>prefix<span class="w"> </span>nav2_bringup<span class="k">)</span>/share/nav2_bringup/params/nav2_params.yaml<span class="w"> </span>./params.yaml
+<span class="c1"># file bản đồ: map.yaml + map.pgm (từ LAB-02-03 hoặc bản đồ mẫu)</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p>Bản đồ lưới <code>map.yaml</code> (trường <code>image</code>, <code>resolution</code>, <code>origin</code>, <code>negate</code>, <code>occupied_thresh</code>, <code>free_thresh</code>), bag hoặc mô phỏng có <code>/scan</code>, <code>/odom</code>, <code>/tf</code>. Nếu có ground truth, ghi <code>/ground_truth_pose</code> (hoặc tương đương) để tính sai số.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đọc và kiểm tra bản đồ.</strong> Mở <code>map.yaml</code>: giải thích từng trường và nối với bài 1.8 (log-odds → ba mức). Kiểm tra kích thước thật bằng <code>resolution × pixel</code> và <code>origin</code> (đối chiếu hai điểm đo thực). Ghi những vùng bản đồ &quot;đáng ngờ&quot; (cửa, đồ vật di động, kính).</p>
+<p><strong>Bước 2 — Khởi chạy Map Server + AMCL.</strong></p>
+<pre><code>ros2<span class="w"> </span>launch<span class="w"> </span>nav2_bringup<span class="w"> </span>localization_launch.py<span class="w"> </span>map:<span class="o">=</span>./map.yaml<span class="w"> </span>params_file:<span class="o">=</span>./params.yaml<span class="w"> </span>use_sim_time:<span class="o">=</span>True
+</code></pre>
+<p>(xác minh tên launch file/đối số ở bản bạn). Kiểm tra: <code>ros2 lifecycle get /map_server</code>, <code>/amcl</code>; <code>ros2 topic info -v /map</code> (QoS transient local); <code>ros2 topic echo /amcl_pose --once</code>; TF <code>map→odom</code> do AMCL phát và <code>odom→base_link</code> do mô phỏng/driver.</p>
+<p><strong>Bước 3 — Tham số AMCL (điểm xuất phát, xác minh tên).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nhóm</th>
+<th>Tham số</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mô hình chuyển động</td>
+<td><code>robot_model_type</code> (<code>nav2_amcl::DifferentialMotionModel</code>/<code>OmniMotionModel</code>), <code>alpha1…alpha5</code></td>
+<td>Nhiễu odometry: quay↔quay, quay↔tịnh tiến, tịnh tiến↔tịnh tiến, tịnh tiến↔quay (và ngang cho omni)</td>
+</tr>
+<tr>
+<td>Hạt</td>
+<td><code>min_particles</code>, <code>max_particles</code>, <code>pf_err</code>, <code>pf_z</code>, <code>resample_interval</code></td>
+<td>Số hạt thích nghi (KLD), tần số lấy mẫu lại</td>
+</tr>
+<tr>
+<td>Cập nhật</td>
+<td><code>update_min_d</code>, <code>update_min_a</code></td>
+<td>Chỉ cập nhật khi đi/quay đủ</td>
+</tr>
+<tr>
+<td>Cảm biến</td>
+<td><code>laser_model_type</code> (<code>likelihood_field</code>, <code>beam</code>, <code>likelihood_field_prob</code>), <code>z_hit</code>, <code>z_rand</code>, <code>z_short</code>, <code>z_max</code>, <code>sigma_hit</code>, <code>max_beams</code>, <code>laser_max_range</code>, <code>laser_min_range</code></td>
+<td>Mô hình đo</td>
+</tr>
+<tr>
+<td>Phục hồi</td>
+<td><code>recovery_alpha_slow</code>, <code>recovery_alpha_fast</code></td>
+<td>Thêm hạt ngẫu nhiên khi trọng số trung bình giảm</td>
+</tr>
+<tr>
+<td>Khung</td>
+<td><code>base_frame_id</code>, <code>odom_frame_id</code>, <code>global_frame_id</code>, <code>scan_topic</code>, <code>tf_broadcast</code>, <code>transform_tolerance</code></td>
+<td>Frame/TF</td>
+</tr>
+<tr>
+<td>Khởi tạo</td>
+<td><code>set_initial_pose</code>, <code>initial_pose.{x,y,z,yaw}</code></td>
+<td>Tư thế đầu</td>
+</tr>
+</tbody>
+</table>
+<p>Nối từng tham số với bài 1.2/4.1 (mô hình chuyển động mẫu hạt, likelihood field, KLD-sampling).</p>
+<p><strong>Bước 4 — Hội tụ từ tư thế khởi tạo.</strong> Với 3 điểm xuất phát khác nhau × 5 độ lệch khởi tạo (0, 0.3 m/10°, 1 m/30°, 2 m/90°, sai hoàn toàn): đặt <code>2D Pose Estimate</code>/<code>initialpose</code>, di chuyển robot theo đường cố định (hoặc quay tại chỗ), và ghi theo thời gian sai số vị trí/hướng so với ground truth và độ phân tán hạt (hiệp phương sai <code>/amcl_pose</code>). Định nghĩa <strong>hội tụ</strong> (ví dụ sai số &lt; 0.15 m và 5° trong 2 s liên tiếp) và đo: tỉ lệ hội tụ, thời gian/quãng đi tới hội tụ, thất bại (hội tụ sai: &quot;false convergence&quot; vào đối xứng).</p>
+<p><strong>Bước 5 — Độ chính xác ổn định.</strong> Sau hội tụ, chạy ≥ 5 vòng đường cố định; báo cáo sai số vị trí/hướng (trung vị, p95, max) và hiệp phương sai AMCL; so sánh hiệp phương sai báo cáo với sai số thật (AMCL thường <strong>quá tự tin</strong>; ghi hệ số) — liên quan tới M04 (chỉ số tin cậy).</p>
+<p><strong>Bước 6 — Độ nhạy tham số.</strong> Quét <strong>một</strong> tham số mỗi lần: <code>alpha1..4</code> (×0.25, ×1, ×4), <code>max_particles</code> (500, 2000, 5000), <code>laser_model_type</code>, <code>sigma_hit</code>, <code>update_min_d/a</code>. Với mỗi cấu hình ghi: tỉ lệ hội tụ (bước 4 tối giản), sai số ổn định, CPU. Chọn cấu hình cho profile; giải thích (ví dụ P-SS cần <code>alpha</code> lớn hơn vì trượt).</p>
+<p><strong>Bước 7 — Kidnapped robot và đối xứng.</strong> (a) Dịch chuyển robot đột ngột (mô phỏng: <code>set_entity_state</code>; thật: nhấc đặt) 3–5 m và quan sát AMCL: có tự phục hồi không; vai trò <code>recovery_alpha_*</code>; thời gian phục hồi. (b) Đặt robot trong hành lang đối xứng/ nhiều phòng giống nhau: ghi hiện tượng hội tụ sai. (c) Đề xuất biện pháp (dùng GNSS/mốc, tái khởi tạo toàn cục <code>/reinitialize_global_localization</code>, cảnh báo hiệp phương sai) cho M04.</p>
+<p><strong>Bước 8 — TF và tính liên tục.</strong> Ghi <code>map→odom</code> theo thời gian: độ lớn và tần số nhảy; khẳng định <code>odom→base_link</code> liên tục (bài 3.1 mục 4.6, LAB-04-06). Với Nav2, ghi thay đổi <code>map→odom</code> có làm controller giật không.</p>
+<p><strong>Bước 9 — Tích hợp với điều hướng.</strong> Chạy một goal khi AMCL chưa hội tụ và khi đã hội tụ: so kết quả. Đề xuất điều kiện chặn goal khi hiệp phương sai lớn (nút BT điều kiện, bài 3.6).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>AMCL hội tụ đáng tin cậy từ độ lệch nhỏ–vừa; thất bại ở độ lệch lớn/ đối xứng được ghi nhận có chứng cứ.</li>
+<li>Bảng tham số ↔ hành vi; cấu hình được chọn có lý do.</li>
+<li>Biết AMCL quá tự tin ở mức nào, và có đề xuất giám sát cho M04.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hội tụ từ độ lệch ≤ 0.3 m/10°</td>
+<td>Bước 4, ≥ 5 lần</td>
+<td>≥ 90 %</td>
+<td></td>
+</tr>
+<tr>
+<td>Hội tụ từ độ lệch 1 m/30°</td>
+<td>Bước 4</td>
+<td>báo cáo (Wilson)</td>
+<td></td>
+</tr>
+<tr>
+<td>Thời gian tới hội tụ (trung vị)</td>
+<td>Bước 4</td>
+<td>báo cáo</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số vị trí ổn định (p95)</td>
+<td>Bước 5</td>
+<td>&lt; 0.15 m (mô phỏng; báo cáo thật)</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số hướng ổn định (p95)</td>
+<td>Bước 5</td>
+<td>&lt; 5°</td>
+<td></td>
+</tr>
+<tr>
+<td>Tỉ số sai số/σ báo cáo</td>
+<td>Bước 5</td>
+<td>báo cáo (độ tự tin quá mức)</td>
+<td></td>
+</tr>
+<tr>
+<td>Phục hồi sau kidnapped</td>
+<td>Bước 7a</td>
+<td>báo cáo thời gian/tỉ lệ</td>
+<td></td>
+</tr>
+<tr>
+<td><code>map→odom</code> liên tục hợp lý</td>
+<td>Bước 8</td>
+<td>nhảy &lt; ngưỡng bạn đặt; ghi tần số</td>
+<td></td>
+</tr>
+<tr>
+<td>CPU AMCL</td>
+<td>Bước 6</td>
+<td>báo cáo mỗi cấu hình</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hạt trôi/không hội tụ</td>
+<td>Odometry nhiễu sai (<code>alpha</code> quá nhỏ); bản đồ lệch; <code>scan</code> đảo</td>
+<td>Tăng <code>alpha</code>; kiểm tra khung <code>scan_topic</code>; kiểm tra bản đồ</td>
+</tr>
+<tr>
+<td>AMCL &quot;nhảy&quot; giữa hai chỗ</td>
+<td>Môi trường đối xứng</td>
+<td>Thêm mốc, hướng đi; tăng <code>max_particles</code></td>
+</tr>
+<tr>
+<td>Không có <code>map→odom</code></td>
+<td>Chưa đặt tư thế khởi tạo; <code>set_initial_pose: false</code></td>
+<td>Đặt tư thế; kiểm tra log</td>
+</tr>
+<tr>
+<td>Cảnh báo <code>Failed to transform initial pose</code></td>
+<td>TF chưa sẵn sàng; <code>use_sim_time</code></td>
+<td>Đợi; kiểm tra thời gian mô phỏng</td>
+</tr>
+<tr>
+<td>Lệch hệ thống một hướng</td>
+<td>Odometry yaw/hệ số bánh sai; tọa độ bản đồ</td>
+<td>Hiệu chuẩn odometry (LAB-04-01); kiểm tra <code>origin</code></td>
+</tr>
+<tr>
+<td>Hiệp phương sai quá nhỏ nhưng sai lớn</td>
+<td>AMCL quá tự tin</td>
+<td>Dùng sai số đo được; không tin hiệp phương sai thô</td>
+</tr>
+<tr>
+<td>CPU cao</td>
+<td><code>max_particles</code> lớn, <code>max_beams</code> lớn</td>
+<td>Giảm; đo (T2)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>map.yaml/.pgm</code>, <code>params.yaml</code> (khối <code>amcl</code>, <code>map_server</code>) ghim phiên bản.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng hội tụ (bước 4), độ chính xác ổn định (bước 5), độ nhạy tham số (bước 6).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú kidnapped/đối xứng và đề xuất giám sát (bước 7).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đồ thị <code>map→odom</code> theo thời gian (bước 8) và kết luận tích hợp (bước 9).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: tham số AMCL của bạn và lý do; điều kiện chặn goal khi định vị kém.</li>
+</ul>
+
+</body>
+</html>

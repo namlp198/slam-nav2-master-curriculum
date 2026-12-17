@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 0.4 — Mô hình chuyển động robot</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-04--mô-hình-chuyển-động-robot">Bài 0.4 — Mô hình chuyển động robot</h1>
+<blockquote>
+<p><strong>Module:</strong> M00 · <strong>Thời lượng gợi ý:</strong> 7–9 giờ (đọc 2 giờ, tự dẫn xuất 2 giờ, LAB-00-03 3–4 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 0.4 · <strong>Bài trước:</strong> <a href="0.2-hinh-hoc-3d-va-nhom-lie-gioi-thieu.html">0.2</a>, <a href="0.3-xac-suat-va-uoc-luong.html">0.3</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-00-03.html">LAB-00-03 [P]</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Nav2 xuất ra lệnh vận tốc thân <code>(vx, vy, wz)</code>; động cơ nhận tốc độ bánh hoặc góc lái. Ngược lại, encoder cho ta tốc độ bánh, còn bộ định vị cần <strong>chuyển động của thân</strong>. Mô hình chuyển động (kinematic model) là phép dịch hai chiều này. Nó quyết định:</p>
+<ol>
+<li>Robot có <strong>thực hiện được</strong> lệnh của planner hay không (quay tại chỗ, đi ngang, bán kính quay tối thiểu).</li>
+<li>Odometry tính ra <strong>tốt đến đâu</strong> và nên gán covariance bao nhiêu (bài 0.3).</li>
+<li>Planner/controller nào phù hợp (M03): DiffDrive, Omni, Ackermann/Hybrid-A*.</li>
+</ol>
+<p>Mô hình sai ⇒ robot đi lệch, odometry trôi nhanh, lọc phân kỳ, và không có tham số Nav2 nào bù được. Bài này xây mô hình cho cả năm Platform Profile và dạy cách đặc trưng hóa sai số.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết động học thuận/nghịch của bánh vi sai, skid-steer (có hệ số hiệu chỉnh), Ackermann (bicycle), mecanum/omni.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích vì sao robot chân được coi là đế holonomic phẳng và ranh giới trách nhiệm với bộ điều khiển locomotion.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tích phân odometry (dead reckoning) bằng phương pháp Euler và phương pháp cung tròn chính xác; nêu khi nào khác nhau đáng kể.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt sai số <strong>hệ thống</strong> và <strong>ngẫu nhiên</strong>; kể tên các nguồn của từng loại theo lớp robot.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất lan truyền covariance cho odometry vi sai và lập bảng mô hình covariance cho từng lớp.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thực hiện phép thử hiệu chuẩn (đi vuông UMBmark, quay tại chỗ) và rút ra hệ số hiệu chỉnh.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn lệnh/giới hạn trong Platform Profile (<code>limits</code>, <code>min_turn_radius</code>) nhất quán với mô hình.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.2 (SE(2)/SE(3), frame), bài 0.3 (lan truyền covariance, Jacobian).</li>
+<li>Kiến thức phổ thông về chuyển động tròn.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học">4. Giải thích toán học</h2>
+<h3 id="41-ký-hiệu-và-trạng-thái-phẳng">4.1 Ký hiệu và trạng thái phẳng</h3>
+<p>Tư thế phẳng <code>x = (x, y, θ)ᵀ ∈ SE(2)</code> trong frame <code>odom</code>. Vận tốc thân <code>(vx, vy, wz)</code> trong frame <code>base_link</code> (x tiến, y trái). Quan hệ với đạo hàm tư thế:</p>
+<pre><code>ẋ = vx cos θ − vy sin θ
+ẏ = vx sin θ + vy cos θ
+θ̇ = wz
+</code></pre>
+<p>Đây là chỗ mọi mô hình bên dưới gặp nhau; chúng khác nhau ở <strong>những <code>(vx, vy, wz)</code> nào đạt được</strong> và <strong>tính chúng từ bánh thế nào</strong>.</p>
+<h3 id="42-bánh-vi-sai-p-dd">4.2 Bánh vi sai (P-DD)</h3>
+<p>Hai bánh bán kính <code>r</code>, cách nhau <code>b</code> (track width), tốc độ góc <code>ω_L, ω_R</code>. Vận tốc dài bánh <code>v_L = rω_L</code>, <code>v_R = rω_R</code>.</p>
+<pre><code>vx = (v_R + v_L) / 2         wz = (v_R − v_L) / b         vy = 0
+Ngược lại:  v_R = vx + wz·b/2,    v_L = vx − wz·b/2
+</code></pre>
+<p><strong>Ràng buộc non-holonomic</strong>: <code>vy = 0</code> (không lăn ngang) ⇒ <code>ẋ sin θ − ẏ cos θ = 0</code>. Robot có thể tới mọi tư thế nhưng không đi thẳng ngang; muốn dịch ngang phải &quot;đỗ song song&quot;. Quay tại chỗ (<code>vx = 0</code>, <code>wz ≠ 0</code>) khả thi.</p>
+<p>Tâm quay tức thời (ICR) nằm trên trục bánh cách tâm <code>R = vx / wz</code>. Hai bánh quay ngược nhau ⇒ <code>R = 0</code>.</p>
+<h3 id="43-tích-phân-odometry-dead-reckoning">4.3 Tích phân odometry (dead reckoning)</h3>
+<p>Cho khoảng <code>Δt</code>, từ encoder có quãng đường bánh <code>Δs_R, Δs_L</code>:</p>
+<pre><code>Δs = (Δs_R + Δs_L)/2,         Δθ = (Δs_R − Δs_L)/b
+</code></pre>
+<p><strong>Phương pháp Euler (điểm đầu):</strong></p>
+<pre><code>x ← x + Δs cos θ,    y ← y + Δs sin θ,    θ ← θ + Δθ
+</code></pre>
+<p><strong>Phương pháp điểm giữa (midpoint, thường dùng trong thực tế):</strong></p>
+<pre><code>x ← x + Δs cos(θ + Δθ/2),    y ← y + Δs sin(θ + Δθ/2),    θ ← θ + Δθ
+</code></pre>
+<p><strong>Cung tròn chính xác</strong> (khi <code>wz ≠ 0</code> không đổi trong bước): với <code>v = Δs/Δt</code>, <code>w = Δθ/Δt</code></p>
+<pre><code>x ← x + (v/w)[ sin(θ + wΔt) − sin θ ]
+y ← y − (v/w)[ cos(θ + wΔt) − cos θ ]
+</code></pre>
+<p><strong>Ví dụ số.</strong> <code>v = 0.5 m/s</code>, <code>w = 0.5 rad/s</code>, <code>Δt = 1 s</code> từ gốc <code>θ = 0</code>. Cung chính xác (bán kính 1 m): <code>x = 1·sin 0.5 = 0.4794</code>, <code>y = −1·(cos 0.5 − 1) = 0.1224</code>. Euler điểm đầu: <code>(0.5, 0)</code>, sai <code>0.12 m</code> theo <code>y</code> chỉ sau 1 bước. Midpoint: <code>(0.5·cos 0.25, 0.5·sin 0.25) = (0.4845, 0.1237)</code>, sai ~<code>0.006 m</code>. Với <code>Δt</code> nhỏ (≤ 20 ms) khác biệt giảm theo <code>Δt²</code> (midpoint) so với <code>Δt</code> (Euler). Quy tắc: <strong>dùng midpoint hoặc cung tròn; chỉ dùng Euler khi <code>Δt</code> rất nhỏ</strong>.</p>
+<blockquote>
+<p>Ghi chú SE(2): cung tròn chính xác chính là <code>Exp</code> của vận tốc trên SE(2) (bài 0.2, mục 4.6): <code>T ← T · Exp(ξΔt)</code> với <code>ξ = (vx, vy, wz)</code>. Khi <code>wz → 0</code> phải chuyển sang xấp xỉ khai triển Taylor để tránh chia cho 0.</p>
+</blockquote>
+<h3 id="44-skid-steer-và-xích-p-ss">4.4 Skid-steer và xích (P-SS)</h3>
+<p>Bánh/xích bên trái và phải quay cùng tốc độ trong mỗi bên nhưng <strong>bị ép trượt</strong> khi rẽ. Mô hình lý tưởng giống vi sai nhưng track width <strong>hiệu dụng</strong> lớn hơn:</p>
+<pre><code>wz = (v_R − v_L) / b_eff,       b_eff = χ · b        (χ ≥ 1, đo thực nghiệm)
+</code></pre>
+<p><code>χ</code> phụ thuộc mặt đường, tải, tốc độ; thường 1.1–2.5 và đổi theo địa hình. Mô hình đầy đủ hơn (Mandow, Martínez) dùng ICR của hai bên, nằm lệch khỏi trục bánh:</p>
+<pre><code>Trong frame thân: ICR_L = (x_L, y_L),   ICR_R = (x_R, y_R),   ICR_V = (x_V, y_V)
+</code></pre>
+<p>Khi robot rẽ, có <strong>trượt ngang</strong> <code>vy ≠ 0</code> (nhỏ nhưng khó đo từ encoder), và ICR thân <code>y_V = −vx / wz</code> lệch khỏi 0 cho thấy robot &quot;trôi&quot; ra ngoài đường cong. Hệ quả thực tế:</p>
+<ul>
+<li>Odometry <strong>yaw từ encoder không đáng tin</strong> (sai số tăng theo lượng quay). Cần IMU/gyro làm nguồn yaw chính.</li>
+<li>Quãng đường tính được tốt hơn yaw, nên fusion thường lấy <code>vx</code> từ encoder và <code>wz</code> từ gyro.</li>
+<li>Quay tại chỗ tốn mô-men và làm mòn mặt đường/xích: planner nên hạn chế quay gắt (M03).</li>
+</ul>
+<h3 id="45-ackermann--bicycle-p-ak">4.5 Ackermann / bicycle (P-AK)</h3>
+<p>Xe có khoảng cách trục <code>L</code>, bánh trước lái góc <code>δ</code>. Điểm tham chiếu chọn ở <strong>trục sau</strong> (điều này quan trọng cho <code>base_link</code>):</p>
+<pre><code>ẋ = v cos θ        ẏ = v sin θ        θ̇ = (v / L) tan δ
+Bán kính quay:    R = L / tan δ        Bán kính tối thiểu:  R_min = L / tan δ_max
+</code></pre>
+<p><strong>Ví dụ.</strong> <code>L = 0.6 m</code>, <code>δ_max = 30°</code> ⇒ <code>R_min = 0.6 / 0.5774 = 1.04 m</code>. Mọi đường đi có độ cong <code>κ = tan δ / L ≤ 1/R_min = 0.96 m⁻¹</code>. Tại <code>v</code> cố định, <code>wz_max = v / R_min</code>.</p>
+<ul>
+<li>Không quay tại chỗ; muốn đổi hướng cần thao tác nhiều điểm (K-turn) hoặc lùi. Planner phải <strong>biết</strong> <code>R_min</code> (Hybrid-A*, State Lattice trong M03). Nếu dùng planner 2D thẳng (NavFn/Theta*), sẽ sinh đường đi mà xe không bám được.</li>
+<li>Mô hình bicycle giả định hai bánh trước cùng góc. Xe thật có hình học Ackermann: bánh trong lái nhiều hơn bánh ngoài: <code>cot δ_o − cot δ_i = W / L</code> (<code>W</code> = track). Với robot chậm, bicycle thường đủ.</li>
+<li>Ở tốc độ cao, trượt bánh làm mô hình động học kém: cần mô hình động lực học (ngoài phạm vi).</li>
+<li>Nếu lệnh là <code>(vx, wz)</code>, góc lái: <code>δ = atan(L wz / vx)</code>. Khi <code>vx → 0</code> thì <code>δ</code> vô định: cần xử lý riêng (giữ góc lái, hoặc từ chối lệnh).</li>
+</ul>
+<h3 id="46-mecanum-và-omni-p-om">4.6 Mecanum và omni (P-OM)</h3>
+<p>Robot mecanum 4 bánh với bán kính <code>r</code>, nửa khoảng cách <code>l_x</code> (dọc), <code>l_y</code> (ngang). Kí hiệu <code>ω₁..ω₄</code> = trước-trái, trước-phải, sau-trái, sau-phải. Với cấu hình con lăn 45° tiêu chuẩn (chữ X khi nhìn từ trên):</p>
+<pre><code>vx =  (r/4)(  ω₁ + ω₂ + ω₃ + ω₄ )
+vy =  (r/4)( −ω₁ + ω₂ + ω₃ − ω₄ )
+wz =  (r/(4(l_x + l_y)))( −ω₁ + ω₂ − ω₃ + ω₄ )
+</code></pre>
+<p>Dấu phụ thuộc hướng con lăn và chiều quay; <strong>hãy xác minh bằng thí nghiệm</strong> (nâng robot, quay từng bánh). Phép nghịch (Jacobian ngược) cho tốc độ từng bánh từ <code>(vx, vy, wz)</code>, 3 phương trình, 4 ẩn: dư thừa 1 bậc, tức là có một tổ hợp bánh không tạo chuyển động (gây tạo lực nội và trượt nếu bánh không đồng đều).</p>
+<ul>
+<li>Holonomic: đi ngang, đi chéo, quay độc lập. Lệnh <code>(vx, vy, wz)</code> đầy đủ; Nav2 dùng controller hỗ trợ holonomic (MPPI <code>Omni</code>, DWB với <code>vy</code>).</li>
+<li><strong>Nhược điểm</strong>: con lăn trượt, nhạy với bề mặt; <code>vy</code> kém chính xác hơn <code>vx</code> khá nhiều; gần như không dùng được ngoài trời gồ ghề. Omni 3 bánh (Kiwi) tương tự với ma trận 3×3 khả nghịch.</li>
+</ul>
+<h3 id="47-robot-chân-như-đế-holonomic-phẳng-p-lg">4.7 Robot chân như đế holonomic phẳng (P-LG)</h3>
+<p>Với quadruped, giáo trình <strong>không</strong> mô hình hóa từng chân. Lớp điều khiển locomotion (do nhà sản xuất hoặc bạn tự phát triển) nhận lệnh vận tốc thân <code>(vx, vy, wz)</code> (cộng tư thế thân và chế độ dáng đi) và lo việc bước. Với navigation, robot là một đế <strong>gần holonomic</strong>:</p>
+<ul>
+<li>giới hạn vận tốc <strong>phụ thuộc dáng đi</strong> (đi chậm/leo cầu thang/đi nhanh) và địa hình; tăng tốc bị giới hạn bởi tính ổn định;</li>
+<li>thân <strong>dao động</strong> (bobbing, nghiêng) theo chu kỳ bước, ảnh hưởng LiDAR gắn trên thân (cần bù chuyển động bằng IMU, M02);</li>
+<li>có độ trễ giữa lệnh và đáp ứng, và hành vi <strong>timeout/dừng</strong> do API quy định (cần ghi trong Platform Profile);</li>
+<li>odometry đến từ động học chân + ước lượng tiếp xúc + IMU, <strong>không</strong> phải encoder bánh: trôi khi chân trượt hoặc địa hình mềm.</li>
+</ul>
+<p>Vai trò Nav2 chỉ là sinh lệnh vận tốc trong giới hạn mà locomotion chấp nhận; Motion Command Adapter ở M03 chuyển đổi và giới hạn.</p>
+<h3 id="48-sai-số-hệ-thống-và-ngẫu-nhiên">4.8 Sai số: hệ thống và ngẫu nhiên</h3>
+<table>
+<thead>
+<tr>
+<th>Loại</th>
+<th>Đặc điểm</th>
+<th>Nguồn tiêu biểu</th>
+<th>Xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hệ thống (systematic)</td>
+<td>Lặp lại, tích lũy, có thể <strong>hiệu chuẩn</strong></td>
+<td>Hai bánh khác đường kính (<code>E_d = D_R/D_L</code>), sai track width (<code>E_b</code>), sai hệ số encoder, lệch trục</td>
+<td>Hiệu chuẩn (UMBmark), bù trong driver</td>
+</tr>
+<tr>
+<td>Ngẫu nhiên (non-systematic)</td>
+<td>Không lặp lại, <strong>mô hình hóa bằng covariance</strong></td>
+<td>Trượt, gồ ghề, va chạm, lượng tử hóa encoder, bánh caster</td>
+<td>Covariance, fusion với cảm biến khác</td>
+</tr>
+</tbody>
+</table>
+<p>Điều quan trọng: sai số hệ thống nhỏ nhưng <strong>cộng dồn</strong> thành sai số lớn. Công thức: sai lệch quãng đường hai bánh <code>Δs_R − Δs_L = ε·s</code> ⇒ sai hướng <code>Δθ = ε·s / b</code>. Ví dụ <code>ε = 1%</code>, <code>s = 100 m</code>, <code>b = 0.5 m</code> cho <code>Δθ = 2 rad</code> (≈ 115°): rất đáng kể. Sai số hướng quan trọng hơn sai số quãng đường vì nó nhân lên theo khoảng cách đã đi.</p>
+<p><strong>UMBmark (rút gọn).</strong> Điều khiển robot đi vuông cạnh 4 m theo chiều kim đồng hồ 5 vòng, rồi ngược chiều kim đồng hồ 5 vòng; đo vị trí cuối thực so với odometry. Hai cụm sai số cho phép tách <code>E_b</code> (track) và <code>E_d</code> (đường kính) và tính hệ số bù. Phiên bản đơn giản hơn: cho robot <strong>quay tại chỗ 10 vòng</strong> và đo góc thực để tìm <code>χ</code> hoặc <code>b_eff</code>; <strong>đi thẳng 10 m</strong> để tìm hệ số quãng đường.</p>
+<h3 id="49-covariance-của-odometry">4.9 Covariance của odometry</h3>
+<p>Tư thế <code>x_k = f(x_{k−1}, Δs_R, Δs_L)</code> (midpoint). Mô hình nhiễu thông dụng (Siegwart): phương sai của mỗi bánh tỉ lệ với quãng đường nó đi:</p>
+<pre><code>Σ_Δ = ⎡ k_R |Δs_R|        0       ⎤
+      ⎣      0        k_L |Δs_L|  ⎦
+</code></pre>
+<p>Lan truyền (bài 0.3, 4.6): <code>Σ_k = F_x Σ_{k−1} F_xᵀ + F_Δ Σ_Δ F_Δᵀ</code>, với <code>θ_m = θ + Δθ/2</code>:</p>
+<pre><code>F_x = ⎡ 1  0  −Δs sin θ_m ⎤        F_Δ = ⎡ ½cos θ_m − (Δs/2b) sin θ_m    ½cos θ_m + (Δs/2b) sin θ_m ⎤
+      ⎢ 0  1   Δs cos θ_m ⎥              ⎢ ½sin θ_m + (Δs/2b) cos θ_m    ½sin θ_m − (Δs/2b) cos θ_m ⎥
+      ⎣ 0  0       1      ⎦              ⎣            1/b                         −1/b                ⎦
+</code></pre>
+<p><code>k_R, k_L</code> (đơn vị m) đo bằng thực nghiệm: lặp đi lặp lại cùng một quỹ đạo <code>N ≥ 20</code> lần, tính phương sai sai số cuối, so với công thức, và chỉnh <code>k</code>. Hai đặc điểm cần nhớ:</p>
+<ul>
+<li>Bất định <strong>chỉ tăng</strong> (không có phép đo hiệu chỉnh) và tăng nhanh theo hướng <strong>ngang</strong> quỹ đạo vì sai số yaw nhân lên khoảng cách (hình &quot;quả chuối&quot;).</li>
+<li>Trong <code>nav_msgs/Odometry</code>, ma trận 6×6 thường chỉ điền các phần <code>(x, y, yaw)</code>; các thành phần không quan sát (z, roll, pitch) đặt giá trị <strong>rất lớn</strong> (ví dụ 1e6) hoặc đúng quy ước của bộ lọc.</li>
+</ul>
+<p><strong>Bảng mô hình covariance theo lớp (điểm khởi đầu, phải hiệu chuẩn):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Sai số chính</th>
+<th>Gợi ý mô hình <code>Σ</code> cho <code>(x, y, θ)</code> mỗi bước</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Trượt nhẹ, sai thông số</td>
+<td>Mô hình 4.9 với <code>k</code> nhỏ; <code>σ_θ</code> từ encoder khoảng 0.5–2°/10 m, từ gyro tốt hơn</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Trượt ngang, yaw kém</td>
+<td>`σ_θ² ∝ α₁</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Hiệu chuẩn góc lái, trượt khi rẽ gấp</td>
+<td><code>σ_δ</code> nhân với <code>v/L</code>; nhiễu hướng ∝ `</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Trượt con lăn, nhất là ngang</td>
+<td><code>σ_vy ≈ 2–5 × σ_vx</code>; covariance không đẳng hướng</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Nhiễu có màu theo nhịp bước, trôi do chân trượt</td>
+<td>Lấy từ nhà sản xuất nhưng <strong>xác minh</strong> bằng đi vòng kín; lọc thông thấp trước khi dùng</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> Nav2 controller ──► /cmd_vel (geometry_msgs/Twist hoặc TwistStamped) ──► [Motion Command Adapter] ──► driver: tốc độ bánh / góc lái / API chân
+                                                                                                      │
+ encoder / trạng thái khớp ──► [bộ odometry của driver hoặc diff_drive_controller] ──► /odom (nav_msgs/Odometry) + TF odom→base_link
+                                                                                                      │
+ IMU ──────────────────────────────────────────────────────► [EKF robot_localization] ──► /odometry/filtered
+</code></pre>
+<ul>
+<li><code>ros2_control</code> cung cấp <code>diff_drive_controller</code>, <code>mecanum_drive_controller</code>, <code>ackermann_steering_controller</code>; chúng thực hiện đúng các công thức mục 4.2–4.6 và công bố <code>/odom</code>. Các tham số <code>wheel_separation</code>, <code>wheel_radius</code>, <code>wheel_separation_multiplier</code> (chính là <code>χ</code>), <code>pose_covariance_diagonal</code>, <code>twist_covariance_diagonal</code> là nơi bạn đưa kết quả hiệu chuẩn.</li>
+<li>Chỉ <strong>một</strong> node công bố <code>odom → base_link</code> (xem bài 0.2 và 0.5).</li>
+<li>Timeout của lệnh: nếu không có <code>cmd_vel</code> trong <code>cmd_vel_timeout</code>, controller phải đưa vận tốc về 0 (an toàn, T1).</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vx = (v_R + v_L)/2</code>, <code>wz = (v_R − v_L)/b</code></td>
+<td>Động học vi sai</td>
+<td>Bánh trượt, track width sai, caster ma sát lớn</td>
+</tr>
+<tr>
+<td><code>wz = (v_R − v_L)/(χ b)</code></td>
+<td>Skid-steer hiệu dụng</td>
+<td><code>χ</code> đổi theo địa hình/tải; yaw encoder dưới chuẩn</td>
+</tr>
+<tr>
+<td><code>θ̇ = (v/L) tan δ</code>, <code>R_min = L/tan δ_max</code></td>
+<td>Bicycle</td>
+<td>Tốc độ cao (trượt), <code>δ</code> lớn, bánh không cùng góc</td>
+</tr>
+<tr>
+<td><code>vy = 0</code> (non-holonomic)</td>
+<td>Bánh vi sai/Ackermann không đi ngang</td>
+<td>Trượt ngang (skid-steer, địa hình trượt)</td>
+</tr>
+<tr>
+<td>Midpoint / cung tròn chính xác</td>
+<td>Tích phân tư thế</td>
+<td><code>Δt</code> lớn, tốc độ góc lớn, quên <code>wz → 0</code></td>
+</tr>
+<tr>
+<td>`Σ_Δ ∝</td>
+<td>Δs</td>
+<td>`</td>
+</tr>
+<tr>
+<td>Sai số hệ thống đã bù</td>
+<td>Chỉ còn nhiễu ngẫu nhiên</td>
+<td>Hiệu chuẩn cũ (đổi lốp, tải, nhiệt độ)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Lệnh</th>
+<th>Quay tại chỗ</th>
+<th>Cảm biến yaw nên tin</th>
+<th>Điểm cần chú ý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td><code>vx, wz</code></td>
+<td>Có</td>
+<td>Encoder + gyro</td>
+<td>Caster nhiễu; hiệu chuẩn <code>b</code>, <code>r</code>; sai số tăng nhanh theo hướng</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td><code>vx, wz</code></td>
+<td>Có (tốn trượt)</td>
+<td><strong>Gyro/IMU</strong></td>
+<td><code>χ</code> theo địa hình; không tin yaw encoder</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td><code>v, δ</code> hoặc <code>vx, wz</code></td>
+<td><strong>Không</strong></td>
+<td>Encoder + góc lái + IMU</td>
+<td><code>R_min</code>, lùi, điểm tham chiếu trục sau, hiệu chuẩn <code>δ</code></td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td><code>vx, vy, wz</code></td>
+<td>Có</td>
+<td>Gyro</td>
+<td><code>vy</code> kém chính xác, nhạy mặt sàn</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td><code>vx, vy, wz</code> + dáng đi</td>
+<td>Có</td>
+<td>IMU của robot + odometry chân</td>
+<td>Giới hạn theo dáng đi; thân dao động; timeout theo API</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li><strong>ros2_controllers</strong>: <code>diff_drive_controller</code> (hàm <code>update</code>/<code>odometry.cpp</code>: cách <code>update_from_velocity</code>/<code>update_open_loop</code> thực hiện midpoint/cung tròn và cách <code>wheel_separation_multiplier</code> áp dụng). Đọc thêm <code>mecanum_drive_controller</code>, <code>ackermann_steering_controller</code>.</li>
+<li><strong>Nav2</strong>: <code>nav2_regulated_pure_pursuit_controller</code>, <code>nav2_mppi_controller</code> (motion model <code>DiffDrive</code>, <code>Omni</code>, <code>Ackermann</code>): xem cách mô hình chuyển động xác định tập vận tốc khả thi; <code>nav2_smac_planner</code> (Hybrid-A* dùng bán kính quay tối thiểu).</li>
+<li><strong>robot_localization</strong>: <code>odom0_config</code> để chọn thành phần (vận tốc, yaw rate) lấy từ odometry.</li>
+<li>Ghi repo, nhánh và commit đã đọc vào ghi chú của bạn (mẫu <code>templates/source-analysis-template.md</code>).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quay tròn 360° nhưng odometry báo 330° hoặc 400°</td>
+<td><code>b</code> hoặc <code>χ</code> sai</td>
+<td>Quay 10 vòng, so với gyro/thước đo góc; chỉnh <code>wheel_separation</code> hoặc <code>multiplier</code></td>
+</tr>
+<tr>
+<td>Đi thẳng 10 m nhưng robot lệch ngang dần</td>
+<td>Hai bánh khác đường kính</td>
+<td>UMBmark; đo đường kính từng bánh; bù <code>E_d</code></td>
+</tr>
+<tr>
+<td>Quỹ đạo trong RViz xoắn ốc khi chỉ đi thẳng</td>
+<td>Dấu <code>ω_L</code>/<code>ω_R</code> hoặc trục bị đảo</td>
+<td>Nâng bánh, kiểm tra từng bánh; kiểm tra dấu encoder</td>
+</tr>
+<tr>
+<td>Skid-steer: robot rẽ ít hơn lệnh</td>
+<td><code>χ &gt; 1</code> chưa tính</td>
+<td>Đo <code>wz</code> thực bằng gyro, đặt <code>multiplier = wz_lệnh/wz_thật</code></td>
+</tr>
+<tr>
+<td>Ackermann: planner sinh đường mà xe không bám nổi</td>
+<td>Planner không biết <code>R_min</code></td>
+<td>Dùng Smac Hybrid-A* với <code>minimum_turning_radius</code> khớp thực tế</td>
+</tr>
+<tr>
+<td>Mecanum: đi ngang bị xoay</td>
+<td>Không cân bằng bốn bánh, ma sát lệch</td>
+<td>Đo <code>vy</code> thực, tăng phương sai <code>vy</code>, hiệu chuẩn hệ số từng bánh</td>
+</tr>
+<tr>
+<td>Robot chân: lệnh bị bỏ qua</td>
+<td>Vượt giới hạn dáng đi, timeout, chế độ sai</td>
+<td>Đọc phản hồi API; ghi giới hạn thật vào Platform Profile</td>
+</tr>
+<tr>
+<td>Odometry nhảy khi <code>wz ≈ 0</code></td>
+<td>Công thức cung tròn chia cho <code>w</code></td>
+<td>Dùng midpoint hoặc khai triển Taylor khi `</td>
+</tr>
+<tr>
+<td>Covariance odometry không phù hợp thực tế</td>
+<td><code>k_R, k_L</code> chưa hiệu chuẩn</td>
+<td>Lặp quỹ đạo <code>N ≥ 20</code> lần, so phân tán với <code>Σ</code> dự đoán</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Mỗi lớp robot có ràng buộc chuyển động riêng: vi sai và Ackermann non-holonomic, skid-steer có trượt (cần <code>χ</code>/gyro), mecanum/omni holonomic nhưng trượt, robot chân là đế holonomic phẳng sau lớp locomotion. Odometry tích phân vận tốc bằng midpoint hoặc cung tròn. Sai số hệ thống hiệu chuẩn được; sai số ngẫu nhiên mô hình hóa bằng covariance, lan truyền bằng Jacobian. Mô hình sai thì không tham số điều hướng nào sửa nổi.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Bánh vi sai <code>r = 0.1 m</code>, <code>b = 0.4 m</code>, <code>ω_L = 5 rad/s</code>, <code>ω_R = 7 rad/s</code>. Tính <code>vx</code>, <code>wz</code>, bán kính cung quay. Sau 2 s, vị trí chính xác và theo Euler (bước 2 s) cách nhau bao nhiêu?</li>
+<li>Robot skid-steer đo được lệnh <code>wz = 1.0 rad/s</code> nhưng gyro đo <code>0.6 rad/s</code>. Tìm <code>χ</code>. Hệ quả nếu dùng yaw encoder cho định vị?</li>
+<li>Xe Ackermann <code>L = 0.8 m</code>, <code>δ_max = 25°</code>. Tính <code>R_min</code>. Đường đi có khúc cua bán kính 0.9 m có khả thi không?</li>
+<li>Chứng minh phương trình 4.5 <code>θ̇ = (v/L) tan δ</code> từ hình học (điểm tham chiếu ở trục sau, ICR ở giao điểm vuông góc với hai trục bánh).</li>
+<li>Với mecanum, vì sao 3 phương trình, 4 ẩn là dư thừa? Chuyện gì xảy ra nếu bốn tốc độ bánh không nhất quán?</li>
+<li>Dẫn xuất <code>F_x</code> trong 4.9 bằng đạo hàm riêng của <code>x_k = x + Δs cos(θ + Δθ/2)</code>. Kiểm chứng bằng Monte Carlo (bài 0.3, mục 4.7) với <code>k = 0.01 m</code>.</li>
+<li>Robot đi 100 m thẳng với hai bánh chênh đường kính 1%, <code>b = 0.5 m</code>. Ước lượng sai số hướng và sai số ngang tích lũy. Điều này cho bạn biết gì về ưu tiên hiệu chuẩn?</li>
+<li>Giải thích với robot chân vì sao <code>base_link → lidar_link</code> có thể coi là TF tĩnh trên bánh nhưng cần chú ý khi thân dao động (liên hệ bài 0.2, M02).</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>00-foundations/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Siegwart, Nourbakhsh, Scaramuzza — <em>Introduction to Autonomous Mobile Robots</em>, chương 3 (động học) và 5 (lan truyền sai số odometry).</li>
+<li>Borenstein &amp; Feng — <em>Measurement and Correction of Systematic Odometry Errors</em> (UMBmark).</li>
+<li>Mandow et al. — <em>Experimental kinematics for wheeled skid-steer mobile robots</em> (IROS 2007).</li>
+<li>Corke — <em>Robotics, Vision and Control</em>, phần mô hình xe.</li>
+<li>Tài liệu <code>ros2_control</code>/<code>ros2_controllers</code> (diff_drive, mecanum, ackermann).</li>
+</ul>
+
+</body>
+</html>

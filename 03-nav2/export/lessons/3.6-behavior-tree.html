@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 3.6 — Behavior tree</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-36--behavior-tree">Bài 3.6 — Behavior tree</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Thời lượng gợi ý:</strong> 7–9 giờ (đọc 2 giờ, đọc/vẽ cây 2 giờ, LAB-03-06 và LAB-03-08 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 3.6 · <strong>Bài trước:</strong> <a href="3.1-kien-truc-nav2.html">3.1</a>, <a href="3.3-lap-ke-hoach-toan-cuc.html">3.3</a>, <a href="3.4-dieu-khien-cuc-bo.html">3.4</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-03-06.html">LAB-03-06</a>, <a href="../labs/LAB-03-08.html">LAB-03-08</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Điều hướng không phải một đường thẳng &quot;lập kế hoạch → đi → tới nơi&quot;. Thực tế là một chuỗi quyết định có điều kiện: <em>đường còn hợp lệ không? goal có bị đổi không? controller thất bại thì làm gì: xóa costmap trước hay quay trước? thử lại mấy lần? khi nào bỏ cuộc?</em> Viết logic này bằng chuỗi <code>if/else</code> lồng nhau trong một node thì khó đọc, khó kiểm thử và khó thay đổi theo nền tảng.</p>
+<p><strong>Behavior tree (BT)</strong> là cách biểu diễn logic điều phối thành một <strong>cây</strong> các nút nhỏ, tái sử dụng được, được đánh giá (&quot;tick&quot;) theo chu kỳ. Nav2 dùng BT làm lõi điều phối: <strong>BT Navigator</strong> nạp một file XML mô tả cây, gọi các server (Planner, Controller, Behavior, …) qua action bằng các nút lá, và quyết định phục hồi hay thất bại. Đổi hành vi điều hướng, ví dụ thêm một chuỗi phục hồi phù hợp robot Ackermann, thường chỉ là sửa một file XML chứ không phải sửa mã C++.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích ba trạng thái trả về (SUCCESS, FAILURE, RUNNING) và cách &quot;tick&quot; lan truyền trong cây.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt các nút điều khiển (Sequence, ReactiveSequence, PipelineSequence, Fallback, ReactiveFallback, RoundRobin, RecoveryNode), decorator và nút lá (điều kiện, hành động).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đọc cây điều hướng mặc định của Nav2 và mô tả từng nhánh: lập kế hoạch lại, bám đường, phục hồi.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế chuỗi phục hồi hợp lệ cho nền tảng (bỏ các hành vi không thực thi được; thêm hành vi đặc thù).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả hủy goal, preemption và cách <code>halt()</code> lan truyền xuống các action.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ước lượng thời gian xấu nhất của một cây có thử lại và đặt giới hạn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả cấu trúc của một node BT tùy chỉnh (cổng, tick, halt) và cách đăng ký.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dùng công cụ giám sát (Groot hoặc tương đương) và log để gỡ lỗi một cây.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 3.1 (hành động, server), 3.3–3.4 (planner, controller và các lỗi của chúng), khái niệm máy trạng thái hữu hạn.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-mô-hình-bt-tick-và-ba-trạng-thái">4.1 Mô hình BT: tick và ba trạng thái</h3>
+<p>Mỗi nút khi được <strong>tick</strong> trả về một trong ba giá trị:</p>
+<table>
+<thead>
+<tr>
+<th>Trạng thái</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SUCCESS</code></td>
+<td>Hoàn thành thành công</td>
+</tr>
+<tr>
+<td><code>FAILURE</code></td>
+<td>Không hoàn thành được</td>
+</tr>
+<tr>
+<td><code>RUNNING</code></td>
+<td>Đang thực hiện; tick lại ở chu kỳ sau</td>
+</tr>
+</tbody>
+</table>
+<p>Cây được tick từ gốc theo chu kỳ (Nav2: <code>bt_loop_duration</code>, ví dụ 10 ms ⇒ 100 Hz). Một nút lá <strong>hành động</strong> kéo dài (như <code>FollowPath</code>) trả <code>RUNNING</code> cho đến khi action server kết thúc. Nút điều khiển quyết định tick con nào và trả gì dựa trên kết quả của con. Khác với máy trạng thái hữu hạn, BT <strong>không</strong> có các cạnh chuyển trạng thái rải rác: mỗi nút chỉ biết con của nó. Kết quả là tính <strong>mô-đun</strong> (thay một nhánh mà không chạm các nhánh khác) và <strong>tái sử dụng</strong> (cùng một nhánh phục hồi dùng ở nhiều chỗ).</p>
+<p>Ngoài ra, mỗi nút có thể bị <strong>halt</strong> (bị ngắt khi cha quyết định bỏ nhánh đang chạy). Với nút hành động ROS, <code>halt()</code> thường <strong>hủy</strong> action đang chạy trên server (ví dụ hủy <code>FollowPath</code>), nên controller dừng phát lệnh.</p>
+<h3 id="42-các-loại-nút">4.2 Các loại nút</h3>
+<p><strong>Điều khiển (control)</strong> — nhiều con, quyết định thứ tự:</p>
+<table>
+<thead>
+<tr>
+<th>Nút</th>
+<th>Ngữ nghĩa (tóm tắt)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Sequence</code></td>
+<td>Tick con theo thứ tự; dừng và trả <code>FAILURE</code> ở con thất bại đầu tiên; <code>SUCCESS</code> nếu tất cả thành công. Nhớ con đang <code>RUNNING</code> (không tick lại con đã xong).</td>
+</tr>
+<tr>
+<td><code>ReactiveSequence</code></td>
+<td>Như Sequence nhưng <strong>mỗi tick bắt đầu lại từ con đầu</strong>: điều kiện phía trước được kiểm lại liên tục; nếu thất bại, <strong>halt</strong> các con đang chạy.</td>
+</tr>
+<tr>
+<td><code>PipelineSequence</code></td>
+<td>Như Sequence nhưng <strong>tick lại các con đã <code>SUCCESS</code>/<code>RUNNING</code> ở mỗi vòng</strong>: dùng để chạy &quot;lập kế hoạch&quot; và &quot;bám đường&quot; song song theo kiểu ống dẫn.</td>
+</tr>
+<tr>
+<td><code>Fallback</code> (Selector)</td>
+<td>Tick con theo thứ tự đến khi một con <code>SUCCESS</code>; <code>FAILURE</code> nếu tất cả thất bại.</td>
+</tr>
+<tr>
+<td><code>ReactiveFallback</code></td>
+<td>Như Fallback nhưng bắt đầu lại từ đầu mỗi tick (ưu tiên cao hơn có thể ngắt nhánh ưu tiên thấp đang chạy).</td>
+</tr>
+<tr>
+<td><code>RoundRobin</code></td>
+<td>Mỗi lần chạy thử con tiếp theo (xoay vòng): dùng cho chuỗi phục hồi leo thang.</td>
+</tr>
+<tr>
+<td><code>RecoveryNode</code></td>
+<td>Có đúng hai con: <strong>con 1</strong> (việc chính) và <strong>con 2</strong> (phục hồi). Nếu con 1 thất bại, chạy con 2; nếu con 2 thành công, thử lại con 1. Tối đa <code>number_of_retries</code> lần thử lại, hết thì <code>FAILURE</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decorator</strong> — một con, đổi hành vi: <code>Inverter</code> (đảo kết quả), <code>ForceSuccess/ForceFailure</code>, <code>RetryUntilSuccessful</code>, <code>Timeout</code>, và các decorator của Nav2 như <code>RateController</code> (giới hạn tần số tick con, ví dụ lập kế hoạch lại 1 Hz), <code>DistanceController</code> (tick con mỗi khi robot đi thêm <code>d</code> mét), <code>SpeedController</code> (tần số theo tốc độ), <code>SingleTrigger</code> (chạy một lần), <code>GoalUpdater</code>/<code>GoalUpdated</code> (nhận cập nhật goal).</p>
+<p><strong>Lá điều kiện</strong> (trả ngay SUCCESS/FAILURE): <code>GoalReached</code>, <code>GoalUpdated</code>, <code>IsStuck</code>, <code>IsPathValid</code>, <code>TimeExpired</code>, <code>DistanceTraveled</code>, <code>TransformAvailable</code>, <code>IsBatteryLow</code>.</p>
+<p><strong>Lá hành động</strong> (gọi server): <code>ComputePathToPose</code>, <code>SmoothPath</code>, <code>FollowPath</code>, <code>Spin</code>, <code>BackUp</code>, <code>DriveOnHeading</code>, <code>Wait</code>, <code>ClearEntireCostmap</code> (dịch vụ), <code>NavigateToPose</code> (lồng), <code>AssistedTeleop</code>, …</p>
+<p>Các tên và tập node thay đổi theo bản Nav2 và phiên bản BehaviorTree.CPP (Humble dùng v3, Jazzy dùng v4; hai bản khác cú pháp XML và một số nút: XML v4 khai <code>&lt;root BTCPP_format=&quot;4&quot;&gt;</code>, cây v3 phải chuyển đổi; xác minh danh sách node và tên trong tài liệu &quot;Nav2 Behavior Tree Nodes&quot; của bản bạn).</p>
+<h3 id="43-cây-điều-hướng-mặc-định-đọc-từng-lớp">4.3 Cây điều hướng mặc định, đọc từng lớp</h3>
+<p>Dạng thu gọn của cây <code>navigate_to_pose_w_replanning_and_recovery</code> (cấu trúc, không phải XML chính xác):</p>
+<pre><code> RecoveryNode "NavigateRecovery"  (number_of_retries = 6)
+ ├─ PipelineSequence "NavigateWithReplanning"
+ │   ├─ RateController (hz = 1.0)
+ │   │    └─ RecoveryNode (retries = 1)
+ │   │         ├─ ComputePathToPose              # lập kế hoạch lại ở 1 Hz
+ │   │         └─ ClearEntireCostmap (global)    # nếu lập kế hoạch thất bại: xóa costmap rồi thử lại
+ │   └─ RecoveryNode (retries = 1)
+ │        ├─ FollowPath                          # bám đường (RUNNING cho tới khi xong)
+ │        └─ ClearEntireCostmap (local)          # nếu controller thất bại: xóa costmap cục bộ rồi thử lại
+ └─ ReactiveFallback "RecoveryFallback"
+     ├─ GoalUpdated                               # goal đổi: bỏ phục hồi, quay lại nhánh chính
+     └─ RoundRobin "RecoveryActions"
+          ├─ Sequence: ClearEntireCostmap (local) , ClearEntireCostmap (global)
+          ├─ Spin
+          ├─ Wait
+          └─ BackUp
+</code></pre>
+<p>Cách đọc:</p>
+<ol>
+<li><strong>Vòng ngoài</strong> <code>RecoveryNode(6)</code>: nhánh chính là <em>điều hướng có lập kế hoạch lại</em>; nếu thất bại, chạy <em>nhánh phục hồi</em> rồi thử lại, tối đa 6 lần.</li>
+<li><strong>PipelineSequence</strong> cho phép <code>ComputePathToPose</code> (qua <code>RateController</code>, 1 Hz) và <code>FollowPath</code> chạy <strong>cùng lúc</strong>: đường được làm mới trong khi controller đang bám. Nếu dùng <code>Sequence</code> thường, <code>FollowPath</code> chặn lập kế hoạch lại.</li>
+<li><strong>Phục hồi cục bộ trước:</strong> xóa costmap (rẻ, nhiều lỗi &quot;ô ma&quot; chữa được), rồi mới tính đến chuyển động.</li>
+<li><strong><code>RoundRobin</code></strong>: mỗi lần vào nhánh phục hồi, thử <em>một</em> hành vi (xóa costmap, rồi quay, rồi chờ, rồi lùi, rồi quay lại từ đầu). Leo thang theo thời gian chứ không làm hết cùng lúc.</li>
+<li><strong><code>ReactiveFallback</code> + <code>GoalUpdated</code>:</strong> nếu goal mới đến giữa lúc phục hồi, <code>GoalUpdated</code> thành công, ngắt phục hồi (halt) và nhánh chính chạy lại với goal mới.</li>
+</ol>
+<p><strong>Hệ quả quan trọng.</strong> Chỉ có <code>RoundRobin</code> có quyền chọn hành vi phục hồi nào chạy. Nếu <code>Spin</code> không thực thi được trên robot của bạn (Ackermann), nó phải <strong>bị xóa khỏi cây</strong>; kiểm tra khả thi vật lý và ràng buộc an toàn của từng hành vi (bài 3.8). Hành vi &quot;thất bại ngay&quot; cũng tiêu một lần thử.</p>
+<h3 id="44-thời-gian-xấu-nhất-và-giới-hạn">4.4 Thời gian xấu nhất và giới hạn</h3>
+<p>Cây có thử lại có thể chạy rất lâu trước khi báo thất bại. Ước lượng cận trên:</p>
+<pre><code> T_xấu_nhất ≈ (N_ngoài + 1) · [ T_lập_kế_hoạch_tối_đa + T_controller_tối_đa ]  +  N_ngoài · T_phục_hồi_tối_đa
+</code></pre>
+<p>trong đó <code>RecoveryNode(number_of_retries = N)</code> chạy con 1 tối đa <code>N + 1</code> lần và con 2 tối đa <code>N</code> lần. Ví dụ <code>N = 6</code>: con 1 chạy tối đa 7 lần, nhánh phục hồi 6 lần; với <code>Spin 90°</code> ở 0.5 rad/s mất <code>≈ 3.1 s</code>, <code>Wait 5 s</code>, <code>BackUp 0.3 m</code> ở 0.05 m/s mất <code>6 s</code>. Một chu kỳ phục hồi đầy đủ ~ 14 s; tổng nhánh phục hồi vài chục giây nếu mỗi lần controller chỉ thất bại sau 10 s. Hệ thống ở hiện trường nên có <strong>ngân sách thời gian</strong> cho một goal và quyết định khi nào báo người vận hành, không thử lại vô hạn. Đặt <code>Timeout</code> ở mức nhiệm vụ, đếm <code>RetryUntilSuccessful</code> có giới hạn, và ghi <strong>lý do</strong> thất bại cuối.</p>
+<p>Điều ngược lại cũng quan trọng: <strong>đừng thử lại nhanh quá</strong>. Controller thất bại 3 lần/giây vì costmap kẹt thì phục hồi nên chờ hoặc xóa costmap, không lặp 100 Hz.</p>
+<h3 id="45-hủy-goal-goal-mới-và-preemption">4.5 Hủy goal, goal mới và preemption</h3>
+<ul>
+<li><strong>Hủy:</strong> client gọi cancel trên <code>NavigateToPose</code>; BT Navigator <code>halt</code> cây; mỗi nút lá hành động hủy action tương ứng; controller dừng phát lệnh (và nên có lệnh dừng cuối: kiểm tra trên bản bạn, bài 3.7–3.8).</li>
+<li><strong>Goal mới khi đang chạy:</strong> hai cách: (a) <strong>preempt</strong>: thay hẳn nhiệm vụ cũ bằng nhiệm vụ mới (BT chạy lại từ đầu); (b) <strong>cập nhật goal</strong> qua topic <code>goal_update</code> và <code>GoalUpdater</code>, giữ cây đang chạy và chỉ đổi đích (tiện cho &quot;đi theo&quot; một điểm di động). Chọn kiểu nào phụ thuộc ứng dụng (bài 5.7).</li>
+<li><strong>Hệ quả an toàn:</strong> khi bị halt giữa chuyển động, robot vẫn có vận tốc; việc dừng đảm bảo bởi Velocity Smoother (giảm tốc có kiểm soát) và watchdog ở adapter, không phải BT (bài 3.7).</li>
+</ul>
+<h3 id="46-thiết-kế-chuỗi-phục-hồi-theo-nền-tảng">4.6 Thiết kế chuỗi phục hồi theo nền tảng</h3>
+<p>Nguyên tắc: <strong>rẻ → tốn kém; ít chuyển động → nhiều chuyển động; an toàn đã kiểm</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Hành vi</th>
+<th>Chi phí/rủi ro</th>
+<th>Hợp lệ với</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Xóa costmap (cục bộ, rồi toàn cục)</td>
+<td>Gần như không</td>
+<td>Mọi profile</td>
+</tr>
+<tr>
+<td><code>Wait</code></td>
+<td>Không rủi ro nhưng chậm</td>
+<td>Mọi profile (chờ vật động đi qua)</td>
+</tr>
+<tr>
+<td><code>BackUp</code></td>
+<td>Cần không gian sau (cảm biến sau?)</td>
+<td>P-DD, P-SS, P-OM; P-AK nếu có Reeds–Shepp/lùi an toàn; P-LG nếu dáng đi cho phép</td>
+</tr>
+<tr>
+<td><code>Spin</code></td>
+<td>Quét <code>r_circ</code>; trượt (P-SS); hao mòn</td>
+<td>P-DD, P-OM; <strong>không</strong> P-AK; cân nhắc P-SS, P-LG</td>
+</tr>
+<tr>
+<td><code>DriveOnHeading</code>/lùi nhỏ</td>
+<td>Cần chỗ trống</td>
+<td>Tùy nền tảng</td>
+</tr>
+<tr>
+<td>Lập kế hoạch qua lối khác (planner thay)</td>
+<td>Nhẹ</td>
+<td>Mọi profile</td>
+</tr>
+<tr>
+<td>Yêu cầu hỗ trợ (đẩy trạng thái cho người vận hành)</td>
+<td>Cuối cùng</td>
+<td>Mọi profile</td>
+</tr>
+</tbody>
+</table>
+<p>Với P-AK: thay <code>Spin</code> bằng <em>lùi theo đường hẹp rồi lập lại</em> hoặc <em>chờ/xin hỗ trợ</em>. Với P-LG: kiểm tra từng hành vi có chuyển thành lệnh dáng đi an toàn không và có làm robot đổi chế độ không. Khi thêm hành vi mới (ví dụ &quot;đổi sang planner dự phòng&quot;, &quot;mở cửa&quot; qua dịch vụ ngoài), nó phải có <strong>timeout</strong> và <strong>hậu điều kiện</strong> rõ ràng.</p>
+<h3 id="47-node-bt-tùy-chỉnh">4.7 Node BT tùy chỉnh</h3>
+<p>Một node tùy chỉnh trong C++ (BehaviorTree.CPP) có ba phần:</p>
+<pre><code> class MyAction : public BT::SyncActionNode   (hoặc StatefulActionNode / ConditionNode / DecoratorNode)
+   static PortsList providedPorts()           # khai báo cổng vào/ra, đọc/ghi blackboard   (ví dụ InputPort&lt;double&gt;("min_battery"))
+   NodeStatus tick()                          # gọi mỗi lần tick: trả SUCCESS / FAILURE / RUNNING
+   void halt()                                # (với nút trạng thái) dọn dẹp khi bị ngắt: hủy action, dừng
+</code></pre>
+<p>Đăng ký: biên dịch thành thư viện plugin, thêm tên thư viện vào danh sách <code>plugin_lib_names</code> của <code>bt_navigator</code> (hoặc cơ chế tương đương ở bản bạn), rồi dùng tên node trong XML. Ba quy tắc:</p>
+<ol>
+<li><strong>Không chặn</strong> trong <code>tick()</code>: thao tác lâu (gọi dịch vụ, đợi cảm biến) dùng nút có trạng thái (<code>RUNNING</code> giữa các tick) hoặc client bất đồng bộ.</li>
+<li><strong><code>halt()</code> phải thật sự dừng</strong> thứ nó khởi động (hủy goal, dừng vận tốc phụ).</li>
+<li><strong>Giao tiếp qua blackboard/cổng:</strong> ví dụ <code>{goal}</code>, <code>{path}</code>; đừng dùng biến toàn cục.</li>
+</ol>
+<p>Với hành vi cần dùng tài nguyên của Nav2 (costmap, TF), cân nhắc thay vì node BT là <strong>hành vi Nav2</strong> (plugin của Behavior Server) hoặc server riêng với action; BT chỉ điều phối (LAB-03-08).</p>
+<h3 id="48-gỡ-lỗi-cây">4.8 Gỡ lỗi cây</h3>
+<ul>
+<li><strong>Log của BT Navigator:</strong> mỗi lần chuyển trạng thái nút có thể được ghi; đặt mức log <code>debug</code> khi điều tra.</li>
+<li><strong>Groot (hoặc Groot2):</strong> trực quan hóa cây đang chạy qua publisher ZeroMQ của BT.CPP; trạng thái nút tô màu theo thời gian thực. Cần bật tính năng giám sát trong cấu hình (tên tham số thay đổi theo bản).</li>
+<li><strong>Mã lỗi</strong> của action: <code>NavigateToPose</code> trả mã lỗi/lý do (xem <code>ros2 interface show</code>), cho biết nhánh nào làm thất bại.</li>
+<li><strong>Chạy cây thử:</strong> viết một XML tối giản với một nhánh duy nhất (chỉ <code>ComputePathToPose</code> rồi <code>FollowPath</code>) để cô lập vấn đề; thêm lại phục hồi từng bước.</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> NavigateToPose goal ──► bt_navigator ──► nạp XML cây (default_nav_to_pose_bt_xml / mỗi goal có thể chỉ định behavior_tree)
+                              │ tick @ bt_loop_duration
+                              ├─ ComputePathToPose  ─► planner_server
+                              ├─ SmoothPath        ─► smoother_server
+                              ├─ FollowPath        ─► controller_server
+                              ├─ Spin/BackUp/Wait  ─► behavior_server
+                              ├─ ClearEntireCostmap ─► dịch vụ của costmap
+                              └─ blackboard: {goal}, {path}, {error_code}, ...
+ giám sát: Groot (ZMQ), /behavior_tree_log, log node
+</code></pre>
+<p>Tham số liên quan (tên tham khảo; xác minh): <code>default_nav_to_pose_bt_xml</code>, <code>default_nav_through_poses_bt_xml</code>, <code>bt_loop_duration</code>, <code>default_server_timeout</code>, <code>wait_for_service_timeout</code>, <code>plugin_lib_names</code>, <code>error_code_names</code>, <code>navigators</code>. Mỗi goal cũng có thể chỉ định một file BT riêng (trường <code>behavior_tree</code> của action).</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RecoveryNode(N)</code>: con 1 chạy tối đa <code>N+1</code> lần, con 2 <code>N</code> lần</td>
+<td>Cận trên số lần thử</td>
+<td><code>N</code> quá lớn: thời gian thất bại dài</td>
+</tr>
+<tr>
+<td>Tick không chặn</td>
+<td>Cây đáp ứng</td>
+<td>Nút lá làm việc đồng bộ lâu</td>
+</tr>
+<tr>
+<td><code>halt()</code> hủy mọi thứ khởi động</td>
+<td>Không có &quot;hành động ma&quot;</td>
+<td>Nút tùy chỉnh quên hủy action</td>
+</tr>
+<tr>
+<td>Hành vi phục hồi thực thi được và an toàn</td>
+<td>Cây hợp lệ với nền tảng</td>
+<td><code>Spin</code> trên Ackermann; <code>BackUp</code> không cảm biến sau</td>
+</tr>
+<tr>
+<td>Tần số lập kế hoạch lại ≤ khả năng planner</td>
+<td>Đường ổn định</td>
+<td><code>RateController</code> quá nhanh; planner chậm</td>
+</tr>
+<tr>
+<td>Một nguồn quyết định phục hồi</td>
+<td>Hành vi dự đoán được</td>
+<td>Hai node (BT và ứng dụng) cùng phát lệnh</td>
+</tr>
+<tr>
+<td>Ngân sách thời gian/thử lại bị chặn</td>
+<td>Báo thất bại kịp thời</td>
+<td>Vòng lặp phục hồi vô hạn</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Cây mặc định thường dùng được: xóa costmap → quay → chờ → lùi. Kiểm tra <code>Spin</code> an toàn trong môi trường chật (quét <code>r_circ</code>).</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td><code>Spin</code> gây trượt và có thể sai odometry: giảm tốc độ quay hoặc thay bằng lùi nhỏ/chờ; thêm kiểm tra &quot;hồi phục odometry&quot; sau khi quay; chuỗi phục hồi nên ưu tiên chờ và xóa costmap.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td><strong>Loại <code>Spin</code></strong>; thay bằng lùi có kiểm tra phía sau, hoặc yêu cầu planner khác (Reeds–Shepp) với đường lùi; có thể thêm node &quot;tính lại với <code>R_min</code> lớn hơn&quot;. Phục hồi bằng chuyển động tốn nhiều chỗ nên đẩy sớm cho người vận hành.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td><code>BackUp</code>/<code>Spin</code> ít cần thiết vì có thể dịch ngang; thêm hành vi &quot;dịch ngang nhỏ&quot;; kiểm chứng độ chính xác khi dịch ngang.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Hành vi phục hồi phải ánh xạ sang lệnh dáng đi/trạng thái an toàn (đứng/ngồi); thêm node kiểm tra &quot;ở chế độ đi&quot; và &quot;không té&quot;; <code>Wait</code> có thể chuyển sang tư thế đứng yên; tránh <code>Spin</code> nhanh.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit:</p>
+<ul>
+<li><code>nav2_bt_navigator/</code> (<code>bt_navigator.cpp</code>, <code>navigators/navigate_to_pose.cpp</code>, <code>navigate_through_poses.cpp</code>), <code>nav2_behavior_tree/</code> (<code>bt_action_server_impl.hpp</code>, <code>behavior_tree_engine.cpp</code>, <code>plugins/action/</code>, <code>plugins/condition/</code>, <code>plugins/control/</code>, <code>plugins/decorator/</code>), <code>nav2_bt_navigator/behavior_trees/*.xml</code> (các cây mẫu).</li>
+<li>Thư viện <strong>BehaviorTree.CPP</strong> (<code>BT::BehaviorTreeFactory</code>, <code>BT::Tree::tickOnce</code>, <code>SequenceNode</code>, <code>ReactiveSequence</code>, <code>FallbackNode</code>, nodes <code>Decorator</code>); ghi <strong>phiên bản</strong> (v3 hay v4).</li>
+<li>Tìm: nơi <code>RecoveryNode</code> đếm số lần thử; nơi <code>PipelineSequence</code> tick lại con đã thành công; nơi <code>ComputePathToPose</code> đọc cổng <code>{goal}</code>/<code>{path}</code> và đặt mã lỗi; cách <code>halt()</code> của <code>FollowPath</code> hủy action.</li>
+<li>Tài liệu: Nav2 &quot;Behavior Trees&quot; và &quot;Nav2 Specific Nodes&quot;, &quot;Writing a New Behavior Tree Plugin&quot;; tài liệu BehaviorTree.CPP; Groot.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal thất bại ngay lập tức</td>
+<td><code>ComputePathToPose</code> thất bại, không có thử lại; XML sai tên node</td>
+<td>Log BT; mã lỗi action; kiểm tra XML tải được</td>
+</tr>
+<tr>
+<td>Robot &quot;chạy-dừng&quot; liên tục</td>
+<td><code>RateController</code>/replan quá nhanh làm đường đổi; hoặc <code>ReactiveSequence</code> ngắt liên tục</td>
+<td>Quan sát trạng thái trong Groot; chỉnh tần số</td>
+</tr>
+<tr>
+<td>Phục hồi lặp mãi không thoát</td>
+<td><code>number_of_retries</code> lớn; không có timeout/ngân sách</td>
+<td>Đặt giới hạn; đếm vòng; báo thất bại có lý do</td>
+</tr>
+<tr>
+<td>Phục hồi chạy khi không cần</td>
+<td>Điều kiện sai (<code>IsStuck</code> quá nhạy)</td>
+<td>Ngưỡng; log</td>
+</tr>
+<tr>
+<td><code>Spin</code> phát sinh trên Ackermann</td>
+<td>Cây mặc định chưa chỉnh</td>
+<td>Sửa XML</td>
+</tr>
+<tr>
+<td>Goal mới không có hiệu lực</td>
+<td>Dùng cập nhật goal sai kiểu; BT không có <code>GoalUpdated</code></td>
+<td>Kiểm tra <code>GoalUpdater</code> và <code>goal_update</code></td>
+</tr>
+<tr>
+<td>Node tùy chỉnh treo cây</td>
+<td><code>tick()</code> chặn</td>
+<td>Chuyển sang nút có trạng thái hoặc bất đồng bộ</td>
+</tr>
+<tr>
+<td>Robot tiếp tục chạy sau khi hủy</td>
+<td><code>halt()</code> không hủy action; controller không dừng</td>
+<td>Kiểm tra hủy action; lệnh dừng; watchdog</td>
+</tr>
+<tr>
+<td>Lỗi tải plugin BT</td>
+<td>Tên thư viện sai; thiếu phụ thuộc; khác phiên bản BT.CPP</td>
+<td>Log lúc <code>configure</code>; <code>ldd</code></td>
+</tr>
+<tr>
+<td>Hai cây xung đột</td>
+<td>Hai bt_navigator/hai client gửi goal</td>
+<td><code>ros2 node list</code>, <code>ros2 action info</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> BT biểu diễn logic điều phối bằng cây nút tick được với ba trạng thái SUCCESS/FAILURE/RUNNING; nút điều khiển (Sequence, ReactiveSequence, PipelineSequence, Fallback, RoundRobin, RecoveryNode), decorator (RateController, DistanceController…) và lá điều kiện/hành động. Cây điều hướng mặc định của Nav2: vòng ngoài <code>RecoveryNode</code>, nhánh chính là <code>PipelineSequence</code> (lập kế hoạch lại ở 1 Hz song song với bám đường), nhánh phục hồi <code>RoundRobin</code> (xóa costmap, quay, chờ, lùi) có thể bị ngắt bởi goal mới. Thời gian xấu nhất được chặn bởi số lần thử và timeout; phải có ngân sách. Hành vi phục hồi phải hợp lệ với nền tảng (không <code>Spin</code> cho Ackermann). Preemption và hủy chạy qua <code>halt()</code>; dừng an toàn nằm ở smoother/watchdog. Node tùy chỉnh dùng cổng, <code>tick()</code> không chặn và <code>halt()</code> đúng. Gỡ lỗi bằng log, mã lỗi và Groot.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Phân biệt <code>Sequence</code>, <code>ReactiveSequence</code> và <code>PipelineSequence</code> bằng một ví dụ: ba con A (điều kiện), B (hành động dài), C (hành động dài).</li>
+<li>Với <code>RecoveryNode(number_of_retries = 3)</code>, nếu con 1 luôn thất bại và con 2 luôn thành công, mỗi con chạy mấy lần, kết quả cuối là gì?</li>
+<li>Vẽ lại cây phục hồi cho robot Ackermann không quay tại chỗ, có lùi tối đa 1 m với cảm biến sau, tối đa 3 lần thử, ngân sách 60 s. Nêu mọi decorator bạn dùng.</li>
+<li>Tính thời gian xấu nhất của cây mặc định nếu lập kế hoạch thất bại sau tối đa 2 s, controller thất bại sau tối đa 10 s, mỗi chu kỳ phục hồi 14 s và <code>number_of_retries = 6</code>.</li>
+<li>Một goal mới đến lúc robot đang <code>Spin</code> trong nhánh phục hồi. Mô tả điều xảy ra và <code>Spin</code> có dừng ngay không?</li>
+<li>Giải thích vì sao lập kế hoạch lại ở 1 Hz cần decorator <code>RateController</code> thay vì <code>Sequence</code>.</li>
+<li>Thiết kế node BT <code>IsLocalizationOk</code> (điều kiện): cổng, ngưỡng (từ hiệp phương sai), và cách dùng để chặn <code>FollowPath</code> khi mất định vị.</li>
+<li>Vì sao <code>halt()</code> phải dừng cả những thứ ngoài action (ví dụ bật còi, đổi chế độ)? Nêu một lỗi thực tế nếu thiếu.</li>
+<li>Chọn giữa viết hành vi tùy chỉnh làm node BT hay làm plugin của Behavior Server cho: (a) chờ cửa tự động mở qua dịch vụ; (b) lùi vòng bằng quỹ đạo tính từ costmap. Biện luận.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào ghi chú bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Colledanchise &amp; Ögren — <em>Behavior Trees in Robotics and AI: An Introduction</em> (CRC Press, 2018).</li>
+<li>Ghzouli et al. — <em>Behavior Trees in Action: A Study of Robotics Applications</em> (SLE 2020).</li>
+<li>Faconti, Colledanchise — tài liệu và mã BehaviorTree.CPP; Groot/Groot2.</li>
+<li>Macenski et al. — <em>The Marathon 2: A Navigation System</em> (mục BT).</li>
+<li>Tài liệu Nav2: Behavior Trees, &quot;Navigation Plugins&quot;, &quot;Writing a New Behavior Tree Plugin&quot;, &quot;Nav2 Specific Nodes&quot;.</li>
+</ul>
+
+</body>
+</html>

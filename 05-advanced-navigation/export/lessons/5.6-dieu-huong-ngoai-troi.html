@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 5.6 — Điều hướng ngoài trời</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-56--điều-hướng-ngoài-trời">Bài 5.6 — Điều hướng ngoài trời</h1>
+<blockquote>
+<p><strong>Module:</strong> M05 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, LAB-05-06 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 5.6 · <strong>Bài trước:</strong> <a href="../../../04-localization-fusion/export/lessons/4.4-co-ban-ve-gnss-va-rtk.html">4.4</a>, <a href="../../../04-localization-fusion/export/lessons/4.5-chinh-sach-chat-luong-gnss.html">4.5</a>, <a href="5.1-xu-ly-chuong-ngai-dong.html">5.1</a>, <a href="5.4-noi-dia-hinh-voi-nav2.html">5.4</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-05-06.html">LAB-05-06</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Ngoài trời, bản đồ là tuyến và tọa độ GNSS, không phải phòng có tường. Robot phải đi từ A đến B trên khoảng cách hàng trăm mét, giữ trong <strong>hành lang</strong> cho phép, tránh chướng ngại chưa có trên bản đồ, và tiếp tục an toàn khi GNSS suy giảm (mái che, tán cây, tòa nhà cao, mất hiệu chỉnh RTK). Thời tiết (mưa, bụi, nắng gắt, sương mù) làm cảm biến kém đi đúng lúc định vị kém. Bài này liên kết chính sách chất lượng GNSS (M04) với điều hướng: hành lang tuyến, geofence, tránh chướng ngại cục bộ và <strong>hành vi suy giảm có kiểm chứng đầu-cuối</strong>.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt tuyến toàn cục (danh sách waypoint ENU) và quỹ đạo cục bộ; nêu trách nhiệm từng tầng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Định nghĩa hành lang tuyến (độ rộng cho phép <code>τ</code>) và geofence (keepout) và cách thể hiện trong Nav2.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nối chính sách GNSS (G0–G3) vào hành vi: dùng GNSS hay không, giảm tốc, dừng theo ngân sách trôi.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính ngân sách trôi <code>D = (τ − σ_fix)/(γ·p)</code> và dùng để đặt ngưỡng giảm tốc/dừng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế và đánh giá thí nghiệm suy giảm đầu-cuối: sai số ngang lớn nhất, thời gian dừng, hoàn thành.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nêu tác động thời tiết/ánh sáng lên cảm nhận và biện pháp giảm rủi ro.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="../../../04-localization-fusion/export/lessons/4.4-co-ban-ve-gnss-va-rtk.html">Bài 4.4</a> (ENU, RTK), <a href="../../../04-localization-fusion/export/lessons/4.5-chinh-sach-chat-luong-gnss.html">bài 4.5</a> (chính sách, ngân sách trôi, nhảy), <a href="../../../04-localization-fusion/export/lessons/4.6-kien-truc-dinh-vi-da-cam-bien.html">bài 4.6</a>, <a href="5.1-xu-ly-chuong-ngai-dong.html">bài 5.1</a>, <a href="5.4-noi-dia-hinh-voi-nav2.html">bài 5.4</a>.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-tuyến-toàn-cục-và-quỹ-đạo-cục-bộ">4.1 Tuyến toàn cục và quỹ đạo cục bộ</h3>
+<ul>
+<li><strong>Tuyến toàn cục:</strong> danh sách waypoint <code>(lat, lon)</code> hoặc ENU, nối bằng đoạn thẳng/đường cong; có thể nối tuyến đường đi bộ có sẵn (đường mòn, vỉa hè). Planner toàn cục (Nav2) tìm đường <em>bám</em> tuyến trên costmap; ở ngoài trời, hành vi mong muốn là &quot;đi theo tuyến, lệch tối thiểu&quot;.</li>
+<li><strong>Quỹ đạo cục bộ:</strong> controller bám tuyến, tránh vật cản quan sát được, giữ trong hành lang.</li>
+<li><strong>Waypoint GNSS:</strong> chuyển bằng ENU (bài 4.4); thứ tự nhiệm vụ ở bài 5.7. Cẩn thận: GNSS cho <strong>vị trí</strong> nhưng sai số ngang thay đổi theo thời gian; bám tuyến dựa vào pose đã hợp nhất (bài 4.5–4.6) chứ không phải đọc thẳng GNSS.</li>
+</ul>
+<h3 id="42-hành-lang-và-geofence">4.2 Hành lang và geofence</h3>
+<ul>
+<li><strong>Hành lang</strong> <code>τ</code>: sai số ngang cho phép so với tuyến. <code>τ</code> quyết định dung sai nhiệm vụ (vỉa hè 1.5 m rộng ⇒ <code>τ ≈ 0.5–0.7</code>). Kiểm tra: <code>cross_track = khoảng cách điểm đến đoạn tuyến gần nhất</code> (ước lượng từ ground truth T3), mục tiêu <code>max cross_track ≤ τ</code>.</li>
+<li><strong>Geofence:</strong> vùng được phép (đa giác). Nav2 thể hiện bằng <strong>Keepout Filter</strong> (mặt nạ cấm) hoặc đưa ngoài vùng vào lethal; ngoài ra có <strong>giám sát độc lập</strong> dừng robot khi pose ước lượng ra khỏi vùng (không dựa vào planner). Pose ước lượng có sai số — geofence cần <strong>biên</strong>: vùng co lại một khoảng <code>σ·k</code> + quãng dừng.</li>
+</ul>
+<h3 id="43-hành-vi-theo-chất-lượng-gnss">4.3 Hành vi theo chất lượng GNSS</h3>
+<p>Từ bảng chính sách M04:</p>
+<table>
+<thead>
+<tr>
+<th>Trạng thái</th>
+<th>Dùng GNSS cho map→odom?</th>
+<th>Tốc độ</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G0 RTK Fixed, σ nhỏ</td>
+<td>Có</td>
+<td>100 %</td>
+<td>Chuẩn</td>
+</tr>
+<tr>
+<td>G1 Float / σ vừa</td>
+<td>Có (nở phương sai)</td>
+<td>Giảm (vd. 70 %)</td>
+<td>Chấp nhận sai số lớn hơn</td>
+</tr>
+<tr>
+<td>G2 DGPS/standalone</td>
+<td><strong>Không</strong> (sai số thật &gt; τ)</td>
+<td>Giảm, đi bằng odom/LIO</td>
+<td>Bắt đầu đếm quãng đi mù</td>
+</tr>
+<tr>
+<td>G3 mất</td>
+<td>Không</td>
+<td>Theo ngân sách; hết ngân sách thì <strong>dừng</strong></td>
+<td>Giữ vị trí, báo vận hành</td>
+</tr>
+</tbody>
+</table>
+<p>Trong lab (<code>DegradationPolicy</code>): <code>RTK Fixed → (True, 1.0)</code>, <code>Float → (True, 0.7)</code>; <code>standalone/DGPS/none → (False, …)</code>. Khi không dùng GNSS, theo dõi <strong>quãng đường đi mù</strong> <code>d</code>; ở <code>d ≥ 0.5·D</code> giảm còn 0.5, ở <code>d ≥ 0.9·D</code> dừng, và <strong>đặt lại <code>d = 0</code> khi RTK trở lại</strong>.</p>
+<h3 id="44-ngân-sách-trôi">4.4 Ngân sách trôi</h3>
+<p>Giả sử sai số ngang tại lúc mất GNSS là <code>σ_fix</code> và odometry cục bộ trôi <code>p</code> % (ở p95, LAB-04-01/LAB-02-04); sai số sau khi đi mù <code>d</code>: <code>e(d) ≈ σ_fix + (p/100)·d</code>. Cần <code>e ≤ τ</code> ⇒ <code>D = (τ − σ_fix)/(γ·p/100)</code> với hệ số an toàn <code>γ ≥ 1.5</code> (bài 4.5). Với <code>τ = 0.5</code> m, <code>σ_fix = 0.05</code>, <code>p = 1 %</code>, <code>γ = 1.5</code>: <code>D = 30</code> m; <code>p = 0.5 %</code>: 60 m; <code>τ ≤ σ_fix</code> ⇒ 0. Ở 0.9 m/s <code>D = 30</code> m ứng ~33 s. Nên <strong>trừ thêm quãng dừng</strong> <code>vL + v²/2a</code> (bài 3.8) và dùng <code>margin = 0.9</code> để dừng <em>trước</em> giới hạn. Trong kịch bản LAB-05-06 (<code>τ = 0.5</code>, <code>p = 1 %</code>, <code>σ_fix = 0.2</code> ⇒ <code>D = 20</code>): robot dừng ở ~18 m đi mù, sai số ngang tối đa ≤ 0.5 m, đợi RTK trở lại rồi hoàn thành tuyến; chính sách ngây thơ (luôn dùng GNSS) có sai số 2.5 m khi <code>standalone</code>; chính sách không dừng đi mù &gt; 100 m với sai số &gt; τ.</p>
+<p>Cảnh báo: mô hình <code>e ∝ d</code> là <em>tối thiểu</em>; trôi thật phụ thuộc quay/trượt/độ dốc (bài 4.2); nên đo bằng ground truth và dùng p95 theo kiểu địa hình.</p>
+<h3 id="45-tránh-chướng-ngại-cục-bộ-ngoài-trời">4.5 Tránh chướng ngại cục bộ ngoài trời</h3>
+<ul>
+<li>Cảnh báo và quãng dừng như bài 5.1; tầm phát hiện ngoài trời dài hơn nhưng nhiễu hơn (cỏ, mưa, bụi).</li>
+<li>Chướng ngại <em>không có trên bản đồ</em>: người, xe, cành rơi; chướng ngại âm: lề, mương (bài 5.3).</li>
+<li>Lệch khỏi tuyến để tránh chỉ trong hành lang; ngoài hành lang thì dừng và hỏi (bài 5.7).</li>
+<li>Vật động ở lối băng qua (đường, cổng): dùng TTC và vùng dự đoán, giảm tốc khi vào vùng giao nhau.</li>
+</ul>
+<h3 id="46-thời-tiết-và-ánh-sáng">4.6 Thời tiết và ánh sáng</h3>
+<table>
+<thead>
+<tr>
+<th>Điều kiện</th>
+<th>Ảnh hưởng</th>
+<th>Biện pháp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mưa/sương</td>
+<td>LiDAR: điểm giả, giảm tầm; camera mờ; mặt trơn</td>
+<td>Lọc điểm cường độ thấp; giảm tốc; tăng quãng dừng (<code>a</code> nhỏ)</td>
+</tr>
+<tr>
+<td>Nắng gắt/ngược sáng</td>
+<td>Camera chói, ToF/IR sai</td>
+<td>Tự động phơi sáng; dùng LiDAR/radar</td>
+</tr>
+<tr>
+<td>Bụi/khói</td>
+<td>Tia nhiễu, tầm giảm</td>
+<td>Lọc; radar</td>
+</tr>
+<tr>
+<td>Đêm</td>
+<td>Camera kém</td>
+<td>IR/đèn; LiDAR</td>
+</tr>
+<tr>
+<td>Tuyết/cỏ ướt</td>
+<td>Trượt, <code>μ</code> giảm</td>
+<td>Hạ tốc độ, <code>a</code> thực</td>
+</tr>
+<tr>
+<td>Tán cây/tòa nhà</td>
+<td>Đa đường, mất fix</td>
+<td>Chính sách G, ngân sách, đường tránh</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc: <strong>điều kiện cảm nhận kém ⇒ hạ trần tốc độ</strong> (vì <code>R_det</code> giảm, <code>a</code> giảm) theo bảng đã đo, không dựa cảm giác.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>GNSS (+RTK/NTRIP) ─► chất lượng G0–G3 ─► (dùng/không dùng GNSS, hệ số tốc độ, đếm quãng mù)
+                          │                              │
+tuyến ENU/waypoint ─► Nav2 (planner + controller) ◄── speed_limit (Speed Filter) ◄── ngân sách trôi
+keepout mask (geofence) ─► costmap                     └─► giám sát: dừng khi vượt ngân sách / ra khỏi geofence
+vật cản/địa hình (5.1–5.4) ─► costmap cục bộ
+</code></pre>
+<ul>
+<li>Giám sát dừng là <strong>tầng độc lập</strong> với Nav2.</li>
+<li>Ghi log đầy đủ (trạng thái G, quãng mù, cross-track) cho báo cáo kiểm thử.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>D = (τ − σ_fix)/(p/100)</code></td>
+<td>Ngân sách đi mù</td>
+<td>Trôi phi tuyến, nhảy khi quay/trượt</td>
+</tr>
+<tr>
+<td><code>cross_track ≤ τ</code></td>
+<td>Hành lang</td>
+<td>Ground truth kém chính xác</td>
+</tr>
+<tr>
+<td>Dừng ở <code>0.9·D</code></td>
+<td>Biên an toàn</td>
+<td>Quãng dừng lớn, phanh yếu</td>
+</tr>
+<tr>
+<td>Dùng GNSS chỉ ở G0/G1</td>
+<td>Không đưa sai số lớn</td>
+<td>Chính sách tính σ sai</td>
+</tr>
+<tr>
+<td>Đặt lại <code>d</code> khi RTK về</td>
+<td>Phục hồi</td>
+<td>Fix chập chờn (cần hysteresis, bài 4.5)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD / P-OM</td>
+<td>Dung sai hành lang nhỏ hơn với sàn/vỉa hè; trôi odometry lớn khi rẽ</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Trôi odometry lớn (<code>χ</code>) ⇒ <code>D</code> nhỏ; dùng gyro (bài 4.3)</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Tốc độ cao ⇒ quãng dừng, <code>R_det</code> lớn; hành lang theo bán kính quay</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Trôi theo dáng đi; cần IMU/LIO chất lượng cao; hạ tốc độ theo địa hình</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li>Mã nền: <code>reference/lab-05-06/outdoor_e2e.py</code> (<code>DegradationPolicy</code>, <code>evaluate</code>), <code>lab-05-06/sim_route.py</code> (mô phỏng sai số ngang <code>SIGMA_TRUE</code>, trôi theo <code>drift_pct</code>).</li>
+<li>Nav2 (xác minh theo bản): <code>nav2_waypoint_follower</code>, <code>nav2_route</code>, Keepout Filter, <code>robot_localization</code> (<code>navsat_transform_node</code>), <code>nav2_collision_monitor</code>. Chính sách GNSS: <a href="../../../04-localization-fusion/gnss-policy/policy-template.md">policy-template</a>.</li>
+<li>Phần ROS 2/GNSS/robot thật <strong>chưa được tác giả chạy thử</strong>.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lệch sang vỉa/đường</td>
+<td>GNSS standalone vẫn được hợp nhất</td>
+<td>Log G; xem <code>use_gnss</code></td>
+</tr>
+<tr>
+<td>Dừng giữa đường dưới tán cây</td>
+<td>Ngân sách quá nhỏ hoặc <code>p</code> quá lớn</td>
+<td>Đo <code>p</code> ở p95; thêm nguồn cục bộ tốt hơn</td>
+</tr>
+<tr>
+<td>Không chạy lại sau khi RTK về</td>
+<td>Không có hysteresis/đặt lại</td>
+<td>Kiểm <code>d</code> và <code>hold_up</code></td>
+</tr>
+<tr>
+<td>Ra khỏi geofence</td>
+<td>Không có biên/ giám sát độc lập</td>
+<td>Kiểm tra vùng co lại; giám sát riêng</td>
+</tr>
+<tr>
+<td>Phanh trượt trên cỏ ướt</td>
+<td><code>a</code> thực &lt; <code>a</code> danh định</td>
+<td>Đo <code>a</code> theo mặt; giảm tốc</td>
+</tr>
+<tr>
+<td>Tránh vật cản làm ra khỏi hành lang</td>
+<td>Costmap cho phép</td>
+<td>Lethal ngoài hành lang, hoặc dừng</td>
+</tr>
+<tr>
+<td>Sai số ngang đo bằng GNSS chính nó</td>
+<td>Dùng cùng nguồn</td>
+<td>Dùng ground truth độc lập (T3)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Điều hướng ngoài trời là bám tuyến trong hành lang với pose hợp nhất, geofence có biên, tránh vật cản theo quãng dừng, và hành vi suy giảm do chính sách GNSS + ngân sách trôi, kiểm chứng đầu-cuối bằng ground truth độc lập.</p>
+<ol>
+<li>Vì sao không nên bám tuyến bằng đọc thẳng GNSS?</li>
+<li>Hành lang <code>τ</code> được chọn theo yếu tố nào?</li>
+<li>Tính ngân sách trôi cho <code>τ = 0.8</code>, <code>σ_fix = 0.05</code>, <code>p = 0.75 %</code>, <code>γ = 1.5</code>.</li>
+<li>Vì sao không dùng GNSS standalone để sửa <code>map→odom</code> khi <code>τ = 0.5</code>?</li>
+<li>Nêu hai nguyên nhân giám sát geofence cần biên.</li>
+<li>Vì sao dừng ở <code>0.9·D</code> thay vì <code>D</code>?</li>
+<li>Mưa ảnh hưởng thế nào đến quãng dừng và tốc độ trần?</li>
+<li>Nêu ba chỉ số báo cáo kiểm thử suy giảm.</li>
+<li>Vì sao <code>d</code> phải đặt lại khi RTK trở lại, và cần cẩn thận điều gì?</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) Sai số ngang thay đổi, nhảy; dùng pose hợp nhất. (2) Dung sai nhiệm vụ/độ rộng đường đi. (3) <code>0.75/(1.5·0.0075) ≈ 66.7</code> m. (4) Sai số thật ~2.5 m &gt; <code>τ</code>. (5) Sai số pose ước lượng và quãng dừng. (6) Biên cho nhiễu/quãng dừng/ước lượng <code>p</code>. (7) <code>a</code> giảm ⇒ quãng dừng tăng; <code>R_det</code> giảm ⇒ hạ trần tốc độ. (8) <code>max_e</code>, thời gian dừng, hoàn thành, quãng đi mù tối đa. (9) Sai số đã được sửa lại; cần hysteresis để không đặt lại khi fix chập chờn.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Tài liệu Nav2: waypoint following với GPS, Keepout Filter; hướng dẫn <code>navsat_transform_node</code>.</li>
+<li>Bài <a href="../../../04-localization-fusion/export/lessons/4.5-chinh-sach-chat-luong-gnss.html">4.5</a> và <a href="../../../04-localization-fusion/export/labs/LAB-04-07.html">LAB-04-07</a>.</li>
+<li>Tài liệu cảm biến về hiệu năng trong mưa/sương mù.</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-03-05 [P] — So sánh planner và controller: tỉ lệ thành công, thời gian, độ dài, sai số bám, khoảng cách tối thiểu</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-03-05-p--so-sánh-planner-và-controller-tỉ-lệ-thành-công-thời-gian-độ-dài-sai-số-bám-khoảng-cách-tối-thiểu">LAB-03-05 [P] — So sánh planner và controller: tỉ lệ thành công, thời gian, độ dài, sai số bám, khoảng cách tối thiểu</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/3.3-lap-ke-hoach-toan-cuc.html">3.3</a>, <a href="../lessons/3.4-dieu-khien-cuc-bo.html">3.4</a>, <a href="../lessons/3.5-ghep-nav2-voi-nen-tang.html">3.5</a>, <a href="LAB-03-02.html">LAB-03-02</a> · <strong>Thời lượng:</strong> 8–12 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>nav_metrics.py</code>, 23 test) và mô phỏng 2D <code>sim_track.py</code> đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Phần <strong>so sánh planner/controller thật trên Nav2</strong> (bước 5–7) chưa được tác giả chạy thử; tên plugin/tham số là điểm xuất phát, <strong>xác minh theo bản</strong>.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Chạy benchmark tự động ma trận 2×2 (tối thiểu 2 Global Planners × 2 Local Controllers, chạy lặp 10 lần cho mỗi kịch bản: qua cửa hẹp, quay đầu ngõ cụt chữ U và phòng nhiều vật cản); thống kê tỷ lệ thành công, thời gian hoàn thành, độ mượt đường đi, sai số bám ngang và khoảng cách gần vật cản nhất <em>(hoàn tất Dự án P06)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Xây <strong>bộ đo</strong> để so sánh planner và controller một cách có thể bảo vệ được: độ dài đường, độ cong tối đa, sai số bám đường (cross-track), khoảng cách tối thiểu tới chướng ngại, tỉ lệ thành công kèm <strong>khoảng tin cậy Wilson</strong>, trung vị/p95 thời gian. Hiểu bằng thí nghiệm vì sao pure pursuit dao động khi có trễ lệnh và cách <code>lookahead</code> chữa; sau đó chạy so sánh ≥ 2 planner × ≥ 2 controller trên Nav2 với bộ đo của bạn.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; quyết định planner nào hợp lệ (Ackermann: Hybrid-A*/Smac Lattice; vi sai: NavFn/Smac 2D)</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>Nav2, planner, controller</td>
+<td><em>ghim phiên bản; ứng viên: NavFn, Smac 2D/Hybrid/Lattice, Theta*; DWB, RPP, MPPI, Graceful, Rotation Shim</em></td>
+</tr>
+<tr>
+<td>Số lần lặp</td>
+<td>≥ 20 mỗi cấu hình (bài 3.5: Wilson)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: máy bất kỳ có Python. Phần Nav2: mô phỏng của LAB-03-02 (khuyến nghị) hoặc robot thật; ghi cả <strong>bag</strong> mỗi lần chạy.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">03</span>-nav2/implementations/lab-03-05<span class="w">       </span><span class="c1"># có sim_track.py (cho sẵn) và test_nav_metrics.py (đặc tả); bạn viết nav_metrics.py</span>
+python3<span class="w"> </span>test_nav_metrics.py<span class="w"> </span>-v
+<span class="c1"># lời giải để đối chiếu SAU khi thử: ../reference/lab-03-05/nav_metrics.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_track.py</code> (cho sẵn): <code>straight_path</code>, <code>arc_path</code>, <code>simulate(path, controller, start, dt, T, delay, goal_tol, w_max)</code> — mô hình unicycle có hàng đợi trễ lệnh; <code>controller(pose, path, t)</code> → <code>(v, w)</code>. Mỗi bước trả <code>(t, x, y, yaw, v_cmd, w_cmd)</code>. Với Nav2: bag chạy (<code>/odom</code>, <code>/plan</code>, <code>/cmd_vel</code>, <code>/tf</code>, bản đồ), danh sách (start, goal) cố định.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Hình học đường đi.</strong> Viết <code>path_length(path)</code>, <code>max_curvature(path)</code> (độ cong Menger của ba điểm liên tiếp <code>κ = 4A/(abc)</code>; đường thẳng → 0, vòng bán kính <code>R</code> → <code>1/R</code>). Dùng để kiểm tra đường planner có vượt <code>κ_max = 1/R_min</code> không (bài 3.3, 3.5).</p>
+<p><strong>Bước 2 — Pure pursuit tự cài.</strong> <code>pp_lookahead(v, t_l, l_min, l_max)</code> = clamp(<code>v·t_l</code>); <code>lookahead_point(path, pose, L)</code> trả điểm đầu tiên trên đường (đi tiếp từ điểm gần nhất) cách tư thế một khoảng <code>≥ L</code>; <code>pp_curvature(pose, target)</code> = <code>2·y_L/L²</code> trong khung robot. Kiểm bảng bài 3.4: <code>L = 0.6</code>; <code>y_L = 0.05/0.1/0.2</code> → <code>κ = 0.278/0.556/1.111</code>.</p>
+<p><strong>Bước 3 — Bộ đo.</strong> <code>cross_track(points, path)</code> (khoảng cách có dấu hoặc độ lớn tới đường), <code>rms</code>, <code>min_clearance(points, obstacles, robot_radius)</code> (khoảng trống chứ không phải khoảng cách tâm), <code>percentile(xs, q)</code>, <code>wilson(k, n, z=1.96)</code>; <code>summarize_runs(runs)</code> gộp danh sách lần chạy <code>(success, time, length, e_rms, clearance)</code> thành bảng (tỉ lệ + Wilson, trung vị/p95 thời gian...). Kiểm Wilson: <code>18/20 → [0.70, 0.97]</code>, <code>19/20 → [0.76, 0.99]</code>, <code>20/20 → [0.84, 1.00]</code>, <code>45/50 → [0.79, 0.96]</code>. Giải thích tại sao 20/20 không có nghĩa 100 %.</p>
+<p><strong>Bước 4 — Thí nghiệm dao động do trễ.</strong> Dùng <code>simulate</code> với <code>arc_path</code>/<code>straight_path</code>, <code>start=(0, 0.5, 0)</code> (lệch ngang 0.5 m), pure pursuit với <code>L ∈ {0.3, 0.6, 1.0, 1.5}</code> và <code>delay ∈ {0, 0.3, 0.5}</code> s. Ghi <code>e_rms</code> và biểu đồ sai số ngang. Kỳ vọng: <code>delay = 0.3</code>, <code>L = 0.3</code> dao động mạnh (<code>e_rms ≈ 0.43</code>), <code>L = 1.5</code> gần ổn định; <code>delay = 0.5</code>, <code>L = 0.6</code> vẫn dao động. Rút ra <strong>quy tắc</strong>: chọn <code>L</code> thế nào theo <code>v</code> và độ trễ; trả lời bằng đồ thị (tham chiếu bài 3.4 mục 6).</p>
+<p><strong>Bước 5 — Thiết kế thí nghiệm Nav2.</strong> Chọn ≥ 3 kịch bản cố định (hành lang, phòng có đồ đạc, cửa hẹp), mỗi kịch bản ≥ 5 cặp (start, goal), mỗi cặp ≥ 20 lần cho mỗi cấu hình (có thể 5 × 4 trên mô phỏng rồi mở rộng). Cố định mọi thứ ngoài biến so sánh: bản đồ, <code>controller_frequency</code>, giới hạn vận tốc/gia tốc, footprint, seed. Cấu hình ≥ 2 planner × ≥ 2 controller <strong>phù hợp profile</strong>; loại ứng viên không hợp lệ và nêu lý do (ví dụ NavFn cho Ackermann).</p>
+<p><strong>Bước 6 — Chạy và thu thập.</strong> Script hóa: gửi goal qua action, ghi bag, ghi kết quả (thành công theo định nghĩa trước: tới goal trong dung sai và thời gian tối đa, không va chạm). Từ bag trích: quỹ đạo thực từ <code>/odom</code> (hoặc ground truth mô phỏng), đường kế hoạch <code>/plan</code>, <code>cmd_vel</code>. Dùng <code>nav_metrics.py</code> tính: độ dài, sai số bám so với <strong>đường kế hoạch</strong>, <code>min_clearance</code> so với bản đồ, thời gian, số lần phục hồi.</p>
+<p><strong>Bước 7 — Báo cáo.</strong> Bảng cho mỗi cặp (planner, controller): tỉ lệ thành công <strong>với khoảng Wilson</strong>, trung vị và p95 thời gian, độ dài trung bình, <code>e_rms</code>, khoảng trống tối thiểu (p5 hoặc min), số lần phục hồi, CPU. Phân tích: cấu hình nào thắng ở kịch bản nào và <strong>chỉ khi nào khác biệt có ý nghĩa</strong> (Wilson không chồng nhau); trade-off (độ mượt vs thời gian); khuyến nghị cho profile. Nêu mọi hạn chế (mô phỏng, seed, số lần chạy).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_nav_metrics.py</code> → <code>OK</code> (23 test).</li>
+<li>Đồ thị minh họa dao động theo <code>(L, delay)</code> và quy tắc rút ra.</li>
+<li>Báo cáo so sánh có khoảng tin cậy; kết luận không vượt quá bằng chứng.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_nav_metrics.py</code></td>
+<td>23/23</td>
+<td></td>
+</tr>
+<tr>
+<td>Bảng pure pursuit khớp bài 3.4</td>
+<td>Bước 2</td>
+<td><code>0.278/0.556/1.111</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Wilson khớp bảng bài 3.5</td>
+<td>Bước 3</td>
+<td>4 trường hợp khớp ±0.01</td>
+<td></td>
+</tr>
+<tr>
+<td>Quy tắc <code>L</code> theo trễ</td>
+<td>Bước 4</td>
+<td>có đồ thị và quy tắc có số</td>
+<td></td>
+</tr>
+<tr>
+<td>Số cấu hình so sánh</td>
+<td>Bước 5–6</td>
+<td>≥ 2 planner × ≥ 2 controller, ≥ 20 lần mỗi cấu hình</td>
+<td></td>
+</tr>
+<tr>
+<td>Báo cáo khoảng tin cậy</td>
+<td>Bước 7</td>
+<td>mọi tỉ lệ có Wilson</td>
+<td></td>
+</tr>
+<tr>
+<td>Phát biểu thắng/thua</td>
+<td>Bước 7</td>
+<td>chỉ khi khoảng không chồng, nêu rõ</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pure pursuit cắt góc</td>
+<td><code>L</code> quá lớn so với bán kính cong</td>
+<td>Giảm <code>L</code>; dùng <code>L</code> thích nghi theo <code>v</code></td>
+</tr>
+<tr>
+<td>Dao động quanh đường</td>
+<td><code>L</code> nhỏ + trễ lớn</td>
+<td>Tăng <code>L</code>; bù trễ; giảm tốc độ</td>
+</tr>
+<tr>
+<td>Điểm lookahead nhảy lùi</td>
+<td>Tìm lại từ đầu đường mỗi bước</td>
+<td>Giữ chỉ số điểm gần nhất, đi tiếp phía trước</td>
+</tr>
+<tr>
+<td>Wilson ngoài <code>[0,1]</code></td>
+<td>Quên cắt</td>
+<td><code>lo = max(0, …)</code>, <code>hi = min(1, …)</code></td>
+</tr>
+<tr>
+<td>Khoảng trống âm</td>
+<td>Khoảng cách tâm trừ thiếu bán kính</td>
+<td><code>d − robot_radius</code>; âm = va chạm</td>
+</tr>
+<tr>
+<td>So sánh không công bằng</td>
+<td>Giới hạn/tần số khác nhau</td>
+<td>Cố định mọi tham số ngoài biến</td>
+</tr>
+<tr>
+<td>Kết quả không tái lập</td>
+<td>Không ghim seed/phiên bản</td>
+<td>Ghi seed, version; chạy lại</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>nav_metrics.py</code> qua test (23/23).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đồ thị thí nghiệm dao động <code>(L, delay)</code> và quy tắc chọn <code>L</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tập script/bag của thí nghiệm Nav2 và bảng kết quả với Wilson (bước 6–7).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Báo cáo so sánh planner/controller ≤ 4 trang với khuyến nghị cho profile.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú hạn chế và rủi ro sim-to-real.</li>
+</ul>
+
+</body>
+</html>

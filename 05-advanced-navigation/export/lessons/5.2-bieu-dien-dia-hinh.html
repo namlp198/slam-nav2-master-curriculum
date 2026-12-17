@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 5.2 — Biểu diễn địa hình</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-52--biểu-diễn-địa-hình">Bài 5.2 — Biểu diễn địa hình</h1>
+<blockquote>
+<p><strong>Module:</strong> M05 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, LAB-05-02 và LAB-05-03 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 5.2 · <strong>Bài trước:</strong> <a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">1.8</a>, <a href="../../../02-lidar-visual-lio/export/lessons/2.1-co-ban-ve-lidar.html">2.1</a>, <a href="../../../03-nav2/export/lessons/3.2-costmap.html">3.2</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-05-02.html">LAB-05-02</a>, <a href="../labs/LAB-05-03.html">LAB-05-03</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Occupancy grid 2D chỉ trả lời &quot;ô này bị chiếm hay không&quot;. Trên địa hình thật, câu hỏi đúng là &quot;robot <strong>này</strong> có đi qua được ô này không?&quot; — phụ thuộc độ dốc, độ cao bậc, độ gồ ghề, độ tin cậy của dữ liệu và chính khả năng của robot. Một dốc 15° là đường thoải với robot bánh xích và là vách với robot vi sai nhỏ; một bậc 10 cm là chướng ngại với robot bánh nhỏ và là bước chân bình thường với robot chân. Cần một biểu diễn mang <strong>độ cao</strong>, rồi suy ra <strong>chi phí vượt địa hình</strong> theo từng lớp chuyển động.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh occupancy 2D, bản đồ độ cao 2.5D và bản đồ thể tích 3D; nêu khi nào dùng cái nào.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Xây bản đồ độ cao từ đám mây điểm: thống kê theo ô (đếm, trung bình, phương sai, min/max) và độ tin cậy.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân đoạn mặt đất và nhận ra các tình huống thất bại (dốc, vật lớn phẳng, thảm thực vật).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính pháp tuyến/độ dốc, độ gồ ghề, độ cao bậc từ lưới độ cao, có xử lý ô chưa biết.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ánh xạ sang chi phí vượt địa hình theo profile; xử lý độ tin cậy; chuyển sang giá trị costmap.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đánh giá chi phí tính toán (CPU/GPU) và độ phân giải.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">Bài 1.8</a> (biểu diễn bản đồ), <a href="../../../02-lidar-visual-lio/export/lessons/2.1-co-ban-ve-lidar.html">bài 2.1</a> (LiDAR), <a href="../../../04-localization-fusion/export/lessons/4.1-co-ban-ve-dinh-vi.html">bài 4.1</a> (vị trí trong bản đồ), <a href="../../../03-nav2/export/lessons/3.2-costmap.html">bài 3.2</a>.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-ba-lớp-biểu-diễn">4.1 Ba lớp biểu diễn</h3>
+<table>
+<thead>
+<tr>
+<th>Biểu diễn</th>
+<th>Lưu gì</th>
+<th>Mạnh</th>
+<th>Yếu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Occupancy 2D</td>
+<td>Xác suất chiếm</td>
+<td>Nhẹ, Nav2 dùng sẵn</td>
+<td>Không có độ cao; dốc/bậc/hố không phân biệt</td>
+</tr>
+<tr>
+<td>Bản đồ độ cao 2.5D</td>
+<td>Một độ cao (và phương sai) mỗi ô</td>
+<td>Đủ cho địa hình &quot;một tầng&quot;; tính dốc/bậc dễ</td>
+<td>Không biểu diễn mái che/cầu/hai tầng</td>
+</tr>
+<tr>
+<td>Thể tích 3D (voxel, OctoMap, NDT)</td>
+<td>Chiếm dụng 3D</td>
+<td>Mái che, cành cây, tầng</td>
+<td>Nặng; cần nhiều bước để ra chi phí</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc: bắt đầu 2.5D; chuyển 3D khi có chướng ngại <strong>trên đầu</strong> (mái, cành) hoặc <strong>nhiều tầng</strong> (cầu, bãi xe).</p>
+<h3 id="42-bản-đồ-độ-cao-từ-đám-mây-điểm">4.2 Bản đồ độ cao từ đám mây điểm</h3>
+<p>Mỗi điểm <code>(x, y, z)</code> (đã chuyển về khung bản đồ/odom) rơi vào ô <code>(i, j) = (⌊(x−x₀)/r⌋, ⌊(y−y₀)/r⌋)</code>. Mỗi ô cập nhật gia tăng (Welford): <code>n</code>, trung bình <code>μ</code>, <code>M₂</code> (⇒ phương sai mẫu <code>M₂/(n−1)</code>), <code>min</code>, <code>max</code>. Ô có <code>n &lt; n_min</code> là <strong>chưa biết</strong> (<code>None</code>). Độ tin cậy <code>c = 1 − e^{−n/k}</code> (với <code>k = 3</code>, 12 điểm ⇒ 0.98).</p>
+<p>Kết quả trên cảnh tổng hợp (ô 0.25 m, nhiễu 1 cm): nền phẳng ≈ 0 ± 0.02; dốc 10° ở <code>x = 6.1</code> cao ≈ <code>(6.1−4)·tan10° = 0.37</code> ± 0.06; vỉa 0.12 m đọc được trong ± 0.02; <strong>hố không có điểm → ô chưa biết</strong>, không phải &quot;mặt phẳng&quot;; hộp 0.5 m đọc <code>max</code> ≈ mặt đất + 0.5.</p>
+<p>Lựa chọn thiết kế: dùng <em>trung bình</em> (mượt) cho độ cao mặt đất, <em>max</em> cho vật nổi (an toàn), <em>min</em> làm tham chiếu mặt đất; cập nhật bằng bộ lọc Kalman theo ô nếu cần hợp nhất nhiều khung (khi đó độ lệch chuẩn từ pose cũng đi vào).</p>
+<h3 id="43-phân-đoạn-mặt-đất">4.3 Phân đoạn mặt đất</h3>
+<p>Cách tối thiểu: ô lưới + tối thiểu cục bộ: điểm là <em>mặt đất</em> nếu <code>z − min_{lân cận} z ≤ θ</code> (lân cận <code>(2r+1)²</code> ô). Với <code>θ = 0.2</code>, <code>r = 1</code>, ô 0.25 m trên cảnh mẫu: ≥ 98 % điểm đất được giữ, hộp 0.5 m bị tách ra. Giới hạn: (a) lân cận phải rộng hơn vật (một tường phẳng rộng 3 ô sẽ bị coi là đất); (b) dốc lớn: chênh <code>min</code> giữa ô kề = <code>r·tan(dốc)</code> có thể vượt <code>θ</code>; (c) cỏ cao/bụi cây: mặt đất ẩn dưới; (d) nhiễu <code>z</code> do pose sai. Phương pháp nâng cao: RANSAC mặt phẳng theo vùng, CSF/Patchwork, học sâu — nhưng cùng cần kiểm tra các giới hạn trên.</p>
+<h3 id="44-độ-dốc-độ-gồ-ghề-bậc">4.4 Độ dốc, độ gồ ghề, bậc</h3>
+<p>Trên lưới <code>h[j][i]</code> cạnh <code>r</code>:</p>
+<ul>
+<li><strong>Độ dốc</strong> <code>θ = atan(√(g_x² + g_y²))</code>, <code>g_x = (h_{i+1} − h_{i−1})/(2r)</code>. Gặp ô chưa biết lân cận: sai phân một phía; không còn lân cận nào: <code>None</code>. Mặt phẳng dốc 10° cho đúng 10°.</li>
+<li><strong>Độ cao bậc</strong> <code>s = max |h − h_lân_cận_4|</code>: vỉa 0.12 m cho <code>s = 0.12</code> ở cả hai ô sát mép.</li>
+<li><strong>Độ gồ ghề</strong> <code>ρ = |h − trung_bình_8_lân_cận|</code>: bằng 0 trên mặt phẳng/dốc đều (khác độ lệch chuẩn thô), bằng độ nhô của &quot;mô đất&quot; đơn (0.1 m ⇒ <code>ρ = 0.1</code>; ô kề <code>0.1/8</code>).</li>
+</ul>
+<p>Phân giải ô <code>r</code> quyết định: bậc thấp hơn <code>r·tan(dốc)</code> bị trộn vào dốc; ô quá thô làm vỉa thành dốc. Chọn <code>r</code> ≈ 1/3–1/2 kích thước bánh/chân tiếp đất nhỏ nhất.</p>
+<h3 id="45-từ-đặc-trưng-đến-chi-phí-vượt-địa-hình">4.5 Từ đặc trưng đến chi phí vượt địa hình</h3>
+<p>Với giới hạn của profile <code>(s_max, step_max, ρ_max)</code>: <code>w = max(θ/θ_max, s/step_max, ρ/ρ_max)</code>. <code>w ≥ 1</code> ⇒ <strong>lethal</strong>; ngược lại <code>cost = w²</code> (trơn, tăng nhanh gần ngưỡng). Dùng <em>phần tệ nhất</em> thay vì tổng để một đặc trưng vượt giới hạn là đủ chặn. Ô chưa biết → <code>None</code> (không phải 0!). Độ tin cậy thấp: <code>cost_eff = max(cost, (1 − c)·cost_unknown)</code>; lethal giữ nguyên. Hệ số tốc độ <code>f = 1 − (1 − f_min)·cost</code> (0 khi lethal; ô chưa biết đi chậm cố định) dùng cho Speed Filter (bài 5.4).</p>
+<p>Ví dụ với giá trị minh họa của repo (phải hiệu chuẩn): dốc 15° là lethal với P-DD (<code>θ_max = 10°</code>) nhưng đi được với P-SS (25°) và P-LG (30°); bậc 0.10 m lethal với P-DD/P-AK/P-OM, đi được với P-LG (0.20 m).</p>
+<h3 id="46-tính-toán-và-độ-trễ">4.6 Tính toán và độ trễ</h3>
+<p>Chi phí ∝ số điểm × số ô cập nhật. Giảm: cắt theo vùng quan tâm quanh robot (rolling window), downsample, cập nhật theo ô (không quét toàn lưới), CUDA/GPU nếu điểm ≫ (hoạt động T2 của module). Đo: độ trễ từ điểm đến lớp chi phí, CPU, bộ nhớ, và so với nhịp điều khiển; quyết định đặt trên CPU hay GPU theo số đo trên máy đích.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>/points (LiDAR 3D, depth) + pose (odom/map) ─► elevation mapper ─► /elevation_map (grid_map)
+                                                     │
+                                                     ▼
+                              traversability (dốc, bậc, gồ ghề, tin cậy) theo profile ─► /traversability
+                                                     │
+                                          lớp costmap tùy biến / speed filter (bài 5.4)
+</code></pre>
+<ul>
+<li>Cần pose chính xác, đồng bộ thời gian: sai pose làm bậc giả/bóng ma độ cao.</li>
+<li>Gói tham khảo: <code>grid_map</code>, <code>elevation_mapping</code>, <code>elevation_mapping_cupy</code> (GPU) — <strong>chưa được tác giả chạy thử</strong>; tham số xác minh theo bản.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>h(i,j)</code> một độ cao/ô</td>
+<td>2.5D</td>
+<td>Mái che, cầu, cành cây</td>
+</tr>
+<tr>
+<td>Welford: <code>μ</code>, <code>M₂</code>, <code>n</code></td>
+<td>Thống kê gia tăng</td>
+<td>Pose trôi làm điểm lệch</td>
+</tr>
+<tr>
+<td><code>c = 1 − e^{−n/k}</code></td>
+<td>Tin cậy theo số điểm</td>
+<td>Điểm tập trung vào một vùng nhỏ của ô</td>
+</tr>
+<tr>
+<td><code>θ = atan‖∇h‖</code></td>
+<td>Độ dốc</td>
+<td>Ô chưa biết, nhiễu đo</td>
+</tr>
+<tr>
+<td><code>w = max(...)</code>, <code>cost = w²</code></td>
+<td>Chi phí theo giới hạn</td>
+<td>Giới hạn chưa hiệu chuẩn</td>
+</tr>
+<tr>
+<td>Mặt đất là vùng thấp cục bộ</td>
+<td>Phân đoạn</td>
+<td>Tường rộng, dốc lớn, cỏ cao</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Giới hạn bậc/khe nhỏ; ô mịn (≈ 5 cm) quanh robot</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Dốc/chướng ngại lớn hơn; quay tại chỗ trên nền ma sát cao tốn; thêm chi phí cho &quot;quay&quot;</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Giới hạn dốc, khoảng sáng gầm, bán kính quay: chi phí theo hướng</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Rất nhạy bậc/khe; con lăn mắc kẹt</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Chọn điểm đặt chân; cần độ cao và độ tin cậy chính xác; có thể dùng bản đồ độ cao làm đầu vào chính</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li>Mã nền: <code>reference/lab-05-02/elevation_map.py</code> (<code>ElevationMap</code>, <code>segment_ground</code>), <code>reference/lab-05-03/traversability.py</code> (<code>slope_map</code>, <code>step_map</code>, <code>roughness_map</code>, <code>cost_cell</code>, <code>cost_grid</code>, <code>to_costmap_byte</code>, <code>blend_confidence</code>, <code>speed_factor</code>, <code>PROFILES</code>).</li>
+<li>Thư viện: <code>grid_map</code> (ETH), <code>elevation_mapping</code>, <code>elevation_mapping_cupy</code>, <code>traversability_estimation</code>; PCL cho phân đoạn (<code>SACSegmentation</code>, <code>ProgressiveMorphologicalFilter</code>).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bậc giả theo vệt robot</td>
+<td>Pose trôi/độ trễ TF</td>
+<td>So hai lần đi qua; kiểm đồng bộ</td>
+</tr>
+<tr>
+<td>Hố trông như mặt phẳng</td>
+<td>Lấp ô chưa biết bằng nội suy</td>
+<td>Giữ <code>None</code>; chi phí cho ô chưa biết</td>
+</tr>
+<tr>
+<td>Cỏ cao thành chướng ngại</td>
+<td>Phân đoạn coi cỏ là vật</td>
+<td>Dùng <code>min</code> tham chiếu; phân lớp thực vật (bài 5.3)</td>
+</tr>
+<tr>
+<td>Dốc nhỏ cũng lethal</td>
+<td>Giới hạn sai; nhiễu → gradient lớn</td>
+<td>Làm mượt; ngưỡng theo dữ liệu thật</td>
+</tr>
+<tr>
+<td>Bản đồ tụt FPS</td>
+<td>Điểm quá nhiều; cập nhật toàn lưới</td>
+<td>Rolling window, downsample, GPU</td>
+</tr>
+<tr>
+<td>Mặt tường phẳng thành &quot;đất&quot;</td>
+<td>Lân cận nhỏ hơn tường</td>
+<td>Tăng <code>r</code>; ràng buộc chiều cao</td>
+</tr>
+<tr>
+<td>Mép lưới nhiễu</td>
+<td>Thiếu lân cận</td>
+<td>Sai phân một phía, đánh dấu tin cậy thấp</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Bản đồ độ cao 2.5D (thống kê theo ô, tin cậy) là nền cho phân đoạn mặt đất, độ dốc, bậc, gồ ghề và chi phí vượt địa hình theo profile. Ô chưa biết phải giữ là chưa biết.</p>
+<ol>
+<li>Khi nào 2.5D không đủ?</li>
+<li>Viết các thống kê gia tăng của một ô và độ tin cậy.</li>
+<li>Vì sao dùng <code>min</code> cho tham chiếu mặt đất và <code>max</code> cho vật nổi?</li>
+<li>Vì sao độ gồ ghề định nghĩa như trên bằng 0 trên dốc đều?</li>
+<li>Tính <code>w</code> và chi phí cho <code>θ = 6°</code>, <code>s = 0.015</code>, <code>ρ = 0.01</code> với giới hạn <code>(10°, 0.03, 0.04)</code>.</li>
+<li>Vì sao một đặc trưng vượt giới hạn là đủ để lethal?</li>
+<li>Nêu ba giới hạn của phân đoạn mặt đất bằng tối thiểu cục bộ.</li>
+<li>Cách chọn độ phân giải ô?</li>
+<li>Ô chưa biết nên xử lý thế nào, và vì sao không đặt 0?</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) Mái che, cầu, nhiều tầng. (2) <code>n</code>, <code>μ</code>, <code>M₂</code>, <code>min</code>, <code>max</code>; <code>c = 1 − e^{−n/k}</code>. (3) <code>min</code> ít bị vật nổi làm lệch; <code>max</code> an toàn cho va chạm. (4) Trung bình lân cận trên mặt phẳng bằng giá trị trung tâm. (5) <code>w = max(0.6, 0.5, 0.25) = 0.6</code>; <code>cost = 0.36</code>. (6) Mỗi đặc trưng đủ để robot không qua được. (7) Tường rộng, dốc lớn, thảm thực vật. (8) ~1/3–1/2 kích thước tiếp đất nhỏ nhất, cân với tính toán. (9) <code>None</code>/chi phí bất định và đi chậm; 0 nghĩa là &quot;chắc chắn an toàn&quot;.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Fankhauser et al. — <em>Probabilistic Terrain Mapping for Mobile Robots with Uncertain Localization</em> (elevation mapping).</li>
+<li>Miki et al. — <em>Elevation Mapping for Locomotion and Navigation using GPU</em>.</li>
+<li>Tài liệu <code>grid_map</code>.</li>
+</ul>
+
+</body>
+</html>

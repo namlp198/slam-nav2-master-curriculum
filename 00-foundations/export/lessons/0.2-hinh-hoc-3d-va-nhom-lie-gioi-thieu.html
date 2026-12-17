@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 0.2 — Hình học 3D và nhóm Lie (giới thiệu)</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-02--hình-học-3d-và-nhóm-lie-giới-thiệu">Bài 0.2 — Hình học 3D và nhóm Lie (giới thiệu)</h1>
+<blockquote>
+<p><strong>Module:</strong> M00 · <strong>Thời lượng gợi ý:</strong> 6–8 giờ (đọc 2 giờ, tự dẫn xuất 2 giờ, LAB-00-01/02 3–4 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 0.2 · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-00-01.html">LAB-00-01</a>, LAB-00-02</p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Một robot có LiDAR gắn trên nóc, IMU trong thân và GNSS trên cột. Mỗi cảm biến đo trong <strong>frame riêng</strong> của nó. Để dựng bản đồ hay tránh vật cản, mọi phép đo phải được đưa về cùng một frame, và robot phải biết <strong>tư thế của chính nó</strong> (vị trí + hướng) trong frame thế giới.</p>
+<p>Hai câu hỏi nền tảng của toàn bộ giáo trình:</p>
+<ol>
+<li>Làm sao biểu diễn và <strong>hợp thành</strong> các phép quay, tịnh tiến mà không sai?</li>
+<li>Làm sao <strong>ước lượng</strong> và <strong>tối ưu</strong> tư thế khi không gian của phép quay không phải không gian vector (không cộng trừ tùy ý được)?</li>
+</ol>
+<p>Bài này trả lời câu 1 chi tiết và đặt nền cho câu 2 (M01).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết được biến đổi đồng nhất <code>T ∈ SE(3)</code> và áp dụng nó lên điểm; hợp thành và nghịch đảo <code>T</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chuyển đổi giữa ma trận quay, quaternion, góc Euler và trục-góc; nêu hạn chế của từng cách.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích gimbal lock và vì sao dùng quaternion hoặc ma trận trong tính toán.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phát biểu SO(3), SE(3) là <strong>nhóm</strong> (không phải không gian vector) và hệ quả với việc cộng sai số.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dùng ánh xạ mũ/logarit ở mức khái niệm để biểu diễn &quot;phép quay nhỏ&quot;.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính đúng phép biến đổi cảm biến → base → thế giới cho một robot có ít nhất 2 cảm biến.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.1 (đại số tuyến tính): nhân ma trận, trực giao, định thức, SVD.</li>
+<li>Lượng giác cơ bản; đạo hàm.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học">4. Giải thích toán học</h2>
+<h3 id="41-tọa-độ-đồng-nhất">4.1 Tọa độ đồng nhất</h3>
+<p>Điểm 3D <code>p = (x, y, z)ᵀ</code> được mở rộng thành <code>p̃ = (x, y, z, 1)ᵀ</code>. Khi đó phép biến đổi vật rắn (quay <code>R</code> rồi tịnh tiến <code>t</code>) viết thành một phép nhân ma trận duy nhất:</p>
+<pre><code>        ⎡ R   t ⎤
+T  =    ⎢       ⎥ ,     p&#x27;  = R p + t    ⇔    p̃&#x27; = T p̃
+        ⎣ 0ᵀ  1 ⎦
+</code></pre>
+<p>Lợi ích: hợp thành nhiều phép biến đổi chỉ là nhân ma trận.</p>
+<h3 id="42-ký-hiệu-frame-rất-quan-trọng">4.2 Ký hiệu frame (rất quan trọng)</h3>
+<p>Quy ước dùng xuyên suốt: <code>ᴬT_B</code> là biến đổi <strong>biểu diễn frame B trong frame A</strong>. Nó biến tọa độ điểm từ B sang A:</p>
+<pre><code>pᴬ = ᴬT_B · pᴮ
+</code></pre>
+<p>Hợp thành &quot;nối đuôi&quot;: <code>ᵂT_S = ᵂT_B · ᴮT_S</code> (thế giới ← base ← cảm biến). Chỉ số <strong>ở giữa phải khớp nhau và triệt tiêu</strong>, đây là cách tự kiểm tra lỗi.</p>
+<p>Nghịch đảo (không cần tính ma trận nghịch đảo 4×4 tổng quát):</p>
+<pre><code>        ⎡ Rᵀ   −Rᵀ t ⎤
+T⁻¹ =   ⎢            ⎥
+        ⎣ 0ᵀ     1   ⎦
+</code></pre>
+<blockquote>
+<p><strong>Ví dụ số.</strong> Cảm biến LiDAR đặt ở <code>(0.20, 0, 0.35)</code> m so với <code>base_link</code>, không xoay. Một điểm ở <code>(5, 1, 0)</code> trong frame LiDAR. Trong <code>base_link</code>: <code>(5.20, 1, 0.35)</code>. Nếu <code>base_link</code> quay quanh z một góc 90° và đặt tại <code>(2, 3, 0)</code> trong <code>map</code>, điểm đó trong <code>map</code>: <code>R_z(90°)·(5.20, 1, 0.35) + (2, 3, 0) = (−1 + 2, 5.20 + 3, 0.35) = (1, 8.20, 0.35)</code>. Bạn nên tự kiểm chứng bằng code ở LAB-00-01.</p>
+</blockquote>
+<h3 id="43-các-biểu-diễn-phép-quay">4.3 Các biểu diễn phép quay</h3>
+<table>
+<thead>
+<tr>
+<th>Biểu diễn</th>
+<th style="text-align:right">Số tham số</th>
+<th>Ưu điểm</th>
+<th>Nhược điểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ma trận quay <code>R ∈ SO(3)</code></td>
+<td style="text-align:right">9 (3 bậc tự do)</td>
+<td>Nhân trực tiếp lên vector; không suy biến</td>
+<td>Dư thừa; phải giữ <code>RᵀR = I</code>, <code>det R = +1</code></td>
+</tr>
+<tr>
+<td>Góc Euler (roll, pitch, yaw)</td>
+<td style="text-align:right">3</td>
+<td>Trực quan; dễ đọc</td>
+<td>Gimbal lock; phụ thuộc thứ tự trục; nội suy kém</td>
+</tr>
+<tr>
+<td>Trục-góc <code>(n, θ)</code> / vector quay <code>ω = θn</code></td>
+<td style="text-align:right">3</td>
+<td>Gọn; liên hệ trực tiếp với đại số Lie</td>
+<td>Không duy nhất tại <code>θ = 0, π</code></td>
+</tr>
+<tr>
+<td>Quaternion đơn vị <code>q = (w, x, y, z)</code></td>
+<td style="text-align:right">4 (ràng buộc <code>‖q‖=1</code>)</td>
+<td>Không gimbal lock; nội suy tốt (slerp); gọn</td>
+<td><code>q</code> và <code>−q</code> cùng một phép quay; khó hình dung</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Quy ước ROS (REP-103):</strong> hệ tay phải, x tiến, y trái, z lên; <code>rpy</code> là quay cố định theo x, y, z (ZYX khi áp dụng nội tại); quaternion trong <code>geometry_msgs</code> theo thứ tự <code>(x, y, z, w)</code>. Nhiều thư viện dùng <code>(w, x, y, z)</code>: đây là nguồn lỗi hay gặp.</p>
+<p><strong>Quaternion ↔ trục-góc:</strong></p>
+<pre><code>q = ( cos(θ/2),  n · sin(θ/2) )
+</code></pre>
+<p><strong>Hợp thành quaternion:</strong> <code>q = q₂ ⊗ q₁</code> nghĩa là quay <code>q₁</code> trước, <code>q₂</code> sau (cùng thứ tự với nhân ma trận <code>R₂R₁</code>).</p>
+<h3 id="44-gimbal-lock">4.4 Gimbal lock</h3>
+<p>Với Euler ZYX, khi pitch = ±90°, trục roll và yaw trùng nhau: mất một bậc tự do, nhiều bộ <code>(roll, yaw)</code> cho cùng một phép quay và đạo hàm theo góc bùng nổ. Với robot chân hoặc robot leo dốc, pitch lớn là có thật. Quy tắc: <strong>tính toán nội bộ bằng quaternion/ma trận, chỉ dùng Euler để hiển thị và nhập liệu.</strong></p>
+<h3 id="45-so3-và-se3-là-nhóm-lie">4.5 SO(3) và SE(3) là nhóm Lie</h3>
+<ul>
+<li><code>SO(3) = { R ∈ ℝ³ˣ³ : RᵀR = I, det R = +1 }</code></li>
+<li><code>SE(3) = { (R, t) : R ∈ SO(3), t ∈ ℝ³ }</code> (các ma trận <code>T</code> ở 4.1)</li>
+</ul>
+<p>Chúng đóng với phép nhân, có phần tử đơn vị và nghịch đảo: là <strong>nhóm</strong>. Nhưng chúng <strong>không đóng với phép cộng</strong>: <code>R₁ + R₂</code> không còn là phép quay. Hệ quả cho SLAM: bạn không thể cập nhật tư thế bằng <code>x ← x + δx</code> kiểu vector; phải dùng cập nhật nhân <code>T ← T · Exp(δ)</code> (M01, mục 1.3).</p>
+<h3 id="46-ánh-xạ-mũ-và-logarit-khái-niệm">4.6 Ánh xạ mũ và logarit (khái niệm)</h3>
+<p>Mỗi phép quay nhỏ có thể biểu diễn bằng vector <code>ω ∈ ℝ³</code> (hướng = trục, độ dài = góc). Công thức Rodrigues:</p>
+<pre><code>Exp(ω) = I + (sin θ / θ) [ω]× + ((1 − cos θ) / θ²) [ω]×²,    θ = ‖ω‖
+</code></pre>
+<p>với <code>[ω]×</code> là ma trận phản đối xứng của <code>ω</code>. Ngược lại <code>Log(R)</code> trả về <code>ω</code>. Ý nghĩa: <code>ω</code> sống trong <strong>không gian tiếp tuyến</strong> (một không gian vector, 3 chiều), nơi ta có thể cộng, lấy trung bình, đặt covariance. Phép cập nhật đúng là:</p>
+<pre><code>R_mới = R · Exp(δω)       (nhiễu &quot;phải&quot;, trong frame của vật)
+</code></pre>
+<p>Đừng cố nhớ hết ngay: mục tiêu bài này là <strong>nhận ra</strong> vì sao cần nó. M01 sẽ dẫn xuất Jacobian.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> map ──(AMCL / SLAM)──► odom ──(odometry + IMU)──► base_link ──(static TF, từ URDF)──► lidar_link
+                                                        │
+                                                        └──(static TF)──► imu_link, gnss_link, camera_link
+</code></pre>
+<ul>
+<li><code>base_link → *_link</code> là <strong>TF tĩnh</strong> lấy từ URDF (hoặc <code>static_transform_publisher</code>), đây chính là <strong>extrinsic</strong> bạn hiệu chuẩn ở M02.</li>
+<li><code>odom → base_link</code>: liên tục, trôi dần, do bộ odometry/fusion sở hữu.</li>
+<li><code>map → odom</code>: có thể nhảy, do bộ định vị/SLAM sở hữu.</li>
+<li>Mỗi biến đổi chỉ do <strong>một</strong> node công bố (ownership); hai nơi cùng công bố gây nhấp nháy TF.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pᴬ = ᴬT_B pᴮ</code></td>
+<td>Đổi tọa độ điểm từ B sang A</td>
+<td>Nhầm chiều (dùng <code>T_AB</code> thay <code>T_BA</code>)</td>
+</tr>
+<tr>
+<td><code>T⁻¹ = [Rᵀ, −Rᵀt; 0, 1]</code></td>
+<td>Nghịch đảo nhanh, ổn định số</td>
+<td><code>R</code> không còn trực giao sau nhiều phép nhân</td>
+</tr>
+<tr>
+<td><code>RᵀR = I</code>, <code>det R = 1</code></td>
+<td><code>R</code> là phép quay hợp lệ</td>
+<td>Sai số làm tròn tích lũy; cần chuẩn hóa lại (SVD/Gram-Schmidt)</td>
+</tr>
+<tr>
+<td><code>‖q‖ = 1</code></td>
+<td>Quaternion là phép quay hợp lệ</td>
+<td>Quên chuẩn hóa sau tích phân hoặc lọc</td>
+</tr>
+<tr>
+<td>Hệ tay phải (REP-103)</td>
+<td>Quy ước nhất quán</td>
+<td>Trộn dữ liệu từ thư viện/cảm biến dùng hệ khác</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Chuyển động phẳng: thường dùng SE(2) <code>(x, y, θ)</code> cho điều hướng, nhưng cảm biến vẫn cần SE(3) cho extrinsic (LiDAR nghiêng, IMU lắp lệch).</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Giống P-DD; trên dốc và địa hình gồ ghề, roll/pitch không còn nhỏ nên cần SE(3) cho hướng của thân.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Điểm tham chiếu thường ở trục sau; chọn nhầm điểm tham chiếu làm sai <code>base_link</code> và quỹ đạo.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>SE(2) với vận tốc <code>(vx, vy, wz)</code>; frame của vận tốc là body, không phải thế giới.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Thân dao động và nghiêng khi bước: <code>base_link → lidar_link</code> có thể là <strong>động</strong> (tính từ tư thế thân), IMU báo roll/pitch đáng kể. Dùng SE(3) đầy đủ, quaternion trong nội bộ.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Đọc và lần theo (ghi repo, nhánh, commit vào ghi chú của bạn):</p>
+<ul>
+<li><strong>Eigen</strong>: <code>Eigen::Quaterniond</code>, <code>Eigen::AngleAxisd</code>, <code>Eigen::Isometry3d</code>; đọc cách <code>Quaterniond::toRotationMatrix()</code> và <code>normalize()</code> hoạt động.</li>
+<li><strong>tf2</strong>: <code>tf2::Transform</code>, <code>tf2_eigen</code>; xem cách <code>lookupTransform</code> nội suy theo thời gian và duyệt cây frame.</li>
+<li><strong>Sophus</strong> hoặc <strong>manif</strong>: lớp <code>SO3</code>, <code>SE3</code>, hàm <code>exp()</code>/<code>log()</code>; so sánh với công thức Rodrigues ở 4.6.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Điểm LiDAR &quot;bay&quot; lệch trong RViz khi robot quay</td>
+<td>Sai chiều biến đổi hoặc sai thứ tự nhân</td>
+<td>In <code>T</code> bằng tay với một điểm có tọa độ dễ; đối chiếu <code>ros2 run tf2_ros tf2_echo A B</code></td>
+</tr>
+<tr>
+<td>Robot trong RViz xoay sai trục</td>
+<td>Trộn thứ tự <code>(w,x,y,z)</code> và <code>(x,y,z,w)</code></td>
+<td>Kiểm tra quaternion đơn vị <code>(0,0,0,1)</code> có cho góc 0 không</td>
+</tr>
+<tr>
+<td>Cảnh báo <code>Lookup would require extrapolation</code></td>
+<td>Timestamp lệch/chậm hơn TF</td>
+<td><code>ros2 topic hz</code>, so sánh <code>header.stamp</code> với <code>now()</code>; xem LAB-00-06</td>
+</tr>
+<tr>
+<td>Sai số quay tăng dần sau nhiều phép nhân</td>
+<td><code>R</code> mất trực giao</td>
+<td>Đo <code>‖RᵀR − I‖</code>; chuẩn hóa định kỳ</td>
+</tr>
+<tr>
+<td>Hai node cùng phát <code>odom → base_link</code></td>
+<td>Vi phạm ownership</td>
+<td><code>ros2 run tf2_tools view_frames</code>; kiểm tra nguồn phát</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Mọi phép đo phải được đưa về một frame chung bằng <code>T ∈ SE(3)</code>. Hợp thành bằng nhân ma trận, kiểm tra bằng chỉ số triệt tiêu. Dùng ma trận/quaternion nội bộ, Euler để hiển thị. SO(3)/SE(3) là nhóm, không cộng như vector; cập nhật đúng là nhân với <code>Exp(δ)</code>.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Cho <code>ᴮT_S</code> (cảm biến trong base) và <code>ᵂT_B</code>. Viết <code>ᴮT_W</code> và tọa độ trong cảm biến của một điểm cố định trong thế giới.</li>
+<li>Vì sao <code>R₁ + R₂</code> không phải phép quay? Cho ví dụ số với hai phép quay 90° quanh z cùng chiều.</li>
+<li>Giải thích vì sao <code>q</code> và <code>−q</code> biểu diễn cùng một phép quay. Hệ quả khi tính sai số giữa hai quaternion là gì?</li>
+<li>Một robot chân đi lên dốc 30° rồi cúi 70° để chui qua gầm. Vì sao Euler ZYX là lựa chọn xấu cho lọc hướng ở đây?</li>
+<li>Tại sao <code>T⁻¹</code> nên tính bằng công thức khối thay vì nghịch đảo ma trận 4×4 tổng quát?</li>
+<li>Nêu hai node có thể sở hữu <code>map → odom</code> và <code>odom → base_link</code> trong một robot trong nhà, và lý do không để cùng một node sở hữu cả hai.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> nằm ở <code>00-foundations/notes/</code> sau khi bạn tự trả lời (ghi bằng lời của bạn, theo yêu cầu bằng chứng ở CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Barfoot — <em>State Estimation for Robotics</em>, chương 6–7 (nhóm Lie).</li>
+<li>Solà, Deray, Atchuthan — <em>A micro Lie theory for state estimation in robotics</em> (bài báo ngắn, rất dễ đọc).</li>
+<li>REP-103, REP-105, REP-145.</li>
+</ul>
+
+</body>
+</html>

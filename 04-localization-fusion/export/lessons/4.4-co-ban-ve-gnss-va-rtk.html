@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 4.4 — Cơ bản về GNSS và RTK</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-44--cơ-bản-về-gnss-và-rtk">Bài 4.4 — Cơ bản về GNSS và RTK</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, LAB-04-04 4–6 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 4.4 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.5-quy-uoc-frame.html">0.5</a>, <a href="4.1-co-ban-ve-dinh-vi.html">4.1</a>, <a href="4.3-fusion-imu-va-odometry.html">4.3</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-04-04.html">LAB-04-04</a>, <a href="../labs/LAB-04-05.html">LAB-04-05</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>GNSS là nguồn vị trí toàn cục duy nhất không trôi theo thời gian và không cần bản đồ dựng sẵn; vì vậy nó là nền của mọi robot ngoài trời. Nhưng &quot;GPS&quot; trong thực tế không phải một con số: độ chính xác từ <strong>3–5 m</strong> (standalone) đến <strong>2 cm</strong> (RTK Fixed) tùy kiểu fix, bầu trời, đa đường và nguồn hiệu chỉnh; vị trí tính theo vĩ độ/kinh độ <strong>trên ellipsoid</strong>, không phải mét trên mặt phẳng; ăng-ten không ở chỗ <code>base_link</code>; và nó có thể <strong>nhảy</strong> hoặc mất vài giây dưới tán cây. Dùng GNSS như một con số vị trí đáng tin sẽ đưa robot ra khỏi vỉa hè.</p>
+<p>Bài này dạy ba việc: (1) hệ tọa độ và phép chuyển (WGS84 ↔ ECEF ↔ ENU/UTM) chính xác tới mm; (2) đọc chất lượng của một nghiệm GNSS (loại fix, số vệ tinh, DOP, σ báo cáo, tuổi hiệu chỉnh) để quyết định tin bao nhiêu (bài 4.5 biến thành chính sách); (3) các chi tiết hay bị bỏ sót: cánh tay đòn ăng-ten, nguồn heading, đa đường.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt WGS84, ECEF, ENU cục bộ và UTM; chuyển đổi qua lại bằng công thức, kiểm bằng khứ hồi.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt độ cao ellipsoid và độ cao theo geoid/MSL: <code>h = H + N</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt các loại fix (không fix, standalone, DGPS/SBAS, RTK Float, RTK Fixed) và độ chính xác điển hình.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đọc chất lượng: số vệ tinh, HDOP/PDOP, σ báo cáo, tuổi hiệu chỉnh; chuyển thành hiệp phương sai.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả nguồn hiệu chỉnh (trạm base, NTRIP/RTCM, RTK mạng) và các kiểu mất đường truyền.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính và áp dụng cánh tay đòn ăng-ten (kể cả khi nghiêng).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh các nguồn heading: GNSS hai ăng-ten, IMU/từ kế, heading suy từ chuyển động.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nhận biết đa đường và vùng mất tín hiệu; mô tả vai trò của <code>navsat_transform_node</code>.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="../../../00-foundations/export/lessons/0.5-quy-uoc-frame.html">Bài 0.5</a> (frame, REP-103/105), <a href="4.1-co-ban-ve-dinh-vi.html">bài 4.1</a> (global vs local), <a href="4.3-fusion-imu-va-odometry.html">bài 4.3</a> (hợp nhất, gating).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-các-hệ-tọa-độ">4.1 Các hệ tọa độ</h3>
+<p><strong>WGS84</strong> là hệ tham chiếu của GPS: ellipsoid với bán trục lớn <code>a = 6 378 137 m</code>, độ dẹt <code>f = 1/298.257223563</code>, <code>e² = f(2 − f) ≈ 0.00669438</code>. Vị trí = (vĩ độ <code>φ</code>, kinh độ <code>λ</code>, độ cao ellipsoid <code>h</code>).</p>
+<p><strong>ECEF</strong> (Earth-Centered, Earth-Fixed), mét, gốc ở tâm Trái Đất:</p>
+<p><code>N = a/√(1 − e² sin²φ)</code>; <code>X = (N + h)cosφ cosλ</code>, <code>Y = (N + h)cosφ sinλ</code>, <code>Z = (N(1 − e²) + h)sinφ</code>.</p>
+<p>Kiểm tra nhanh: <code>(φ,λ,h) = (0,0,0)</code> → <code>(6 378 137, 0, 0)</code>; cực bắc → <code>Z = b = a(1 − f) = 6 356 752.314 m</code>.</p>
+<p><strong>ENU cục bộ</strong> (East-North-Up) quanh gốc <code>(φ₀, λ₀, h₀)</code>: <code>[e,n,u]ᵀ = R_enu · (p_ECEF − p₀_ECEF)</code> với</p>
+<p><code>R_enu = [[−sinλ₀, cosλ₀, 0], [−sinφ₀cosλ₀, −sinφ₀sinλ₀, cosφ₀], [cosφ₀cosλ₀, cosφ₀sinλ₀, sinφ₀]]</code>.</p>
+<p>ENU <strong>chính xác</strong> (không xấp xỉ phẳng) nhưng là mặt phẳng tiếp tuyến: càng xa gốc, điểm càng &quot;thấp&quot; so với <code>u = 0</code>. Tại Hà Nội (21.03°N): <code>1·10⁻⁵°</code> vĩ = <strong>1.107 m</strong> về phía bắc; <code>1·10⁻⁵°</code> kinh = <strong>1.0395 m</strong> về phía đông (nhỏ hơn vì <code>cosφ</code>). Điểm cách 10 km về phía đông thấp hơn mặt tiếp tuyến ≈ <code>d²/(2R) = 7.9 m</code> (LAB-04-04). Do đó ENU hợp cho vùng vài km; ngoài đó dùng gốc mới hoặc UTM.</p>
+<p><strong>UTM</strong> là phép chiếu Mercator ngang theo múi 6° (<code>zone = ⌊(λ + 180)/6⌋ + 1</code>), hệ số tỉ lệ <code>k₀ = 0.9996</code> ở kinh tuyến trung tâm, <code>E₀ = 500 000 m</code>, <code>N₀ = 0</code> (bắc) hoặc <code>10 000 000 m</code> (nam). Ưu điểm: một hệ tọa độ phẳng (mét) cho cả múi, dùng được trong GIS; nhược điểm: <strong>sai khác tỉ lệ</strong> (<code>k</code> ≈ 0.9996–1.0004) và <strong>hội tụ lưới</strong> (bắc lưới ≠ bắc thật) cần xử lý. Ví dụ: <code>(21.0278°N, 105.8342°E)</code> ⇒ múi 48N, <code>E = 586 683.64 m</code>, <code>N = 2 325 450.79 m</code>; đo khoảng cách lưới giữa hai điểm cách ~137 m cho tỉ lệ <code>0.99969</code> so với ENU. Quy tắc: ENU cho điều hướng cục bộ; UTM khi cần ghép với dữ liệu bản đồ/GIS ngoài; luôn <strong>ghi datum, múi và gốc</strong> vào metadata bản đồ (bài 4.7).</p>
+<h3 id="42-độ-cao-ellipsoid-và-geoid">4.2 Độ cao: ellipsoid và geoid</h3>
+<p>GNSS cho <code>h</code> trên ellipsoid; bản đồ độ cao/địa hình thường là <strong>MSL (geoid)</strong>, <code>H</code>. Quan hệ <code>h = H + N</code>, <code>N</code> = độ cao geoid (undulation) tra từ mô hình (EGM96/2008): có nơi <code>N = −20 m</code> (Việt Nam khoảng −20 đến 0 m tùy vị trí), nơi <code>+40 m</code>. Bỏ qua <code>N</code> gây sai độ cao tới hàng chục mét — vô hại cho robot mặt phẳng, nhưng <strong>phá</strong> cầu thang/dốc, đo độ cao tương đối với bản đồ DEM, hoặc phối hợp với UAV. Với robot 2D: đặt <code>two_d_mode</code>, bỏ <code>z</code>.</p>
+<h3 id="43-loại-fix-và-độ-chính-xác-điển-hình">4.3 Loại fix và độ chính xác điển hình</h3>
+<table>
+<thead>
+<tr>
+<th>Loại fix</th>
+<th>Cách hoạt động</th>
+<th>Độ chính xác ngang điển hình (95 %)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Không fix</td>
+<td>Không đủ vệ tinh</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Standalone (đơn)</td>
+<td>Một bộ thu, mã C/A</td>
+<td>2–5 m</td>
+</tr>
+<tr>
+<td>DGPS/SBAS</td>
+<td>Hiệu chỉnh mã diện rộng</td>
+<td>0.5–2 m</td>
+</tr>
+<tr>
+<td>RTK Float</td>
+<td>Pha sóng mang, <strong>chưa</strong> giải số nguyên</td>
+<td>0.1–0.5 m (thay đổi)</td>
+</tr>
+<tr>
+<td>RTK Fixed</td>
+<td>Pha sóng mang, <strong>đã</strong> giải số nguyên</td>
+<td>1–3 cm (+ 1 ppm khoảng cách tới base)</td>
+</tr>
+</tbody>
+</table>
+<p>Chuyển Float → Fixed cần số vệ tinh chung đủ, hình học tốt, tuổi hiệu chỉnh thấp. <strong>RTK Fixed không phải chân lý</strong>: có thể &quot;fix sai&quot; (số nguyên sai) cho lỗi hàng chục cm — nên cần kiểm tra chéo với odometry/scan matching (bài 4.6) và theo dõi σ báo cáo + tỉ số kiểm định (ratio) nếu bộ thu cung cấp.</p>
+<h3 id="44-chỉ-số-chất-lượng-và-hiệp-phương-sai">4.4 Chỉ số chất lượng và hiệp phương sai</h3>
+<ul>
+<li><strong>Số vệ tinh</strong> (đã dùng) và <strong>DOP</strong> (Dilution of Precision): <code>σ_ngang ≈ HDOP · UERE</code>, UERE ~ 2–3 m cho standalone. HDOP 1.2 → ≈ 3.6 m ở UERE 3 m. HDOP &lt; 2 là tốt; &gt; 5 là kém.</li>
+<li><strong>σ báo cáo</strong> từ GST/<code>NavSatFix.position_covariance</code>: tốt hơn DOP vì tính theo nghiệm thực, <strong>nhưng</strong> nhiều bộ thu báo σ lạc quan hơn sai số thật (đặc biệt khi fix sai, đa đường).</li>
+<li><strong>Tuổi dữ liệu hiệu chỉnh</strong> (<code>age of differential</code>): &gt; 5–10 s bắt đầu nguy hiểm cho RTK Fixed; RTK có thể tụt về Float/Single.</li>
+<li><strong>Chuyển thành hiệp phương sai cho bộ lọc</strong>: dùng <code>R = max(σ_báo_cáo, sàn_theo_fix)²</code> với sàn theo loại fix (ví dụ 0.02 / 0.3 / 1 / 3 m cho Fixed/Float/DGPS/standalone): đừng tin σ của bộ thu thấp hơn mức vật lý của loại fix. Phép chuyển hai chiều: <code>σ_ngang = √(σ_x² + σ_y²)</code> (chuẩn drms).</li>
+</ul>
+<h3 id="45-nguồn-hiệu-chỉnh">4.5 Nguồn hiệu chỉnh</h3>
+<ul>
+<li><strong>Trạm base riêng:</strong> bạn dựng một bộ thu cố định có tọa độ biết chính xác; gửi RTCM tới robot qua radio/LTE; khoảng cách vài km; chi phí kiểm soát.</li>
+<li><strong>NTRIP caster:</strong> dịch vụ hiệu chỉnh qua Internet (RTCM 3.x qua HTTP); robot cần kết nối di động; <strong>mất mạng = mất hiệu chỉnh</strong> → RTK suy giảm sau vài giây.</li>
+<li><strong>RTK mạng (VRS/FKP):</strong> nội suy từ mạng trạm.</li>
+<li>Mất đường truyền: radio (che khuất, nhiễu), di động (vùng phủ sóng); thiết kế <strong>hành vi khi mất</strong> (bài 4.5) chứ không giả định luôn có.</li>
+</ul>
+<h3 id="46-cánh-tay-đòn-ăng-ten">4.6 Cánh tay đòn ăng-ten</h3>
+<p>GNSS đo vị trí <strong>ăng-ten</strong>, không phải <code>base_link</code>. Với vector <code>l</code> (khung body) từ <code>base_link</code> tới ăng-ten và hướng thân <code>R</code> (body→ENU):</p>
+<p><code>p_base = p_ăng-ten − R·l</code>.</p>
+<p>Ví dụ: <code>l = (0.5, 0, 1.0)</code> m (ăng-ten phía trước và cao), robot hướng bắc (yaw = 90° từ trục Đông): <code>p_base = p_ăng-ten − (0, 0.5, 1.0)</code>; bỏ qua yaw sai <code>0.5·√2 = 0.71 m</code> ở ví dụ yaw 90°. <strong>Nghiêng thân</strong> đưa lỗi ngang <code>l_z·sin(tilt)</code>: với <code>l_z = 1.5 m</code>, nghiêng 10° ⇒ <strong>0.26 m</strong>. Trên nền tảng rung/lắc (robot chân, xe địa hình) cần roll/pitch từ IMU, hoặc đặt ăng-ten gần trục xoay; vector <code>l</code> phải đo chính xác (thước/máy toàn đạc) chứ không ước chừng. Cánh tay đòn cũng ảnh hưởng <strong>ước lượng vận tốc/heading</strong> từ GNSS.</p>
+<h3 id="47-heading">4.7 Heading</h3>
+<table>
+<thead>
+<tr>
+<th>Nguồn</th>
+<th>Ưu</th>
+<th>Nhược</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GNSS hai ăng-ten (baseline ≥ 0.5–1 m)</td>
+<td>Heading tuyệt đối, không phụ thuộc chuyển động, độ chính xác ~ 0.1–0.5°</td>
+<td>Cần phần cứng; đa đường ảnh hưởng; baseline ngắn → sai số lớn</td>
+</tr>
+<tr>
+<td>IMU 9 trục (từ kế)</td>
+<td>Hoạt động đứng yên</td>
+<td>Nhiễu từ do động cơ/thép; cần hiệu chuẩn hard/soft iron; <strong>lệch từ</strong> (<code>declination</code>)</td>
+</tr>
+<tr>
+<td>Heading từ chuyển động (vector vận tốc GNSS)</td>
+<td>Không cần phần cứng thêm</td>
+<td>Chỉ hợp lệ khi chạy đủ nhanh, không trượt, <strong>không có khi đứng yên</strong>; Ackermann lùi ngược</td>
+</tr>
+<tr>
+<td>Hợp nhất gyro + mốc</td>
+<td>Mượt</td>
+<td>Cần mốc tuyệt đối định kỳ</td>
+</tr>
+</tbody>
+</table>
+<p>Heading là phần dễ hỏng nhất: một lỗi 5° ở <code>navsat_transform</code> làm ENU xoay → toàn bộ quỹ đạo lệch tỉ lệ với khoảng cách. Cần ghi <code>magnetic_declination_radians</code> và <code>yaw_offset</code> đúng.</p>
+<h3 id="48-đa-đường-và-mất-tín-hiệu">4.8 Đa đường và mất tín hiệu</h3>
+<p>Tòa nhà, tường kính, tán cây ướt, mái che: tín hiệu phản xạ cộng với tín hiệu trực tiếp → đo sai <strong>mà σ báo cáo vẫn nhỏ</strong>. Dấu hiệu: số vệ tinh nhiều nhưng vị trí nhảy; tỉ số C/N₀ thấp; vị trí &quot;trôi&quot; vào tòa nhà. Biện pháp: ăng-ten tốt (chống đa đường, mặt phẳng nền), đặt cao, cắt góc thấp (<code>elevation mask</code> ~10–15°), kiểm chéo bằng odometry (bài 4.6), loại ngoại lai bằng Mahalanobis (bài 4.3), chính sách theo chất lượng (bài 4.5).</p>
+<h3 id="49-navsat_transform_node-và-lựa-chọn-thay-thế">4.9 <code>navsat_transform_node</code> và lựa chọn thay thế</h3>
+<p><code>navsat_transform_node</code> (robot_localization) nhận <code>sensor_msgs/NavSatFix</code>, IMU (hướng) và odometry cục bộ; chuyển vĩ/kinh thành vị trí trong frame của odometry (ENU hoặc UTM): tạo <code>/odometry/gps</code> để đưa vào <code>ekf_global</code>. Các tham số: <code>magnetic_declination_radians</code>, <code>yaw_offset</code>, <code>zero_altitude</code>, <code>broadcast_cartesian_transform</code>, <code>use_odometry_yaw</code>. Điểm cần cẩn trọng: nó tự suy <strong>tư thế ban đầu</strong> giữa <code>odom</code> và ENU từ vị trí GNSS đầu và heading IMU: nếu heading ban đầu sai, ENU xoay sai; nếu GNSS đầu tiên sai (chưa fix), gốc sai. Lựa chọn thay thế: tự viết chuyển đổi (LAB-04-04 <code>geodesy.py</code>) với gốc ENU cố định lấy từ metadata bản đồ, và ước lượng offset <code>map ↔ odom</code> (LAB-04-05) thay vì để <code>navsat_transform</code> quyết định.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>GNSS receiver ─ NMEA/UBX ─► driver ─► /gps/fix (NavSatFix, position_covariance)
+Base/NTRIP ─ RTCM ──────────►  (hiệu chỉnh đưa vào bộ thu)
+IMU ─► /imu/data ─┐
+                  ├─► navsat_transform_node ─► /odometry/gps (frame map/odom, ENU)
+/odometry/filtered┘                                  │
+                                                      ▼
+                                              ekf_global ─► map → odom
+</code></pre>
+<ul>
+<li>Message <code>NavSatFix</code>: <code>status.status</code> (−1 không fix, 0 fix, 1 SBAS, 2 GBAS) chỉ thô: RTK Fixed/Float thường nằm ở topic/trường mở rộng của driver (ví dụ <code>fix_type</code>, <code>carrier_solution</code>): <strong>đọc đúng trường của driver bạn dùng</strong>.</li>
+<li>Cập nhật <code>position_covariance</code> thực tế (không để 0).</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p_ECEF = ((N+h)cosφ cosλ, …)</code></td>
+<td>WGS84 → ECEF</td>
+<td>Dùng datum khác (CGCS2000 ≈ WGS84 ở mức cm, nhưng khác dữ liệu bản đồ cũ VN-2000)</td>
+</tr>
+<tr>
+<td>ENU = <code>R·(p − p₀)</code></td>
+<td>Mặt phẳng tiếp tuyến</td>
+<td>Vùng rộng (&gt; 10 km): độ cong</td>
+</tr>
+<tr>
+<td>UTM <code>k₀ = 0.9996</code></td>
+<td>Chiếu theo múi</td>
+<td>Vượt ranh múi: chuyển múi/ghi múi</td>
+</tr>
+<tr>
+<td><code>h = H + N</code></td>
+<td>Ellipsoid ↔ MSL</td>
+<td>Bỏ qua <code>N</code> khi dùng độ cao</td>
+</tr>
+<tr>
+<td><code>p_base = p_ant − R·l</code></td>
+<td>Cánh tay đòn</td>
+<td>Không biết <code>R</code> (yaw/tilt)</td>
+</tr>
+<tr>
+<td><code>σ</code> báo cáo ≈ sai số thật</td>
+<td>Dùng làm hiệp phương sai</td>
+<td>Đa đường, fix sai</td>
+</tr>
+<tr>
+<td>Hiệu chỉnh có sẵn</td>
+<td>RTK Fixed</td>
+<td>Mất đường truyền</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Vận tốc thấp: heading từ chuyển động kém; dùng IMU/hai ăng-ten; cánh tay đòn nhỏ</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Rung và quay mạnh; yaw encoder tệ → heading tuyệt đối quan trọng; ăng-ten nên đặt trên trục quay</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Chạy nhanh hơn: heading từ vận tốc tốt khi đi tới; lùi đảo dấu; cánh tay đòn dài (ăng-ten trên mái)</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Chuyển động ngang không trùng heading thân: <strong>không</strong> suy heading từ vận tốc GNSS</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Thân dao động mạnh; ăng-ten trên thân nghiêng theo dáng đi: cần tilt từ IMU; lọc cao tần</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li><code>robot_localization</code>: <code>navsat_transform.cpp</code>, <code>navsat_conversions.cpp</code> (UTM); <code>geographiclib</code> (Karney) là chuẩn tham chiếu cho chuyển đổi chính xác.</li>
+<li>Driver GNSS: <code>nmea_navsat_driver</code>, <code>ublox_dgnss</code>/<code>ublox_gps</code>; NTRIP client: <code>ntrip_client</code>. Ghi commit và trường trạng thái RTK.</li>
+<li>Mã nền: <code>04-localization-fusion/implementations/reference/lab-04-04/geodesy.py</code> (WGS84/ECEF/ENU/UTM Krüger bậc 6, cánh tay đòn, chất lượng).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quỹ đạo ENU xoay so với bản đồ</td>
+<td>Heading/declination sai</td>
+<td>Đi thẳng 20 m, so hướng với bản đồ</td>
+</tr>
+<tr>
+<td>Độ cao nhảy hàng chục mét</td>
+<td>Trộn ellipsoid và MSL</td>
+<td>Kiểm tra <code>N</code>; ghi loại độ cao</td>
+</tr>
+<tr>
+<td>Vị trí lệch vài mét, ổn định</td>
+<td>Dùng gốc/múi khác; datum khác</td>
+<td>So tọa độ điểm khảo sát</td>
+</tr>
+<tr>
+<td>Lệch theo hướng khi quay</td>
+<td>Cánh tay đòn bỏ qua</td>
+<td>Quay tại chỗ: GNSS vẽ vòng tròn</td>
+</tr>
+<tr>
+<td>Nhảy 0.3–2 m dưới nhà cao tầng</td>
+<td>Đa đường</td>
+<td>C/N₀, số vệ tinh, kiểm chéo odometry</td>
+</tr>
+<tr>
+<td>RTK chỉ Float</td>
+<td>Hiệu chỉnh trễ/mất; hình học vệ tinh xấu</td>
+<td><code>age of differential</code>, tỉ lệ NTRIP</td>
+</tr>
+<tr>
+<td>&quot;Fixed&quot; nhưng sai 20 cm</td>
+<td>Fix sai</td>
+<td>Điểm khảo sát độc lập (T3), kiểm chéo</td>
+</tr>
+<tr>
+<td><code>navsat_transform</code> cho gốc sai</td>
+<td>GNSS đầu chưa fix; IMU heading sai</td>
+<td>Chờ Fixed; cấu hình gốc cố định</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>GNSS là nguồn toàn cục không trôi nhưng có chất lượng thay đổi từ 5 m tới 2 cm. Phải chuyển chính xác WGS84 → ECEF → ENU/UTM, đọc chất lượng thành hiệp phương sai, sửa cánh tay đòn và heading, và đề phòng đa đường/mất hiệu chỉnh.</p>
+<ol>
+<li>Phân biệt độ cao ellipsoid và MSL; viết quan hệ.</li>
+<li>Tại 21°N, <code>1·10⁻⁵°</code> kinh độ bằng bao nhiêu mét? Vì sao nhỏ hơn vĩ độ?</li>
+<li>ENU xa gốc 10 km: điểm &quot;cao&quot; hay &quot;thấp&quot; so với <code>u = 0</code>? Bao nhiêu?</li>
+<li><code>k₀</code>, <code>E₀</code> của UTM là gì? Khi nào ENU tốt hơn UTM?</li>
+<li>Phân biệt RTK Float và Fixed; vì sao Fixed không phải chân lý?</li>
+<li>HDOP 1.5, UERE 3 m: σ ngang?</li>
+<li>Ăng-ten cao 1.5 m so với <code>base_link</code>, robot nghiêng 10°: sai số ngang nếu bỏ qua?</li>
+<li>Vì sao heading từ vector vận tốc GNSS không dùng được cho mecanum chuyển động ngang?</li>
+<li>Nêu hai dấu hiệu của đa đường dù σ báo cáo nhỏ.</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) <code>h = H + N</code>; <code>N</code> là độ cao geoid. (2) ≈ 1.0395 m, vì vòng vĩ tuyến co theo <code>cosφ</code>. (3) Thấp, ≈ 7.9 m (<code>d²/2R</code>). (4) <code>k₀ = 0.9996</code>, <code>E₀ = 500 000</code>; ENU cục bộ, không cần múi, không lo hội tụ lưới. (5) Float chưa giải số nguyên (0.1–0.5 m); Fixed đã giải (cm) nhưng có thể giải sai. (6) 4.5 m. (7) <code>1.5·sin10° = 0.26 m</code>. (8) Vector vận tốc không trùng hướng thân. (9) Vị trí nhảy trong khi số vệ tinh nhiều; C/N₀ thấp; trôi vào tòa nhà.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Teunissen, Montenbruck (eds.) — <em>Springer Handbook of Global Navigation Satellite Systems</em>.</li>
+<li>Karney — <em>Transverse Mercator with an accuracy of a few nanometers</em> (công thức Krüger).</li>
+<li>Tài liệu <code>navsat_transform_node</code> (robot_localization) và RTCM 3.x/NTRIP.</li>
+</ul>
+
+</body>
+</html>

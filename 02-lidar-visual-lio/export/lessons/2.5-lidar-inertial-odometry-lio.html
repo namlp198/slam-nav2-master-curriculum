@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 2.5 — LiDAR-inertial odometry (LIO)</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-25--lidar-inertial-odometry-lio">Bài 2.5 — LiDAR-inertial odometry (LIO)</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Thời lượng gợi ý:</strong> 10–12 giờ (đọc 3 giờ, dẫn xuất 3 giờ, LAB-02-04, LAB-02-05 và LAB-02-08 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 2.5 · <strong>Bài trước:</strong> <a href="../../../01-estimation-slam-math/export/lessons/1.2-loc-bayes.html">1.2</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.3-uoc-luong-tren-manifold.html">1.3</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.4-factor-graph-va-binh-phuong-toi-thieu-phi-tuyen.html">1.4</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.5-mo-hinh-imu-va-preintegration.html">1.5</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.7-scan-matching.html">1.7</a>, <a href="2.1-co-ban-ve-lidar.html">2.1</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-02-04.html">LAB-02-04</a>, <a href="../labs/LAB-02-05.html">LAB-02-05</a>, <a href="../labs/LAB-02-08.html">LAB-02-08</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>LiDAR cho hình học chính xác nhưng chỉ 10–20 Hz, méo khi chuyển động, và suy biến trong hành lang hay đồng trống. IMU cho gia tốc và vận tốc góc ở 200–1000 Hz, trơn và không phụ thuộc môi trường, nhưng tích phân của nó trôi theo thời gian (bài 1.5). Hai cảm biến <strong>bổ sung</strong> nhau: IMU lấp chỗ trống giữa các scan, cho khởi tạo cho scan matching, giúp deskew, giữ hướng trọng lực; LiDAR sửa trôi của IMU. <strong>LIO</strong> là cách kết hợp chúng thành một bộ ước lượng chuyển động.</p>
+<p>Câu hỏi thiết kế cốt lõi: ghép <strong>lỏng</strong> hay <strong>chặt</strong>? ước lượng bằng <strong>lọc</strong> (họ FAST-LIO) hay <strong>làm mượt đồ thị</strong> (họ LIO-SAM)? Và vì LIO phụ thuộc cực mạnh vào <strong>extrinsic LiDAR–IMU</strong> và <strong>đồng bộ thời gian</strong>, phần lớn bài này là về cách hiệu chuẩn, kiểm tra và phát hiện khi chúng sai, cùng với <strong>suy biến</strong> của chuyển động và hình học: những nguyên nhân thực tế khiến LIO &quot;tự dưng&quot; trôi.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt ghép lỏng và ghép chặt; nêu ưu nhược và ví dụ hệ thống.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất deskew dựa IMU (lan truyền ngược) và vai trò của preintegration (bài 1.5).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả bộ lọc Kalman lặp (IEKF) của họ FAST-LIO: trạng thái trên manifold, dự đoán, cập nhật điểm–mặt phẳng, dạng thông tin để giảm chi phí; hiểu vì sao không cần trích đặc trưng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả cấu trúc factor graph của LIO-SAM: yếu tố IMU preintegration, yếu tố LiDAR odometry, yếu tố loop/GPS, iSAM2.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh lọc và làm mượt về độ chính xác, độ trễ, bộ nhớ, tính linh hoạt.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Hiệu chuẩn extrinsic quay (khớp gyro, Kabsch), extrinsic tịnh tiến (lever arm) và lệch thời gian (tương quan chéo); biết điều kiện kích thích.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích các phương án đồng bộ thời gian (phần cứng/PPS, PTP, NTP/chrony, gán timestamp phần mềm) và sai số tương ứng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt suy biến hình học và suy biến chuyển động; phát hiện bằng Hessian/ma trận thông tin; nêu cách xử lý.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 1.2 (EKF/IEKF), 1.3 (⊞/⊟ trên manifold), 1.4 (Gauss–Newton, iSAM2), 1.5 (mô hình IMU, preintegration), 1.7 (ICP point-to-plane, suy biến), 2.1 (deskew, extrinsic, thời gian).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-ghép-lỏng-và-ghép-chặt">4.1 Ghép lỏng và ghép chặt</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Ghép lỏng (loosely coupled)</strong></th>
+<th><strong>Ghép chặt (tightly coupled)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ý tưởng</td>
+<td>LiDAR odometry chạy độc lập cho tư thế; bộ lọc/đồ thị ghép <strong>kết quả</strong> đó với IMU</td>
+<td>Dữ liệu thô (điểm LiDAR, mẫu IMU) vào <strong>cùng một</strong> bài toán tối ưu/lọc</td>
+</tr>
+<tr>
+<td>Đầu vào IMU cho LiDAR</td>
+<td>Chỉ làm khởi tạo hoặc deskew</td>
+<td>Ràng buộc trực tiếp trong khớp điểm; bias và trọng lực nằm trong trạng thái</td>
+</tr>
+<tr>
+<td>Tương quan</td>
+<td>Bỏ qua tương quan giữa phép đo LiDAR và IMU; covariance của odometry LiDAR thường đặt tay</td>
+<td>Xử lý đúng tương quan trong cùng hàm chi phí</td>
+</tr>
+<tr>
+<td>Chi phí</td>
+<td>Thấp; mô-đun hóa, dễ thay LiDAR odometry</td>
+<td>Cao hơn, phụ thuộc chặt và khó gỡ lỗi</td>
+</tr>
+<tr>
+<td>Hiệu năng</td>
+<td>Kém hơn khi LiDAR suy biến hoặc chuyển động mạnh (IMU không cứu được bước khớp)</td>
+<td>Tốt hơn: IMU ràng buộc đúng hướng bị suy biến, bias được hiệu chỉnh liên tục</td>
+</tr>
+<tr>
+<td>Ví dụ</td>
+<td>LOAM + EKF; robot_localization trộn LiDAR odometry với IMU</td>
+<td>FAST-LIO2, LIO-SAM (đồ thị), LIO-Mapping, Point-LIO, DLIO</td>
+</tr>
+</tbody>
+</table>
+<p>Nguyên tắc: nếu chỉ cần tư thế ngắn hạn mượt, ghép lỏng đủ; nếu chuyển động mạnh, môi trường suy biến, hoặc cần chính xác, ghép chặt thắng. Ghép lỏng bằng <code>robot_localization</code> (M04) vẫn rất hữu ích để <strong>hợp nhất odometry bánh/IMU với LiDAR odometry</strong> cho điều hướng.</p>
+<h3 id="42-deskew-dựa-imu-và-preintegration">4.2 Deskew dựa IMU và preintegration</h3>
+<p>Gọi <code>[t_s, t_e]</code> là khoảng thời gian một scan; <code>t_i</code> thời điểm điểm <code>p_i</code> (hệ LiDAR). Có IMU ở tần số cao; tích phân tiến từ trạng thái tại <code>t_s</code> cho tư thế IMU <code>T_W_I(t)</code> tại mọi mẫu (bài 1.5). Tư thế LiDAR <code>T_W_L(t) = T_W_I(t) · T_I_L</code> (extrinsic). Mục tiêu: điểm trong hệ LiDAR tại <code>t_e</code>:</p>
+<pre><code>p&#x27;_i = T_W_L(t_e)⁻¹ · T_W_L(t_i) · p_i
+</code></pre>
+<p><strong>Lan truyền ngược (FAST-LIO):</strong> vì <code>T_W_L(t_e)</code> chưa biết trước khi khớp, người ta tính <strong>tư thế tương đối</strong> <code>T_{e←i} = (T_W_L(t_e))⁻¹ T_W_L(t_i)</code> bằng tích phân IMU giữa <code>t_i</code> và <code>t_e</code> (sai số trạng thái đặt bằng 0, dùng bias ước lượng hiện tại). Mọi điểm được đưa về cùng hệ <code>t_e</code> trước khi khớp; khi lọc cập nhật xong, tư thế được sửa. <strong>Preintegration</strong> (Forster, bài 1.5) cho <code>ΔR_{ij}, Δv_{ij}, Δp_{ij}</code> giữa hai thời điểm mà <strong>không</strong> phụ thuộc trạng thái đầu; nó cần cho LIO-SAM (đồ thị: yếu tố IMU giữa hai keyframe) và cho deskew từng điểm có hiệu chỉnh bias bậc nhất.</p>
+<p>Hai lưu ý thực hành:</p>
+<ol>
+<li>Sai gốc thời gian một điểm <code>δt</code> làm điểm sai <code>≈ v δt</code> (tịnh tiến) và <code>r ω δt</code> (quay): <code>δt = 20 ms</code>, <code>ω = 1 rad/s</code>, <code>r = 10 m</code> ⇒ 20 cm (bài 2.1).</li>
+<li>Cần nội suy mẫu IMU tại <code>t_i</code>; mẫu IMU phải <strong>bao phủ</strong> <code>[t_s, t_e]</code> (không có khoảng thiếu), và phải có mẫu <strong>sau</strong> <code>t_e</code> để nội suy: LIO có độ trễ tối thiểu ≈ một chu kỳ IMU để chờ dữ liệu.</li>
+</ol>
+<h3 id="43-họ-fast-lio-lọc-kalman-lặp-trên-manifold">4.3 Họ FAST-LIO: lọc Kalman lặp trên manifold</h3>
+<p><strong>Trạng thái</strong> (trên manifold, <code>⊞/⊟</code> bài 1.3):</p>
+<pre><code>x = ( R_WI, p_WI, R_IL, p_IL, v, b_g, b_a, g ) ∈ SO(3)×ℝ³×SO(3)×ℝ³×ℝ³×ℝ³×ℝ³×S²   (≈ 23–24 chiều tùy phiên bản)
+</code></pre>
+<p>gồm tư thế IMU, <strong>extrinsic LiDAR–IMU</strong> (<code>R_IL, p_IL</code>, ước lượng online), vận tốc, bias gyro/accel và <strong>trọng lực</strong> (ước lượng như biến; khóa độ lớn 9.81 bằng <code>S²</code> trong FAST-LIO2). Xác minh số chiều trong mã nguồn bạn dùng.</p>
+<p><strong>Dự đoán</strong> (mỗi mẫu IMU, tần số cao): tích phân động học (bài 1.5) bằng <code>x̂ = x ⊞ (Δt · f(x, u, 0))</code> và lan truyền covariance <code>P̂ = F_x P F_xᵀ + F_w Q F_wᵀ</code>. Giữa hai scan có nhiều bước dự đoán.</p>
+<p><strong>Cập nhật</strong> (mỗi scan): với mỗi điểm <code>p_j</code> (đã deskew, lấy mẫu voxel) tính điểm trong hệ thế giới <code>p^W_j = T_WI T_IL p_j</code>, tìm <code>5</code> láng giềng gần nhất trong bản đồ (ikd-tree), khớp mặt phẳng <code>(n_j, d_j)</code>; <strong>chấp nhận</strong> nếu khoảng cách điểm–mặt của các láng giềng đều nhỏ (ví dụ &lt; 0.1 m) để tránh mặt phẳng giả. Phần dư:</p>
+<pre><code>z_j(x) = n_jᵀ ( p^W_j ) + d_j          (khoảng cách có dấu từ điểm đến mặt phẳng; nhiễu đo R_j)
+</code></pre>
+<p>Bài toán MAP (hậu nghiệm Gauss quanh dự đoán <code>x̂</code>, <code>P̂</code>):</p>
+<pre><code>min_x   ‖ x ⊟ x̂ ‖²_{P̂⁻¹}  +  Σ_j  z_j(x)² / σ_j²
+</code></pre>
+<p>IEKF giải bằng <strong>Gauss–Newton lặp</strong> quanh điểm tuyến tính hóa hiện tại (tuyến tính hóa lại <code>H_j</code> và tìm lại mặt phẳng ở mỗi vòng; thường 2–5 vòng). Đây chính là &quot;tối ưu có tiên nghiệm&quot; của bài 1.2/1.4: IEKF cực tiểu cùng hàm chi phí với Gauss–Newton MAP.</p>
+<p><strong>Dạng thông tin (information form), nguồn của tốc độ.</strong> Với <code>m</code> điểm, gain Kalman chuẩn đòi hỏi nghịch đảo ma trận <code>m×m</code>:</p>
+<pre><code>K = P̂ Hᵀ (H P̂ Hᵀ + R)⁻¹        (nghịch đảo m×m)
+</code></pre>
+<p>FAST-LIO dùng dạng tương đương nhưng nghịch đảo ma trận <strong>số chiều trạng thái</strong>:</p>
+<pre><code>K = ( Hᵀ R⁻¹ H + P̂⁻¹ )⁻¹ Hᵀ R⁻¹        (nghịch đảo n×n, n ≈ 23)
+</code></pre>
+<p>Với <code>m = 1000</code> điểm hữu hiệu: chi phí <code>m³ = 10⁹</code> thao tác so với <code>n³ = 23³ ≈ 1.2·10⁴</code>. Đây là lý do FAST-LIO chạy được ở 10–100 Hz trên CPU nhúng với hàng nghìn điểm mỗi scan.</p>
+<p><strong>Không cần trích đặc trưng:</strong> mọi điểm sau voxel hóa đóng góp phần dư điểm–mặt phẳng; cạnh và mặt tự nhiên được biểu diễn bằng mặt phẳng cục bộ. <strong>Bản đồ:</strong> <code>ikd-tree</code> (cây KD tăng dần, chèn/xóa không dựng lại) giữ bản đồ trong vùng quanh robot, bỏ các điểm xa để bộ nhớ bị chặn.</p>
+<p>Điểm cốt lõi về chất lượng: cùng một phần dư điểm–mặt phẳng, <strong>covariance sau cập nhật</strong> <code>P</code> cho biết hướng nào được ràng buộc: khi hành lang suy biến, các phần tử của <code>P</code> theo hướng đó <strong>không</strong> giảm sau cập nhật (IMU giữ), đúng như cần (mục 4.8).</p>
+<h3 id="44-họ-lio-sam-làm-mượt-trên-factor-graph">4.4 Họ LIO-SAM: làm mượt trên factor graph</h3>
+<p>Biến là các <strong>trạng thái keyframe</strong> <code>(T_k, v_k, b_k)</code>; yếu tố:</p>
+<table>
+<thead>
+<tr>
+<th>Yếu tố</th>
+<th>Nối</th>
+<th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IMU preintegration</td>
+<td><code>(T_k, v_k, b_k) ↔ (T_{k+1}, v_{k+1}, b_{k+1})</code></td>
+<td><code>ΔR, Δv, Δp</code> đã preintegrate + ràng buộc bias dạng walk ngẫu nhiên</td>
+</tr>
+<tr>
+<td>LiDAR odometry</td>
+<td><code>T_k ↔ T_{k+1}</code> hoặc <code>T_k ↔</code> submap</td>
+<td>Phép đo tương đối từ scan-to-submap với đặc trưng cạnh/mặt (bài 2.4)</td>
+</tr>
+<tr>
+<td>GPS (tùy chọn)</td>
+<td><code>T_k</code></td>
+<td>Vị trí tuyệt đối</td>
+</tr>
+<tr>
+<td>Loop closure</td>
+<td><code>T_i ↔ T_j</code></td>
+<td>ICP giữa hai keyframe (bài 2.4)</td>
+</tr>
+</tbody>
+</table>
+<p>Giải bằng <strong>iSAM2</strong> (bài 1.4): cập nhật tăng dần, chỉ tối ưu lại phần đồ thị bị ảnh hưởng. Ngoài ra, để có tốc độ cao, LIO-SAM chạy <strong>hai tầng</strong>: tầng đồ thị (tần số keyframe) tối ưu <code>T, v, b</code>; tầng truyền tiến tích phân IMU từ tư thế keyframe mới nhất với bias mới nhất cho <strong>odometry tần số cao</strong>; tầng đồ thị cũng cung cấp bias để deskew và khởi tạo cho khớp scan. Keyframe được tạo khi robot di chuyển đủ (ví dụ 1 m hoặc 0.2 rad; đặt theo cảnh), nên đồ thị nhỏ.</p>
+<h3 id="45-so-sánh-lọc-và-làm-mượt">4.5 So sánh lọc và làm mượt</h3>
+<table>
+<thead>
+<tr>
+<th>Tiêu chí</th>
+<th><strong>IEKF (FAST-LIO2)</strong></th>
+<th><strong>Factor graph (LIO-SAM)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Biến</td>
+<td>Trạng thái hiện tại (+ extrinsic, bias, g)</td>
+<td>Cả quỹ đạo keyframe</td>
+</tr>
+<tr>
+<td>Tuyến tính hóa</td>
+<td>Lại mỗi vòng lặp quanh ước lượng hiện tại; sau cập nhật, tuyến tính hóa cũ đã &quot;cố định&quot;</td>
+<td>Có thể tuyến tính hóa lại toàn đồ thị (iSAM2: lại một phần)</td>
+</tr>
+<tr>
+<td>Sửa quá khứ</td>
+<td>Không (mỗi trạng thái đã marginal hóa)</td>
+<td>Có: loop closure sửa cả quỹ đạo</td>
+</tr>
+<tr>
+<td>Độ trễ/chi phí</td>
+<td>Rất thấp, ổn định</td>
+<td>Tuỳ kích thước đồ thị; có thể tăng</td>
+</tr>
+<tr>
+<td>Loop closure/GNSS</td>
+<td>Khó gắn trực tiếp (cần module riêng, ví dụ FAST-LIO-SAM, Scan Context)</td>
+<td>Tự nhiên (thêm yếu tố)</td>
+</tr>
+<tr>
+<td>Extrinsic online</td>
+<td>Tích hợp sẵn (trong trạng thái)</td>
+<td>Thường cố định, nhưng có thể thêm biến</td>
+</tr>
+<tr>
+<td>Điểm hỏng điển hình</td>
+<td>Trạng thái lạc quan quá mức (không nhất quán, bài 1.9) khi tuyến tính hóa tệ</td>
+<td>Đặt sai covariance yếu tố LiDAR; kích thước đồ thị</td>
+</tr>
+</tbody>
+</table>
+<p>Trong thực tế, nhiều dự án dùng <strong>LIO (lọc) làm odometry</strong> rồi thêm một <strong>back end pose graph</strong> với loop closure (bài 2.4) đúng vì hai họ bổ sung nhau.</p>
+<h3 id="46-hiệu-chuẩn-extrinsic-lidarimu-và-thời-gian">4.6 Hiệu chuẩn extrinsic LiDAR–IMU và thời gian</h3>
+<p><strong>Rotation <code>R_IL</code> bằng khớp vận tốc góc.</strong> Cho cùng một vật rắn, vận tốc góc đo ở hai hệ liên hệ <code>ω_I = R_IL ω_L</code>. Nguồn <code>ω_L</code> lấy từ LiDAR odometry (đạo hàm quay, ví dụ <code>Log(R_k⁻¹ R_{k+1})/Δt</code>). Với các cặp <code>(ω_L,k, ω_I,k)</code>, <code>R_IL</code> là nghiệm bài toán căn chỉnh hai tập vector, chính là <strong>Kabsch/SVD</strong> (bài 1.7 §4.1) với <code>H = Σ ω_L ω_Iᵀ</code> (không có tịnh tiến). <strong>Điều kiện kích thích:</strong> <code>ω</code> phải quay quanh <strong>ít nhất hai trục độc lập</strong> (lý tưởng ba) trong dữ liệu; chỉ quay yaw trên mặt phẳng cho <code>rank(H) = 1</code>, nghĩa là chỉ ràng buộc được trục yaw: roll/pitch của <code>R_IL</code> không xác định.</p>
+<p><strong>Tịnh tiến <code>p_IL</code> (lever arm).</strong> Gia tốc đo ở IMU khác gia tốc ở LiDAR khi có quay: <code>a_I = a_L + α × r + ω × (ω × r)</code> với <code>r = p_IL</code>, <code>α</code> gia tốc góc. Ví dụ <code>r = 0.2 m</code>, <code>ω = 2 rad/s</code>: thành phần hướng tâm <code>ω²r = 0.8 m/s²</code>; với <code>α = 10 rad/s²</code>: <code>αr = 2 m/s²</code>. Hiệu ứng này cho phép ước lượng <code>r</code>, nhưng <strong>cần quay đủ mạnh</strong>; trong chuyển động tịnh tiến thẳng <code>p_IL</code> hầu như không quan sát được. Phương pháp: tối ưu chung trên dữ liệu (batch: LI-Init, <code>lidar_imu_calib</code>, Kalibr-style trên quỹ đạo B-spline), hoặc để bộ lọc ước lượng online (extrinsic trong trạng thái, FAST-LIO).</p>
+<p><strong>Hệ quả của sai extrinsic quay.</strong> Sai <code>δφ</code> làm trọng lực nằm sai hướng: gia tốc giả <code>g sin δφ</code>. Với <code>δφ = 1°</code>: <code>9.81·sin 1° ≈ 0.17 m/s²</code>; nếu tích phân không được sửa trong <code>t = 10 s</code>, vị trí lệch <code>½·0.17·100 ≈ 8.6 m</code>. LIO sẽ sửa bằng bias/trọng lực ước lượng nhưng chỉ khi quan sát được (cần kích thích). Vì vậy extrinsic quay đáng tin cậy là điều kiện <strong>đầu tiên</strong>.</p>
+<p><strong>Lệch thời gian <code>t_d</code>.</strong> Phát biểu: dữ liệu LiDAR có nhãn thời gian <code>t_L</code>, thực ra đã xảy ra ở <code>t_L + t_d</code> so với đồng hồ IMU. Ước lượng bằng <strong>tương quan chéo</strong> hai tín hiệu cùng đại lượng: độ lớn vận tốc góc <code>‖ω_I(t)‖</code> (từ gyro) và <code>‖ω_L(t)‖</code> (từ LiDAR odometry hoặc từ ICP liên tiếp):</p>
+<pre><code>t̂_d = argmax_τ  Σ_t ‖ω_I(t)‖ · ‖ω_L(t + τ)‖     (hoặc cực tiểu Σ (‖ω_I(t)‖ − ‖ω_L(t+τ)‖)²)
+</code></pre>
+<p>Dùng <code>‖ω‖</code> để <strong>không phụ thuộc extrinsic quay</strong>. Độ phân giải thô bằng chu kỳ lấy mẫu (IMU 200 Hz ⇒ 5 ms); nội suy parabol quanh đỉnh cho độ phân giải mịn hơn; cần chuyển động có nhiều biến thiên <code>ω</code> (đảo chiều quay) để đỉnh nhọn. Kết quả <code>t_d</code> ổn định qua các lần chạy mới đáng tin; dao động ± vài ms qua mỗi lần chạy báo hiệu đồng bộ phần mềm chưa ổn.</p>
+<h3 id="47-đồng-bộ-thời-gian">4.7 Đồng bộ thời gian</h3>
+<p>Mọi phép LIO giả định <strong>một miền thời gian</strong> cho LiDAR, IMU (và camera, GNSS). Các phương án:</p>
+<table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Sai số điển hình (thứ tự độ lớn)</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Đồng bộ phần cứng</strong> (PPS + NMEA từ GNSS; trigger chung)</td>
+<td>µs</td>
+<td>Tốt nhất; cần dây/đầu nối; LiDAR/IMU nhận PPS</td>
+</tr>
+<tr>
+<td><strong>PTP (IEEE 1588)</strong> trên Ethernet</td>
+<td>sub-µs đến vài chục µs (phụ thuộc NIC và switch hỗ trợ phần cứng); ms với PTP phần mềm</td>
+<td>LiDAR Ethernet thường có hỗ trợ; cần master clock; chạy <code>linuxptp</code> (<code>ptp4l</code>, <code>phc2sys</code>)</td>
+</tr>
+<tr>
+<td><strong>NTP/chrony</strong></td>
+<td>ms đến vài chục ms; có thể nhảy</td>
+<td>Đủ cho log, <strong>không đủ</strong> cho LIO tốc độ cao</td>
+</tr>
+<tr>
+<td><strong>Timestamp phần mềm</strong> (gán <code>now()</code> khi nhận message)</td>
+<td>Jitter vài đến vài chục ms vì USB, hàng đợi driver, scheduler</td>
+<td>Tệ nhất; sai số <strong>không cố định</strong> nên không bù được bằng một <code>t_d</code></td>
+</tr>
+<tr>
+<td><strong>Đồng hồ nội bộ cảm biến + căn chỉnh</strong></td>
+<td>Phụ thuộc trôi; cần ước lượng offset/skew</td>
+<td>Trung gian: dùng timestamp phần cứng của cảm biến, ánh xạ sang đồng hồ host bằng ước lượng tuyến tính</td>
+</tr>
+</tbody>
+</table>
+<p>Quy trình thực hành: (1) xác định cảm biến nào cho timestamp phần cứng; (2) chọn <strong>đồng hồ chủ</strong> (GNSS/PTP master); (3) đo <code>t_d</code> bằng 4.6; (4) kiểm tra <strong>ổn định</strong>: lặp 5 lần chạy, đo trôi (skew) qua 30 phút; (5) ghi vào báo cáo hiệu chuẩn. Trên máy tính đích, kiểm tra tải CPU không làm tăng jitter; dùng kernel/ưu tiên thời gian thực cho driver nếu cần.</p>
+<h3 id="48-suy-biến-trong-lio">4.8 Suy biến trong LIO</h3>
+<p><strong>Suy biến hình học</strong> (hành lang, đồng trống, hầm): các hướng không bị phần dư LiDAR ràng buộc. Phát hiện từ <strong>ma trận thông tin của phần LiDAR</strong> trong khối tư thế <code>6×6</code>:</p>
+<pre><code>H_L = Σ_j h_jᵀ h_j / σ_j²,    h_j = [ (p_j × n_j)ᵀ , n_jᵀ ]      (giống AᵀA ở bài 1.7)
+</code></pre>
+<p>Chuẩn hóa tỉ lệ quay/tịnh tiến, tính trị riêng. Nếu <code>λ_min / λ_max &lt; τ</code> (đặt theo thực nghiệm; hoặc cặp ngưỡng tuyệt đối), hướng riêng của <code>λ_min</code> suy biến. Với LIO: khi hướng đó suy biến, IMU giữ nó nhưng <strong>trôi</strong> theo <code>½ b_a t²</code>: bias gia tốc 0.02 m/s² qua 10 s ⇒ 1.0 m; qua 30 s ⇒ 9 m. Xử lý (bài 1.7 §4.6): (1) giữ cập nhật chỉ trong không gian con quan sát được (solution remapping, X-ICP), (2) tăng covariance tương ứng, (3) bổ sung odometry bánh/GNSS/landmark, (4) giảm tốc để IMU không phải bù lâu.</p>
+<p><strong>Suy biến chuyển động:</strong> IMU và LiDAR không đủ kích thích để quan sát trạng thái phụ trợ.</p>
+<ul>
+<li>Chuyển động thẳng đều: bias accel và gia tốc trọng trường không tách được; <code>p_IL</code> không quan sát.</li>
+<li>Chỉ quay quanh trục thẳng đứng: <code>R_IL</code> roll/pitch không quan sát.</li>
+<li>Đứng yên: bias gyro quan sát được (trung bình <code>ω</code>), bias accel và trọng lực <strong>ràng buộc nhau</strong>.</li>
+</ul>
+<p>Cách xử lý: khi extrinsic đã hiệu chuẩn tốt, <strong>khóa extrinsic</strong> (tắt ước lượng online) để bộ lọc không gán sai số khác cho extrinsic; tăng kích thích trong giai đoạn khởi tạo (đi vài bước có quay); đặt bất định đúng.</p>
+<p><strong>Khởi tạo:</strong> LIO cần vài trăm ms đứng yên đầu tiên để ước lượng bias gyro và hướng trọng lực. Khởi động khi robot đang chuyển động (ví dụ từ bag giữa chừng) là nguyên nhân phổ biến của lỗi &quot;bay đi&quot; ban đầu.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> /imu (200–1000 Hz) ─────────────────────────────┐
+ /points (10–20 Hz, kèm timestamp từng điểm)     │
+       │                                          ▼
+       ▼                               ┌─ IMU propagation (dự đoán, x̂, P̂) ──────────┐
+ tiền xử lý: lọc, tự lọc, voxel                   │                                  │
+       │                                          ▼                                  │
+ deskew: lan truyền ngược bằng IMU ───────► cập nhật IEKF (điểm–mặt, ikd-tree) ─► x, P│
+                                                  │                                  │
+                                       odometry /Odometry (tần số IMU), /cloud_registered
+                                                  ▼
+                              (tùy chọn) back end: keyframe + loop closure + pose graph (bài 2.4)
+
+ Kiểm tra đồng bộ: tần số IMU/LiDAR, khoảng trống, jitter của header.stamp, offset t_d
+ TF: odom → base_link (từ LIO), base_link → imu_link, lidar_link (extrinsic, một nguồn)
+</code></pre>
+<p>Lưu ý tích hợp:</p>
+<ul>
+<li>Ghi <strong>cả hai</strong> <code>header.stamp</code> (host) và thời gian phần cứng của cảm biến khi ghi bag; để phân tích đồng bộ offline.</li>
+<li>Với FAST-LIO2 port ROS 2: kiểm tra định dạng timestamp từng điểm (<code>timestamp_unit</code>, <code>lidar_type</code>), <code>time_sync_en</code>, <code>extrinsic_est_en</code>, <code>extrinsic_T</code>, <code>extrinsic_R</code> (tên và ngữ nghĩa theo nhánh bạn dùng; <strong>xác minh bằng đọc mã</strong>).</li>
+<li>Phát <code>odom → base_link</code> từ LIO, không phát lại từ bánh xe: một nguồn duy nhất cho mỗi cạnh TF.</li>
+<li>Giám sát CPU: LIO ngốn CPU theo số điểm sau voxel; đo ở bước LAB-02-04, 02-05 (bài 2.6).</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p' = T_W_L(t_e)⁻¹ T_W_L(t_i) p</code></td>
+<td>Deskew bằng IMU</td>
+<td>Mất mẫu IMU; extrinsic hoặc <code>t_d</code> sai</td>
+</tr>
+<tr>
+<td><code>min ‖x⊟x̂‖²_{P̂⁻¹} + Σ z_j²/σ_j²</code></td>
+<td>MAP/IEKF cho LIO</td>
+<td>Tuyến tính hóa tệ; phần dư mặt phẳng giả; <code>P̂</code> sai</td>
+</tr>
+<tr>
+<td><code>K = (HᵀR⁻¹H + P̂⁻¹)⁻¹HᵀR⁻¹</code></td>
+<td>Dạng thông tin, chi phí <code>O(n³)</code></td>
+<td>Rất ít điểm; điều kiện số kém</td>
+</tr>
+<tr>
+<td>Phần dư điểm–mặt phẳng</td>
+<td>Mặt phẳng cục bộ xấp xỉ bề mặt</td>
+<td>Thực vật, cạnh sắc, bề mặt cong</td>
+</tr>
+<tr>
+<td><code>ω_I = R_IL ω_L</code></td>
+<td>Hiệu chuẩn quay</td>
+<td>Không kích thích đủ trục; LiDAR odometry kém</td>
+</tr>
+<tr>
+<td><code>a_I = a_L + α×r + ω×(ω×r)</code></td>
+<td>Lever arm</td>
+<td>Chuyển động thẳng; đo <code>α</code> nhiễu</td>
+</tr>
+<tr>
+<td><code>‖ω_I‖</code> tương quan <code>‖ω_L‖</code></td>
+<td>Ước lượng <code>t_d</code></td>
+<td>Đồng bộ phần mềm với jitter</td>
+</tr>
+<tr>
+<td><code>λ_min(H_L)</code> lớn</td>
+<td>Có ràng buộc LiDAR đủ hướng</td>
+<td>Hành lang, đồng trống, hầm</td>
+</tr>
+<tr>
+<td>Môi trường tĩnh</td>
+<td>Bản đồ nhất quán</td>
+<td>Vật động nhiều</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Tốc độ và gia tốc thấp: IMU kích thích kém (khó hiệu chuẩn extrinsic/bias online); chuyển động phẳng ⇒ có thể ràng buộc <code>z</code>, roll, pitch (khóa 6 DoF thành 3 DoF); nhớ khởi tạo khi đứng yên.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Quay tại chỗ cho kích thích quay tốt (hiệu chuẩn yaw) nhưng rung/trượt tạo nhiễu IMU lớn; bias gyro dễ lệch do nhiệt; ưu tiên IMU chất lượng cao.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Gia tốc/phanh và quay vừa đủ kích thích; tốc độ cao ⇒ yêu cầu <code>t_d</code> ≤ 1–2 ms; GNSS/PPS sẵn có để đồng bộ; suy biến hành lang đường hẹp.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Chuyển động ngang không đổi hướng nhìn; đủ kích thích tịnh tiến, kém kích thích quay nếu không chủ ý.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Dao động dáng đi cung cấp kích thích tự nhiên (hiệu chuẩn tốt khi đi); biên độ lớn ⇒ IMU phải có dải đo đủ; LIO là lựa chọn mặc định; extrinsic gần-động nếu cảm biến gắn mềm.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>); mọi phiên bản ROS 2 là bản <strong>port</strong> hoặc nhánh, <strong>xác minh</strong> kỹ:</p>
+<ul>
+<li><strong>FAST-LIO / FAST-LIO2</strong> (<code>laserMapping.cpp</code>: <code>h_share_model</code>, vòng lặp IEKF qua <code>kf.update_iterated_dyn_share_modified</code>; <code>IMU_Processing.hpp</code>: <code>UndistortPcl</code>, <code>IMU_init</code>; <code>use-ikfom.hpp</code>; thư viện <code>IKFoM</code>, <code>ikd-Tree</code>). Tìm port ROS 2 đang bảo trì và ghi commit.</li>
+<li><strong>LIO-SAM</strong> (<code>imuPreintegration.cpp</code>, <code>mapOptmization.cpp</code>, <code>featureExtraction.cpp</code>, <code>imageProjection.cpp</code>: deskew); nhánh ROS 2.</li>
+<li><strong>LI-Init</strong> hoặc công cụ hiệu chuẩn LiDAR–IMU (<code>lidar_imu_calib</code>); <strong>Kalibr</strong> (camera–IMU, B-spline).</li>
+<li><strong>linuxptp</strong> (<code>ptp4l</code>, <code>phc2sys</code>), <strong>chrony</strong>; tài liệu PTP của nhà sản xuất LiDAR.</li>
+<li>Tìm trong mã LIO bạn chọn: tên trường timestamp điểm, đơn vị, cờ đồng bộ và phép tính <code>t_d</code>.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quỹ đạo &quot;bay đi&quot; ngay khi bắt đầu</td>
+<td>Khởi tạo khi đang chuyển động; bias/trọng lực chưa ước lượng</td>
+<td>Đứng yên 1–3 s đầu; kiểm tra log khởi tạo</td>
+</tr>
+<tr>
+<td>Trôi chậm theo hướng cố định</td>
+<td>Extrinsic quay sai; trọng lực lệch</td>
+<td>Đo hướng trọng lực khi đứng yên từ accel và so với trục z LiDAR</td>
+</tr>
+<tr>
+<td>Bản đồ mờ khi quay, tốt khi thẳng</td>
+<td><code>t_d</code> hoặc extrinsic quay sai</td>
+<td>Tương quan <code>‖ω‖</code>; thử bù <code>t_d</code> ±10 ms và quan sát</td>
+</tr>
+<tr>
+<td>Trôi dọc hành lang dù có IMU</td>
+<td>Suy biến hình học, bias accel</td>
+<td>Trị riêng <code>H_L</code>; thêm odometry/giảm tốc</td>
+</tr>
+<tr>
+<td>Đột ngột nhảy khi tải CPU cao</td>
+<td>Mất mẫu IMU/trễ; jitter timestamp</td>
+<td>Đo tần số và khoảng trống IMU; <code>ros2 topic hz</code>, <code>delay</code></td>
+</tr>
+<tr>
+<td>Extrinsic ước lượng online dao động</td>
+<td>Kích thích kém (thẳng đều)</td>
+<td>Khóa extrinsic sau hiệu chuẩn; hoặc kích thích</td>
+</tr>
+<tr>
+<td>Độ cao <code>z</code> trôi</td>
+<td>Bias accel, trọng lực; sàn không đủ</td>
+<td>Kiểm tra mặt đất/độ dốc; ràng buộc phẳng nếu P-DD</td>
+</tr>
+<tr>
+<td>Hỏng sau khi đổi LiDAR/IMU</td>
+<td>Đơn vị, thứ tự trục, frame_id</td>
+<td>In <code>a</code>, <code>ω</code> khi đứng yên (≈ g theo trục nào, dấu)</td>
+</tr>
+<tr>
+<td>Hai nguồn TF <code>odom→base_link</code></td>
+<td>Hai node cùng phát</td>
+<td><code>ros2 run tf2_tools view_frames</code>; tắt một nguồn</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> LIO ghép LiDAR (chính xác, chậm, suy biến theo hình học) và IMU (nhanh, trơn, trôi). Ghép chặt đưa dữ liệu thô vào cùng bài toán, vượt ghép lỏng khi chuyển động mạnh hoặc môi trường suy biến. FAST-LIO2 là IEKF trên manifold với phần dư điểm–mặt phẳng, dạng thông tin nghịch đảo <code>n×n</code> (≈ 23) thay vì <code>m×m</code>, ikd-tree và extrinsic trong trạng thái; LIO-SAM là factor graph keyframe với preintegration và iSAM2, dễ thêm loop/GPS. Hiệu chuẩn: khớp <code>ω</code> (Kabsch) cho <code>R_IL</code>, tương quan <code>‖ω‖</code> cho <code>t_d</code>, kích thích quay đủ trục cho lever arm. Đồng bộ phần cứng/PTP là điều kiện cho LIO nhanh; timestamp phần mềm có jitter không bù được. Suy biến hình học phát hiện từ trị riêng của ma trận thông tin LiDAR; suy biến chuyển động làm extrinsic/bias không quan sát.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Một robot chạy thẳng đều 1 m/s 20 s trong hành lang. Liệt kê những đại lượng LIO không quan sát được và hậu quả với hướng dọc hành lang nếu <code>b_a = 0.03 m/s²</code>.</li>
+<li>So sánh chi phí nghịch đảo của gain Kalman chuẩn và dạng thông tin khi <code>m = 2000</code> điểm, <code>n = 23</code>. Vì sao không dùng dạng thông tin khi <code>m &lt; n</code>?</li>
+<li>Dẫn xuất lan truyền ngược deskew cho điểm ở <code>t_i</code> đến <code>t_e</code> với tích phân IMU, nêu các đại lượng cần nội suy.</li>
+<li>LiDAR odometry cho <code>ω_L = (0, 0, 1.0)</code> rad/s trong 20 s (chỉ yaw). Có thể xác định đầy đủ <code>R_IL</code> không? Vì sao? Cần kích thích gì thêm?</li>
+<li>Hai tín hiệu <code>‖ω‖</code> từ IMU và LiDAR lệch 30 ms. Với IMU 200 Hz, cần dịch bao nhiêu mẫu? Đề xuất cách đạt độ phân giải dưới 1 ms.</li>
+<li>Hãy tính sai số vị trí sau 10 s nếu extrinsic quay sai 0.5° và bộ lọc không sửa được. So sánh với 1°.</li>
+<li>Thiết kế một &quot;đèn báo&quot; suy biến: tín hiệu, ngưỡng, hành động của LIO và của tầng giám sát.</li>
+<li>So sánh FAST-LIO2 và LIO-SAM cho (a) robot trong hầm mỏ dài 2 km một chiều, (b) robot đi vòng nhiều lần trong khuôn viên. Chọn gì, vì sao?</li>
+<li>Liệt kê năm kiểm tra trước khi tin một kết quả LIO trên robot mới (từ đồng bộ đến extrinsic).</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>02-lidar-visual-lio/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Xu et al. — <em>FAST-LIO</em> và <em>FAST-LIO2: Fast Direct LiDAR-Inertial Odometry</em>; He et al. — <em>IKFoM: Kalman filters on manifolds</em>.</li>
+<li>Shan et al. — <em>LIO-SAM: Tightly-coupled Lidar Inertial Odometry via Smoothing and Mapping</em>.</li>
+<li>Forster et al. — <em>On-Manifold Preintegration for Real-Time Visual-Inertial Odometry</em>.</li>
+<li>Zhu et al. — <em>Robust and Online LiDAR-inertial Initialization</em> (LI-Init).</li>
+<li>Zhang, Kaess, Singh — <em>On Degeneracy of Optimization-based State Estimation Problems</em>.</li>
+<li>He et al. — <em>Point-LIO</em>; Chen et al. — <em>DLIO</em>; Koide et al. — <em>GLIM</em>.</li>
+<li>Tài liệu <code>linuxptp</code>, chrony; hướng dẫn đồng bộ thời gian của nhà sản xuất LiDAR/IMU.</li>
+</ul>
+
+</body>
+</html>

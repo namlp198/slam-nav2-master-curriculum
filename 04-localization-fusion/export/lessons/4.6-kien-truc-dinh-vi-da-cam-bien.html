@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 4.6 — Kiến trúc định vị đa cảm biến</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-46--kiến-trúc-định-vị-đa-cảm-biến">Bài 4.6 — Kiến trúc định vị đa cảm biến</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, LAB-04-06 và LAB-04-08 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 4.6 · <strong>Bài trước:</strong> <a href="4.1-co-ban-ve-dinh-vi.html">4.1</a>, <a href="4.3-fusion-imu-va-odometry.html">4.3</a>, <a href="4.5-chinh-sach-chat-luong-gnss.html">4.5</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-04-05.html">LAB-04-05</a>, <a href="../labs/LAB-04-06.html">LAB-04-06</a>, <a href="../labs/LAB-04-08.html">LAB-04-08</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Một robot nghiêm túc có 4–8 nguồn thông tin vị trí/chuyển động: encoder, IMU, LiDAR/visual odometry, AMCL hoặc scan-to-map, GNSS. Mỗi nguồn đúng trong một vùng điều kiện và sai ở chỗ khác. Câu hỏi kiến trúc không phải &quot;dùng bộ lọc nào&quot; mà là <strong>mỗi nguồn nằm ở đâu trong cây TF, ai chịu trách nhiệm cho từng cạnh, nguồn nào được quyền sửa nguồn nào, làm sao biết một nguồn đang sai, và hệ thống làm gì khi một nguồn biến mất</strong>. Thiết kế sai cho ra lỗi âm ỉ: hai node cùng phát một cạnh TF, vòng phản hồi (AMCL dùng odometry đã chứa AMCL), đếm đôi thông tin, hoặc một nguồn lỗi kéo cả ước lượng.</p>
+<p>Bài này đưa một kiến trúc tham chiếu có thể áp dụng cho mọi profile: <strong>hai tầng</strong> (cục bộ liên tục, toàn cục bù trôi), <strong>bảng sở hữu TF</strong>, <strong>đối chiếu chéo</strong> giữa các nguồn độc lập, <strong>chọn nguồn có tính đến hiệp phương sai</strong> và <strong>giám sát sức khỏe</strong> xuất <code>diagnostic_msgs</code>.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt frame toàn cục (<code>earth</code>/<code>map</code>) và frame cục bộ liên tục (<code>odom</code>) và vai trò của từng loại.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế kiến trúc hai tầng; vẽ sơ đồ nguồn → bộ lọc → TF; lập bảng sở hữu TF.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phát hiện vi phạm sở hữu (nhiều nguồn phát, nhiều cha, chu trình) bằng công cụ kiểm toán.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả đối chiếu chéo giữa các nguồn độc lập và dùng <code>d²</code> làm kiểm tra nhất quán.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn nguồn có tính đến hiệp phương sai (và vì sao không lấy &quot;nguồn tốt nhất&quot; theo nhãn).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế bộ giám sát sức khỏe (hiệp phương sai, NIS, nhảy, tuổi dữ liệu) với debounce, xuất <code>diagnostic_msgs</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ước lượng <code>map → odom</code> từ cặp (odom, GNSS) khi không dùng <code>navsat_transform</code>.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="4.1-co-ban-ve-dinh-vi.html">Bài 4.1</a> (sở hữu <code>map → odom → base_link</code>, độ tin cậy), <a href="4.3-fusion-imu-va-odometry.html">bài 4.3</a> (hai bộ lọc, đếm đôi), <a href="4.5-chinh-sach-chat-luong-gnss.html">bài 4.5</a> (chính sách), <a href="../../../03-nav2/export/lessons/3.1-kien-truc-nav2.html">bài 3.1</a> (TF trong Nav2).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-hai-tầng-toàn-cục-map-và-cục-bộ-odom">4.1 Hai tầng: toàn cục (map) và cục bộ (odom)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Tầng cục bộ</th>
+<th>Tầng toàn cục</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame</td>
+<td><code>odom</code> → <code>base_link</code></td>
+<td><code>map</code> → <code>odom</code></td>
+</tr>
+<tr>
+<td>Nguồn</td>
+<td>Encoder, IMU, LiDAR/visual/LIO odometry</td>
+<td>AMCL/scan-to-map, GNSS (ENU), mốc</td>
+</tr>
+<tr>
+<td>Tính chất</td>
+<td>Liên tục, trôi, tần số cao (30–100 Hz)</td>
+<td>Không trôi, có thể nhảy, thưa (1–10 Hz)</td>
+</tr>
+<tr>
+<td>Người dùng</td>
+<td>Controller, local costmap, collision monitor</td>
+<td>Planner toàn cục, nhiệm vụ, hiển thị</td>
+</tr>
+<tr>
+<td>Lỗi nghiêm trọng</td>
+<td>Nhảy (làm hỏng điều khiển)</td>
+<td>Sai hệ thống (làm hỏng nhiệm vụ)</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc kiến trúc: <strong>không bao giờ đưa nguồn có thể nhảy vào tầng cục bộ</strong>; GNSS và AMCL chỉ đi vào tầng toàn cục. <code>map → odom</code> là phép biến đổi bù: <code>T_map_odom = T_map_base · T_odom_base⁻¹</code>. Nó thay đổi <strong>chậm</strong> (làm mượt hoặc chỉ khi đứng yên: bài 4.5 mục 4.4).</p>
+<h3 id="42-bảng-sở-hữu-tf">4.2 Bảng sở hữu TF</h3>
+<p>Mỗi cạnh có đúng <strong>một</strong> chủ; các nguồn khác chỉ <strong>đóng góp</strong> thông tin cho chủ đó.</p>
+<table>
+<thead>
+<tr>
+<th>Cạnh</th>
+<th>Chủ (node)</th>
+<th>Nguồn đóng góp</th>
+<th>Tần số</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>odom → base_link</code></td>
+<td><code>ekf_local</code></td>
+<td>encoder, IMU, LIO</td>
+<td>50 Hz</td>
+<td>Không GNSS; không nhảy</td>
+</tr>
+<tr>
+<td><code>map → odom</code></td>
+<td><code>map_odom_estimator</code> (hoặc <code>ekf_global</code>/AMCL)</td>
+<td>AMCL, GNSS</td>
+<td>5 Hz</td>
+<td>Làm mượt/khi đứng yên</td>
+</tr>
+<tr>
+<td><code>base_link → laser</code>, <code>imu_link</code>, <code>gnss_antenna</code></td>
+<td><code>robot_state_publisher</code> (static)</td>
+<td>URDF, hiệu chuẩn</td>
+<td>tĩnh</td>
+<td>Từ LAB-02-02/05</td>
+</tr>
+<tr>
+<td><code>earth → map</code> (tùy chọn)</td>
+<td>node geo-reference</td>
+<td>neo bản đồ (bài 4.7)</td>
+<td>tĩnh</td>
+<td>Datum, gốc ENU</td>
+</tr>
+</tbody>
+</table>
+<p>Ba lỗi phổ biến phải bị bắt: <strong>(a)</strong> hai nguồn cùng phát một cạnh (driver bánh và EKF cùng phát <code>odom → base_link</code>); <strong>(b)</strong> một frame có hai cha (<code>base_link</code> có cả <code>odom</code> và <code>map</code>); <strong>(c)</strong> chu trình. LAB-04-06 viết <code>tf_audit</code> kiểm: <code>multi_publisher</code>, <code>multi_parent</code>, <code>has_cycle</code>, <code>wrong_owner</code>, bước nhảy trong <code>odom → base_link</code> (ngưỡng nhỏ, 0.1 m) và trong <code>map → odom</code> (ngưỡng lớn hơn, 0.5 m), tần số cạnh, và cạnh quá hạn (stale).</p>
+<h3 id="43-đối-chiếu-chéo-và-nhất-quán">4.3 Đối chiếu chéo và nhất quán</h3>
+<p>Hai nguồn <strong>độc lập</strong> cho cùng đại lượng (AMCL và GNSS cho vị trí; encoder và gyro cho tốc độ góc) cho phép kiểm tra: <code>d² = ΔᵀS⁻¹Δ</code>, <code>S = C_a + C_b</code>; <code>d²</code> lớn nghĩa là <em>ít nhất một trong hai sai</em> hoặc hiệp phương sai khai báo lạc quan (bài 4.1 mục 4.6). Hệ quả thiết kế:</p>
+<ul>
+<li>Một nguồn <strong>không</strong> được đưa vào cả hai phía của phép kiểm tra nếu nó tạo ra phía kia (ví dụ AMCL dùng odometry đã được EKF sửa bằng chính AMCL: vòng phản hồi).</li>
+<li>Khi hai nguồn mâu thuẫn, <strong>không tự động tin nguồn &quot;tốt hơn&quot;</strong>: mâu thuẫn là tín hiệu để giảm tốc, hạ trạng thái chất lượng, hoặc dừng (bài 4.5). Nếu có nguồn thứ ba, bỏ phiếu 2/3 là hợp lý.</li>
+<li>Đưa ra <strong>mức nghi vấn</strong> thay vì ngưỡng nhị phân: <code>d²</code> vượt 95 % → cảnh báo; vượt 99 % kéo dài → loại nguồn.</li>
+</ul>
+<h3 id="44-chọn-nguồn-có-tính-đến-hiệp-phương-sai">4.4 Chọn nguồn có tính đến hiệp phương sai</h3>
+<p>Lựa chọn tĩnh (&quot;GNSS thắng ngoài trời, LiDAR thắng trong nhà&quot;) dễ gãy ở vùng chuyển tiếp. Thay vào đó:</p>
+<ul>
+<li><strong>Hợp nhất</strong> theo nghịch đảo hiệp phương sai (đúng với EKF toàn cục): nguồn xấu tự động có trọng số thấp, miễn là hiệp phương sai <strong>trung thực</strong>.</li>
+<li><strong>Chọn có điều kiện</strong> khi cần chuyển hẳn (trong nhà ↔ ngoài trời): dùng trạng thái chất lượng (G0–G3) và kiểm tra nhất quán (bài 4.7).</li>
+<li><strong>Khóa chặt các nguồn ngoài vùng hợp lệ:</strong> ví dụ GNSS ở G2/G3 không vào hợp nhất; scan matching bị loại khi degeneracy (bài 2.6) hoặc fitness thấp.</li>
+<li>Hiệp phương sai là <em>dữ liệu</em> không phải <em>hằng số</em>: nó phải <strong>đổi theo điều kiện</strong> (bài 4.2, 4.5); nếu một nguồn luôn khai cùng một σ dù mọi điều kiện, nó không có thông tin về độ tin cậy của chính nó.</li>
+</ul>
+<h3 id="45-ước-lượng-map--odom-từ-cặp-odom-gnss">4.5 Ước lượng <code>map → odom</code> từ cặp (odom, GNSS)</h3>
+<p>Cách thay <code>navsat_transform</code>: duy trì cửa sổ các cặp <code>(p_odom,i, p_ENU,i)</code> của vị trí; nếu robot đã di chuyển đủ (baseline ≥ vài mét) thì tìm biến đổi cứng 2D <code>(ψ, t)</code> bình phương tối thiểu: <code>p_ENU ≈ R(ψ)p_odom + t</code>. Dạng đóng: trừ trọng tâm; <code>ψ = atan2(Σ(s×d), Σ(s·d))</code>; <code>t = c_d − R(ψ)c_s</code>. Cửa sổ trượt cho phép bù <strong>trôi chậm</strong>; baseline nhỏ làm <code>ψ</code> không xác định → từ chối cập nhật. LAB-04-05 gồm <code>fit_rigid_2d</code>, <code>MapOdomFilter</code> (ba chính sách nhảy), kiểm tra nhảy <code>transform_jump</code>.</p>
+<h3 id="46-giám-sát-sức-khỏe-định-vị">4.6 Giám sát sức khỏe định vị</h3>
+<p>Mục tiêu: xuất <strong>trạng thái máy đọc được</strong> để Nav2/BT/vận hành phản ứng. Bốn kiểm tra tối thiểu:</p>
+<table>
+<thead>
+<tr>
+<th>Kiểm tra</th>
+<th>Tín hiệu</th>
+<th>OK / WARN / ERROR (ví dụ khởi điểm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hiệp phương sai</td>
+<td><code>trace</code> hiệp phương sai vị trí (m²)</td>
+<td><code>&lt; 0.25</code> / <code>&lt; 1.0</code> / còn lại</td>
+</tr>
+<tr>
+<td>Nhất quán</td>
+<td>trung bình trượt <code>NIS/m</code></td>
+<td><code>&lt; 2</code> / <code>&lt; 4</code> / còn lại (kỳ vọng ≈ 1)</td>
+</tr>
+<tr>
+<td>Nhảy</td>
+<td>bước nhảy lớn nhất của <code>map → odom</code></td>
+<td>ERROR nếu &gt; 0.5 m</td>
+</tr>
+<tr>
+<td>Tuổi dữ liệu</td>
+<td>tuổi lớn nhất các nguồn</td>
+<td><code>&lt; 0.5 s</code> / <code>&lt; 2 s</code> / STALE</td>
+</tr>
+</tbody>
+</table>
+<p>Mức khớp <code>diagnostic_msgs/DiagnosticStatus</code>: <code>OK = 0</code>, <code>WARN = 1</code>, <code>ERROR = 2</code>, <code>STALE = 3</code>. <strong>Debounce:</strong> xấu đi chỉ báo sau <code>n</code> lần liên tiếp (ví dụ 3), tốt lên áp dụng ngay — tránh chớp. Trạng thái tổng = mức xấu nhất (<code>HEALTHY/DEGRADED/LOST</code>) kèm thông điệp liệt kê kiểm tra gây ra. Hành động: DEGRADED → giảm tốc; LOST → dừng và báo; bộ giám sát <strong>không tự khởi động lại</strong> (bài 3.8).</p>
+<h3 id="47-dự-phòng">4.7 Dự phòng</h3>
+<ul>
+<li><strong>Nguồn dự phòng:</strong> khi LiDAR scan-to-map thất bại, GNSS+odometry giữ vị trí tạm; khi GNSS mất, LiDAR giữ; mất cả hai → ngân sách trôi (bài 4.5).</li>
+<li><strong>Heartbeat:</strong> mỗi nguồn có tuổi dữ liệu; một nguồn &quot;im lặng&quot; là sự cố, không phải &quot;không có tin xấu&quot;.</li>
+<li><strong>Khởi động:</strong> tầng toàn cục chỉ được phát <code>map → odom</code> sau khi có khởi tạo đủ tin cậy; trước đó, Nav2 không nên nhận goal (BT điều kiện).</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> encoder ─┐
+ IMU ─────┼─► ekf_local ─► TF odom→base_link ─► (Nav2 controller, local costmap)
+ LIO ─────┘        │
+                   ▼ /odometry/filtered
+ AMCL/scan-to-map ─┐
+ GNSS + chính sách ┼─► map_odom_estimator / ekf_global ─► TF map→odom ─► (Nav2 planner, nhiệm vụ)
+                   │
+                   └─► localization_health ─► /diagnostics, /localization/health ─► BT, vận hành
+</code></pre>
+<ul>
+<li>Đặt <code>publish_tf</code> đúng chỗ; kiểm tra bằng <code>tf2_monitor</code>, <code>ros2 run tf2_tools view_frames</code> và công cụ kiểm toán từ bag (LAB-04-06).</li>
+<li>Mỗi node khai báo tần số, timeout, hiệp phương sai; <strong>tài liệu hóa</strong> bảng sở hữu và hiệp phương sai khai báo (sản phẩm M04).</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>T_map_odom = T_map_base T_odom_base⁻¹</code></td>
+<td>Bù trôi giữ <code>odom</code> liên tục</td>
+<td>Hai nguồn cùng sửa; vòng phản hồi</td>
+</tr>
+<tr>
+<td><code>d² = ΔᵀS⁻¹Δ ~ χ²(2)</code></td>
+<td>Nhất quán hai nguồn độc lập</td>
+<td>Nguồn không độc lập; hiệp phương sai sai</td>
+</tr>
+<tr>
+<td>Hợp nhất theo <code>1/C</code></td>
+<td>Nguồn xấu tự giảm trọng số</td>
+<td>Hiệp phương sai không trung thực</td>
+</tr>
+<tr>
+<td><code>NIS/m ≈ 1</code></td>
+<td>Bộ lọc nhất quán</td>
+<td>Mô hình/Q/R sai</td>
+</tr>
+<tr>
+<td>Baseline đủ lớn</td>
+<td><code>ψ</code> xác định</td>
+<td>Đứng yên hoặc đi thẳng ngắn</td>
+</tr>
+<tr>
+<td>Debounce <code>n</code> lần</td>
+<td>Giảm chớp</td>
+<td><code>n</code> lớn làm chậm cảnh báo thật</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Kiến trúc chuẩn: encoder + IMU + (LiDAR) → local; AMCL + GNSS → global</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Local dựa gyro/LIO hơn encoder; kiểm tra nhất quán encoder-gyro làm tín hiệu trượt</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Local có <code>v</code>, <code>δ</code>; tốc độ cao ⇒ trễ nguồn quan trọng; vùng mù ngắn theo thời gian</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Local cần <code>v_y</code>; đối chiếu chéo ngang giữa encoder và scan matching</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Local từ ước lượng nhà sản xuất + LIO; giám sát trạng thái dáng đi; đối chiếu chéo bắt buộc vì trượt chân</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li><code>robot_localization</code>: <code>ekf_node</code> (local), <code>ekf_node</code> thứ hai (global), <code>navsat_transform_node</code>; <code>nav2_amcl</code>; <code>tf2_ros</code> (<code>tf2_monitor</code>, <code>static_transform_publisher</code>).</li>
+<li>Chẩn đoán: <code>diagnostic_updater</code>, <code>diagnostic_aggregator</code>; <code>diagnostic_msgs/DiagnosticStatus</code>.</li>
+<li>Mã nền: <code>reference/lab-04-05/map_odom.py</code>, <code>reference/lab-04-06/tf_audit.py</code>, <code>reference/lab-04-08/health_monitor.py</code>.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>odom→base_link</code> giật</td>
+<td>Hai nguồn phát; nguồn nhảy trong tầng cục bộ</td>
+<td><code>tf_audit</code>: <code>multi_publisher</code>, <code>odom_jumps</code></td>
+</tr>
+<tr>
+<td>Cảnh báo &quot;extrapolation&quot; TF</td>
+<td>Tần số thấp, timestamp trễ</td>
+<td><code>tf2_monitor</code>, sơ đồ trễ</td>
+</tr>
+<tr>
+<td>Ước lượng tự tin nhưng sai</td>
+<td>Vòng phản hồi; đếm đôi</td>
+<td>Vẽ sơ đồ luồng thông tin; kiểm tra nguồn chung</td>
+</tr>
+<tr>
+<td>Hai nguồn lệch nhau liên tục</td>
+<td>Hiệu chuẩn extrinsic/gốc sai; heading ENU sai</td>
+<td><code>d²</code> theo thời gian; kiểm hiệu chuẩn</td>
+</tr>
+<tr>
+<td>Hệ thống không báo lỗi khi mất GNSS</td>
+<td>Không có tuổi dữ liệu</td>
+<td>Giám sát heartbeat nguồn</td>
+</tr>
+<tr>
+<td>Cảnh báo chớp liên tục</td>
+<td>Không debounce</td>
+<td>Thêm <code>n</code> lần liên tiếp</td>
+</tr>
+<tr>
+<td>Sau khởi động Nav2 nhận goal quá sớm</td>
+<td>Chưa có <code>map → odom</code> tin cậy</td>
+<td>BT điều kiện sức khỏe định vị</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Kiến trúc hai tầng giữ <code>odom</code> mượt và <code>map</code> đúng; mỗi cạnh TF một chủ; đối chiếu chéo bằng <code>d²</code> giữa các nguồn độc lập; hợp nhất theo hiệp phương sai trung thực; sức khỏe định vị xuất ở dạng <code>diagnostic_msgs</code> có debounce để điều hướng phản ứng.</p>
+<ol>
+<li>Vì sao GNSS và AMCL không được nạp vào tầng cục bộ?</li>
+<li>Viết bảng sở hữu TF cho robot của bạn (ba cạnh trở lên).</li>
+<li>Nêu ba lỗi sở hữu TF và công cụ phát hiện mỗi lỗi.</li>
+<li>Vì sao hai nguồn &quot;độc lập&quot; phải thực sự độc lập khi dùng <code>d²</code>? Cho ví dụ vòng phản hồi.</li>
+<li>Vì sao &quot;chọn nguồn tốt nhất theo nhãn&quot; kém hơn hợp nhất theo hiệp phương sai?</li>
+<li>Mô tả cách ước lượng <code>ψ</code> và <code>t</code> của <code>map → odom</code> từ cặp điểm; điều kiện baseline.</li>
+<li>Mức <code>diagnostic_msgs</code> nào ứng với OK/WARN/ERROR/STALE? Vì sao cần debounce?</li>
+<li>NIS/m trung bình bằng 4 nghĩa là gì? Hành động tiếp theo?</li>
+<li>Khi nào không nên phát <code>map → odom</code>?</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) Có thể nhảy, hỏng điều khiển 50 Hz. (2) Ví dụ bảng mục 4.2. (3) Nhiều nguồn: <code>multi_publisher</code>; nhiều cha: <code>multi_parent</code>; chu trình: <code>has_cycle</code> (<code>tf_audit</code>). (4) Nếu hai nguồn chia sẻ thông tin, sai số tương quan làm <code>d²</code> nhỏ giả; AMCL dùng odometry đã được EKF sửa bằng chính AMCL. (5) Nhãn không phản ánh điều kiện thực; hiệp phương sai thay đổi theo điều kiện. (6) Dạng đóng ở mục 4.5; baseline ≥ vài mét. (7) 0/1/2/3; tránh chớp và quyết định khi nhiễu. (8) Bộ lọc quá tự tin hoặc mô hình sai; chỉnh <code>R</code>/<code>Q</code>, kiểm tra nguồn. (9) Khi chưa khởi tạo đủ tin cậy hoặc nhất quán chưa đạt.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>REP-105 (Coordinate Frames for Mobile Platforms); tài liệu <code>robot_localization</code> mục hai bộ lọc.</li>
+<li><code>diagnostic_msgs</code>, <code>diagnostic_updater</code>.</li>
+<li>Groves — <em>Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems</em> (tích hợp đa cảm biến, giám sát toàn vẹn).</li>
+</ul>
+
+</body>
+</html>

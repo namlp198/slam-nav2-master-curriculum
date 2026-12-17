@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 4.2 — Odometry nền tảng</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-42--odometry-nền-tảng">Bài 4.2 — Odometry nền tảng</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, LAB-04-01 4–6 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 4.2 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a>, <a href="../../../00-foundations/export/lessons/0.3-xac-suat-va-uoc-luong.html">0.3</a>, <a href="4.1-co-ban-ve-dinh-vi.html">4.1</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-04-01.html">LAB-04-01</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Odometry là nguồn chuyển động đầu tiên và rẻ nhất của mọi robot di động: đếm vòng bánh, đo góc lái, đọc trạng thái chân. Nó nhanh (50–200 Hz), không phụ thuộc môi trường, nhưng <strong>tích lũy sai số không giới hạn</strong>. Một sai số 1 % quãng đường là 1 m sau 100 m; một sai số 1 % bán kính bánh là một hệ thống lệch cố định; một sai số yaw 1° sau 50 m là 0.9 m lệch ngang. Hơn nữa, <strong>mỗi loại nền tảng hỏng theo cách khác nhau</strong>: skid-steer trượt khi quay, Ackermann sai khi góc lái lệch, mecanum trượt con lăn, robot chân phụ thuộc dáng đi.</p>
+<p>Bài này dạy hai việc: (1) <strong>hiệu chuẩn</strong> các sai số hệ thống để odometry đúng hơn bằng thí nghiệm có kiểm soát; (2) <strong>gán hiệp phương sai thực tế</strong> — thứ mà bộ lọc (bài 4.3) cần để biết nên tin odometry bao nhiêu. Sai số hệ thống được <strong>chữa</strong>; sai số ngẫu nhiên được <strong>mô hình hóa</strong>.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết odometry vi sai và nêu hai loại sai số hệ thống chính (đường kính bánh <code>E_d</code>, vệt bánh <code>E_b</code>) cùng ảnh hưởng của chúng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thực hiện và phân tích thí nghiệm UMBmark (hình vuông CW/CCW); ước lượng <code>E_d</code>, <code>E_b</code> và áp dụng hiệu chỉnh.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích vì sao skid-steer cần vệt bánh hiệu dụng <code>χ·b</code> và vì sao yaw từ IMU/gyro thường thay yaw từ encoder.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả hiệu chuẩn góc lái Ackermann, sai số ngang của omni/mecanum, và đặc thù odometry chân.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ước lượng covariance odometry từ số đo (mô hình tăng theo quãng đường) và phụ thuộc trạng thái.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt sai số <strong>hệ thống</strong> (hiệu chuẩn được) và <strong>ngẫu nhiên</strong> (mô hình bằng covariance).</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">Bài 0.4</a>: mô hình động học các kiểu nền tảng; <a href="../../../00-foundations/export/lessons/0.3-xac-suat-va-uoc-luong.html">bài 0.3</a>: phương sai, lan truyền.</li>
+<li>Đọc xong <a href="4.1-co-ban-ve-dinh-vi.html">bài 4.1</a> mục 4.1: odometry thuộc ước lượng cục bộ.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-odometry-vi-sai-và-hai-sai-số-hệ-thống">4.1 Odometry vi sai và hai sai số hệ thống</h3>
+<p>Với gia tăng quãng đường bánh trái/phải <code>Δs_L</code>, <code>Δs_R</code> trong một bước:</p>
+<p><code>Δs = (Δs_R + Δs_L)/2</code>, <code>Δθ = (Δs_R − Δs_L)/b</code>, <code>x += Δs·cos(θ + Δθ/2)</code>, <code>y += Δs·sin(θ + Δθ/2)</code>, <code>θ += Δθ</code>.</p>
+<p>Hai sai số hệ thống chi phối (Borenstein &amp; Feng):</p>
+<ul>
+<li><strong><code>E_d = r_phải/r_trái</code></strong> (không bằng đường kính hai bánh): khi đi &quot;thẳng&quot;, bán kính bánh khác nhau làm robot <strong>vẽ cung</strong> với độ cong <code>κ ≈ (E_d − 1)/b</code>.</li>
+<li><strong><code>E_b = b_thật/b_danh định</code></strong> (vệt bánh hiệu dụng khác danh định): mỗi lần quay &quot;90°&quot; thực tế quay <code>90°/E_b</code>.</li>
+</ul>
+<p>Hai lỗi này <strong>tách được</strong> bằng cách chạy hình vuông theo <strong>cả hai chiều</strong>:</p>
+<ul>
+<li>Sai số vệt bánh đưa lỗi cùng chiều (cả CW và CCW lệch cùng phía).</li>
+<li>Sai số đường kính đưa lỗi trái dấu giữa CW và CCW.</li>
+</ul>
+<p>Với hình vuông cạnh <code>L</code>, bậc nhất theo sai số nhỏ (khung có <code>x</code> dọc cạnh đầu):</p>
+<p><code>x_CCW = 2L(e + ψ)</code>, <code>x_CW = 2L(e − ψ)</code>, với <code>e = (π/2)(1/E_b − 1)</code>, <code>ψ = κ·L</code>, <code>κ = 2(E_d − 1)/((1 + E_d)·b_thật)</code>.</p>
+<p>Suy ra <code>e = (x_CCW + x_CW)/(4L)</code> và <code>ψ = (x_CCW − x_CW)/(4L)</code>, từ đó <code>E_b = 1/(1 + 2e/π)</code> và <code>E_d = (1 + u)/(1 − u)</code> với <code>u = ψ·b_thật/(2L)</code>.</p>
+<p><strong>Ví dụ số (LAB-04-01).</strong> Robot mô phỏng <code>E_d = 1.01</code>, <code>E_b = 0.98</code>, <code>L = 4 m</code>, <code>b = 0.4 m</code>. Chạy hình vuông chỉ theo odometry (odometry &quot;tin&quot; mình đã quay về điểm xuất phát): sai số vị trí cuối CCW <code>(+1.207, −0.714) m</code> và CW <code>(−0.478, −0.656) m</code> — hơn 1 m trên chu vi 16 m. Ước lượng bậc nhất một lần cho <code>E_d ≈ 1.0103</code>, <code>E_b ≈ 0.9718</code> (sai <code>E_b</code> 1 % vì sai số không còn nhỏ); <strong>lặp</strong> (chạy lại với hiệu chỉnh đã áp dụng và cộng dồn phần dư) hội tụ về giá trị thật chỉ sau 3–5 vòng, sai số cuối hình vuông <code>&lt; 1 mm</code>. Bài học: bậc nhất cho hướng đúng; thực hành là <strong>thí nghiệm lặp</strong>.</p>
+<p>Áp dụng hiệu chuẩn: nhân gia tăng bánh trái/phải với <code>2/(1 + E_d)</code> và <code>2E_d/(1 + E_d)</code> (giữ bán kính trung bình), dùng <code>b_cal = E_b·b_danh_định</code>.</p>
+<h3 id="42-sai-số-hệ-số-quãng-đường-và-các-hệ-số-khác">4.2 Sai số hệ số quãng đường và các hệ số khác</h3>
+<p>Chạy thẳng quãng đường biết trước <code>D</code> (thước/đo laser): <code>k = D_thật/D_đo</code>; nhân <code>k</code> vào bán kính trung bình. Ghi lặp ≥ 5 lần và hai hướng. Nền sàn, tải, áp suất lốp, nhiệt độ làm <code>k</code> đổi: hiệu chuẩn là <strong>một giá trị với dải</strong>, không phải hằng số vĩnh viễn.</p>
+<h3 id="43-skid-steer-và-xích-vệt-bánh-hiệu-dụng">4.3 Skid-steer và xích: vệt bánh hiệu dụng</h3>
+<p>Khi quay, bánh/xích <strong>trượt ngang</strong>; &quot;vệt bánh&quot; hiệu dụng khác hình học: <code>b_eff = χ·b</code>, <code>χ &gt; 1</code> (thường 1.2–2, phụ thuộc mặt sàn và tải). Ước lượng bằng thí nghiệm quay tại chỗ nhiều vòng: <code>b_eff = (Δs_R − Δs_L)/θ_thật</code> với <code>θ_thật</code> từ IMU/gyro tích phân hoặc mốc ngoài. Ví dụ: quay 360° với <code>Δs_R = −Δs_L = 0.4·1.5π = 1.885 m</code> cho <code>b_eff = 3.77/6.283 = 0.6 m</code>, <code>χ = 1.5</code>. <code>χ</code> <strong>không hằng</strong>: đổi theo mặt sàn, vận tốc và tải, nên yaw từ encoder trên skid-steer thường <strong>kém</strong> hơn yaw từ IMU; thực hành chuẩn là dùng <strong>gyro cho tốc độ yaw</strong>, encoder cho tốc độ tịnh tiến, và đặt hiệp phương sai yaw của odometry lớn (bài 4.3). LAB-04-02 cho thấy hệ quả: với <code>χ = 0.7</code> (encoder đo thiếu), odometry thuần sai vị trí RMS 9 m sau 40 s; thêm gyro còn 0.5 m.</p>
+<h3 id="44-ackermann-omni-và-chân">4.4 Ackermann, omni và chân</h3>
+<ul>
+<li><strong>Ackermann:</strong> vận tốc từ encoder hộp số/bánh sau; <strong>góc lái</strong> là điểm yếu: cảm biến góc có offset và phi tuyến. Hiệu chuẩn bằng vòng tròn: lái ở <code>δ_lệnh</code>, đo bán kính thật <code>R</code> (bằng GNSS-RTK hoặc đo mặt đất), so với <code>L/tan δ</code>; lập bảng/hàm <code>δ_thật(δ_lệnh)</code>, kiểm tra điểm không (xe đi thẳng khi <code>δ = 0</code>?).</li>
+<li><strong>Omni/mecanum:</strong> động học thuận cho <code>(v_x, v_y, ω)</code> từ 4 bánh; con lăn trượt tạo <strong>sai số ngang</strong> lớn hơn dọc; hiệu chuẩn riêng <code>k_x</code>, <code>k_y</code>, <code>k_θ</code> bằng ba thí nghiệm (đi dọc, đi ngang, quay). Hiệp phương sai ngang phải lớn hơn dọc.</li>
+<li><strong>Chân:</strong> odometry = động học chân + phát hiện tiếp xúc; trượt chân, địa hình mềm và dáng đi làm sai số phụ thuộc trạng thái. Dùng <strong>ước lượng trạng thái của nhà sản xuất</strong> (đã hợp nhất IMU, tiếp xúc), coi là một nguồn có covariance lớn khi đang chuyển dáng đi; đừng tự tích phân bước chân nếu không có lý do.</li>
+</ul>
+<h3 id="45-gán-covariance-thực-tế">4.5 Gán covariance thực tế</h3>
+<p>Giả định bước ngẫu nhiên: sai số tích lũy <code>σ²(d) = q·d</code> (đơn vị [m²/m] hoặc [rad²/m]); ước lượng <code>q</code> từ nhiều đoạn chạy:</p>
+<p><code>q̂ = mean(e_i²/d_i)</code>.</p>
+<p>Ví dụ: <code>q = 4·10⁻⁴ m²/m</code> ⇒ sau 100 m <code>σ = √(0.04) = 0.2 m</code> (0.2 %); sau 25 m <code>σ = 0.1 m</code>. Từ đó hiệp phương sai <strong>tăng theo quãng đường</strong>: <code>diag(q_xx·d, q_yy·d, q_θθ·d)</code>. Hai điều chỉnh thực tế:</p>
+<ol>
+<li><strong>Phụ thuộc trạng thái:</strong> <code>q</code> lớn hơn khi quay (skid), tăng tốc, trên mặt trơn; có thể nhân hệ số theo <code>|ω|</code>, <code>|a|</code>.</li>
+<li><strong>Không hạ thấp:</strong> hiệp phương sai quá nhỏ làm bộ lọc &quot;tin&quot; odometry hơn đáng được tin (bài 4.3 cho thấy hậu quả); thà hơi lớn hơn. Kiểm bằng NIS (bài 4.1 mục 4.6).</li>
+</ol>
+<p>Mẹo đo: trôi theo phần trăm = <code>100·RMS(sai số)/quãng đường</code> trên các đoạn 25/50/100 m; báo cáo cùng điều kiện (sàn, tải, tốc độ).</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>encoder/driver ─► /wheel_odom (nav_msgs/Odometry, covariance từ mô hình mục 4.5)
+IMU ─────────────► /imu/data (orientation, angular_velocity, covariance)
+                      └─► ekf_local (bài 4.3) ─► /odometry/filtered + TF odom→base_link
+</code></pre>
+<ul>
+<li>Driver phát <code>nav_msgs/Odometry</code>: <code>pose.covariance</code> (6×6), <code>twist.covariance</code>; <strong>đừng bỏ trống</strong> (số 0 nghĩa là &quot;chắc chắn tuyệt đối&quot; với nhiều bộ lọc).</li>
+<li>Hiệu chuẩn được áp dụng <strong>tại driver</strong> (hệ số bánh, vệt bánh, bảng góc lái) hoặc trong tham số của <code>diff_drive_controller</code>/<code>ros2_control</code>; ghi phiên bản hiệu chuẩn vào log.</li>
+<li>Chỉ <strong>một</strong> node phát <code>odom → base_link</code> (driver <em>hoặc</em> EKF cục bộ; nếu EKF phát TF, driver phải tắt <code>enable_odom_tf</code>).</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Δθ = (Δs_R − Δs_L)/b</code></td>
+<td>Yaw từ vi sai bánh</td>
+<td>Skid-steer (<code>b_eff = χb</code>), bánh trượt</td>
+</tr>
+<tr>
+<td><code>E_d</code>, <code>E_b</code> không đổi</td>
+<td>Sai số hệ thống ổn định</td>
+<td>Tải/áp suất/mài mòn đổi; hiệu chuẩn cũ</td>
+</tr>
+<tr>
+<td><code>x_CCW,CW = 2L(e ± ψ)</code></td>
+<td>Tách hai loại lỗi</td>
+<td>Sai số lớn (phi tuyến): phải lặp</td>
+</tr>
+<tr>
+<td><code>σ² = q·d</code></td>
+<td>Bước ngẫu nhiên</td>
+<td>Sai số có hệ thống còn lại, trượt tập trung</td>
+</tr>
+<tr>
+<td>Bán kính trung bình đúng</td>
+<td>Hiệu chuẩn chỉ đổi tỉ số <code>E_d</code></td>
+<td>Hệ số quãng đường <code>k ≠ 1</code> chưa sửa</td>
+</tr>
+<tr>
+<td>Mặt phẳng</td>
+<td>Odometry 2D đủ</td>
+<td>Dốc, địa hình: cần IMU nghiêng (M05)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>UMBmark áp dụng nguyên; <code>E_d</code>, <code>E_b</code> chủ yếu</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td><code>χ</code> thay đổi theo sàn; yaw từ IMU; hiệp phương sai yaw lớn; kiểm tra nhiều mặt sàn</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Hiệu chuẩn góc lái và điểm không; odometry từ bánh sau; bán kính quay tối thiểu</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Ba hệ số (dọc, ngang, quay); sai số ngang lớn; covariance không đẳng hướng</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Dùng ước lượng trạng thái nhà sản xuất; sai số theo dáng đi; xem là nguồn có covariance thay đổi</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li><code>diff_drive_controller</code> (ros2_controllers): tham số <code>wheel_separation</code>, <code>wheel_radius</code>, <code>*_multiplier</code>, <code>odom_frame_id</code>, <code>enable_odom_tf</code>, <code>pose_covariance_diagonal</code>, <code>twist_covariance_diagonal</code>.</li>
+<li>Hiệu chuẩn tham khảo: bài báo UMBmark (Borenstein &amp; Feng, 1996) và gói <code>robot_calibration</code> (nếu dùng); với skid-steer, <code>skid_steer_drive</code>/plugin tương ứng.</li>
+<li>Mã nền: <code>04-localization-fusion/implementations/reference/lab-04-01/odom_calib.py</code> và mô phỏng <code>lab-04-01/sim_odom.py</code>.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đi thẳng lại vẽ cung</td>
+<td><code>E_d ≠ 1</code> (bán kính bánh khác nhau, áp suất lốp)</td>
+<td>Chạy thẳng 10 m hai chiều; đo lệch ngang</td>
+</tr>
+<tr>
+<td>Quay &quot;90°&quot; thực ra 87° hoặc 93°</td>
+<td><code>E_b ≠ 1</code> hoặc <code>χ</code></td>
+<td>Quay 10 vòng, so với IMU/mốc</td>
+</tr>
+<tr>
+<td>Odometry tốt trên sàn này, tệ trên sàn kia</td>
+<td><code>χ</code>, hệ số quãng đường phụ thuộc sàn</td>
+<td>Hiệu chuẩn theo mặt sàn; mở rộng covariance</td>
+</tr>
+<tr>
+<td>Bộ lọc không tin gyro</td>
+<td><code>twist.covariance</code> của odom quá nhỏ</td>
+<td>In và kiểm tra covariance thực được phát</td>
+</tr>
+<tr>
+<td>Sai số ngang mecanum lớn</td>
+<td>Con lăn trượt</td>
+<td>Tách hệ số ngang; tăng covariance ngang</td>
+</tr>
+<tr>
+<td>TF <code>odom→base_link</code> giật</td>
+<td>Hai nguồn phát; cập nhật thưa</td>
+<td>LAB-04-06; tăng tần số</td>
+</tr>
+<tr>
+<td>Hiệu chuẩn &quot;đúng&quot; nhưng vài tuần sau lệch</td>
+<td>Mòn bánh, đổi lốp</td>
+<td>Lập lịch hiệu chuẩn lại; lưu phiên bản</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Odometry trôi vì sai số hệ thống (hiệu chuẩn được: <code>E_d</code>, <code>E_b</code>, <code>k</code>, <code>χ</code>, góc lái) và sai số ngẫu nhiên (mô hình bằng covariance tăng theo quãng đường). UMBmark chạy hai chiều để tách hai lỗi vi sai; thực hành là lặp. Skid-steer: dùng gyro cho yaw. Covariance thực tế là điều kiện để bài 4.3 hợp nhất đúng.</p>
+<ol>
+<li>Vì sao hình vuông chỉ chạy một chiều không phân biệt được <code>E_d</code> và <code>E_b</code>?</li>
+<li>Với <code>E_b = 0.98</code>, một lần quay lệnh 90° thực tế quay bao nhiêu độ?</li>
+<li>Viết công thức bán kính trung bình giữ nguyên sau hiệu chuẩn <code>E_d</code>; vì sao quan trọng?</li>
+<li>Quay tại chỗ 5 vòng, encoder cho <code>Δs_R − Δs_L = 18.85 m</code>, <code>θ_thật = 5·2π</code>. Tính <code>b_eff</code>; <code>b = 0.4</code> thì <code>χ</code> bằng?</li>
+<li><code>q = 4·10⁻⁴ m²/m</code>: σ vị trí sau 49 m? sau 100 m?</li>
+<li>Vì sao hiệp phương sai odometry quá nhỏ gây hại cho EKF?</li>
+<li>Vì sao bậc nhất của UMBmark cần lặp khi sai số lớn?</li>
+<li>Nêu một thí nghiệm hiệu chuẩn góc lái Ackermann và đại lượng đo.</li>
+<li>Vì sao dùng ước lượng trạng thái của nhà sản xuất cho robot chân thay vì tự tích phân bước chân?</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) Cả hai tạo lệch cùng loại ở một chiều; chỉ khi so CW với CCW mới thấy cùng dấu (vệt bánh) hay trái dấu (đường kính). (2) <code>90°/0.98 = 91.8°</code>. (3) <code>r_L = 2r₀/(1+E_d)</code>, <code>r_R = E_d·r_L</code> ⇒ <code>(r_L+r_R)/2 = r₀</code>; giữ hệ số quãng đường độc lập. (4) <code>b_eff = 18.85/(5·2π) = 0.6 m</code>, <code>χ = 0.6/0.4 = 1.5</code>. (5) <code>√(4e-4·49) = 0.14 m</code>; <code>0.2 m</code>. (6) Bộ lọc tin odometry hơn mức nên, lấn át cảm biến khác; NIS tăng. (7) Phi tuyến bậc hai làm ước lượng một bước lệch; lặp sửa phần dư. (8) Lái cố định, chạy vòng tròn, đo bán kính bằng RTK/mặt đất, so <code>L/tan δ</code>. (9) Trượt chân/tiếp xúc khó quan sát; nhà sản xuất có mô hình và cảm biến lực.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Borenstein, Feng — <em>Measurement and correction of systematic odometry errors in mobile robots</em> (UMBmark).</li>
+<li>Siegwart, Nourbakhsh — <em>Introduction to Autonomous Mobile Robots</em> (odometry và mô hình sai số).</li>
+<li>Tài liệu <code>ros2_controllers</code> <code>diff_drive_controller</code>.</li>
+</ul>
+
+</body>
+</html>

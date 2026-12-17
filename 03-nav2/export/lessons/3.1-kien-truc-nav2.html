@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 3.1 — Kiến trúc Nav2</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-31--kiến-trúc-nav2">Bài 3.1 — Kiến trúc Nav2</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, dựng và truy vết 4 giờ, LAB-03-01 và LAB-03-03)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 3.1 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.5-quy-uoc-frame.html">0.5</a>, <a href="../../../00-foundations/export/lessons/0.6-nen-tang-ros-2.html">0.6</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">1.8</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-03-01.html">LAB-03-01</a>, <a href="../labs/LAB-03-03.html">LAB-03-03</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Nav2 không phải một thuật toán mà là một <strong>tập server ROS 2 phối hợp</strong> để đưa robot từ tư thế hiện tại đến một goal: lập kế hoạch đường đi, bám đường, tránh vật cản động, phục hồi khi kẹt, và báo kết quả. Gần như mọi sự cố điều hướng ngoài thực địa (&quot;robot đứng yên&quot;, &quot;robot quay vòng&quot;, &quot;goal bị từ chối&quot;) đều trả lời được bằng một câu: <em>server nào đang chịu trách nhiệm giai đoạn này, và nó đang nhận gì ở đầu vào?</em> Người chỉ chép một file YAML mẫu thường không trả lời được câu đó nên gỡ lỗi bằng cách đổi tham số ngẫu nhiên.</p>
+<p>Bài này dựng <strong>bản đồ tư duy</strong> của Nav2: các server và hành động của chúng, vòng đời (lifecycle) và vì sao khởi động sai thứ tự gây lỗi khó hiểu, bản đồ và costmap sống thế nào, luồng dữ liệu và TF đi qua ra sao, và những điểm khác biệt giữa các bản phân phối ROS 2 mà bạn phải tự kiểm tra. Các bài 3.2–3.8 đi sâu vào từng khối.</p>
+<blockquote>
+<p><strong>Lưu ý về phiên bản.</strong> Tên server, tên tham số, topic và hành vi mặc định của Nav2 thay đổi theo bản phân phối (Humble, Iron, Jazzy, Kilted, …). Bài này mô tả cấu trúc ổn định và <strong>chỉ ra chỗ phải xác minh</strong>. Với mỗi tên tham số bạn dùng, kiểm tra bằng <code>ros2 param list</code>, <code>ros2 param describe</code>, file YAML mẫu của đúng bản bạn cài và migration guide của Nav2.</p>
+</blockquote>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Vẽ lại sơ đồ server của Nav2 và nêu nhiệm vụ, đầu vào, đầu ra của từng server.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả chuỗi xử lý của một goal <code>NavigateToPose</code> từ lúc gửi đến lúc <code>cmd_vel</code> được phát; chỉ ra hành động (action) nào nối server nào.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích lifecycle node (unconfigured → inactive → active), vai trò của Lifecycle Manager, và hậu quả của việc khởi động/dừng sai.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả cây TF bắt buộc (<code>map → odom → base_link</code>) và nguồn phát cạnh nào.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt hai khái niệm &quot;bản đồ&quot;: bản đồ tĩnh do Map Server cung cấp và costmap do các lớp tạo ra.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Hiểu các cách bringup (launch riêng, <code>bringup_launch.py</code>, composable node) và đánh đổi của chúng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Biết cách kiểm tra khác biệt giữa các bản phân phối trước khi sao chép cấu hình.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Lần theo một goal bằng <code>ros2 action</code>, <code>ros2 topic</code>, <code>ros2 lifecycle</code>, <code>ros2 node</code>, <code>view_frames</code> và log.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.5 (quy ước frame, REP-105: <code>map</code>, <code>odom</code>, <code>base_link</code>), bài 0.6 (node, topic, service, action, QoS, lifecycle, launch).</li>
+<li>Bài 1.8 (lưới chiếm dụng và costmap ở mức khái niệm).</li>
+<li>M02 (một nguồn SLAM/odometry đã chạy; LAB-02-03 cho bản đồ 2D).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-bản-đồ-tư-duy-sáu-vai-trò">4.1 Bản đồ tư duy: sáu vai trò</h3>
+<p>Gói Nav2 nhìn như nhiều server, nhưng mỗi server giữ <strong>một vai trò</strong> trong chuỗi quyết định:</p>
+<table>
+<thead>
+<tr>
+<th>Vai trò</th>
+<th>Server (tên thường gặp)</th>
+<th>Trả lời câu hỏi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Điều phối nhiệm vụ</td>
+<td><strong>BT Navigator</strong> (<code>bt_navigator</code>)</td>
+<td>Làm gì tiếp theo? Lập kế hoạch lại? Phục hồi? Bỏ cuộc?</td>
+</tr>
+<tr>
+<td>Kế hoạch toàn cục</td>
+<td><strong>Planner Server</strong> (<code>planner_server</code>)</td>
+<td>Đường đi <code>nav_msgs/Path</code> từ vị trí hiện tại tới goal trên costmap toàn cục?</td>
+</tr>
+<tr>
+<td>Làm mượt đường</td>
+<td><strong>Smoother Server</strong> (<code>smoother_server</code>)</td>
+<td>Đường đã tính có thể làm trơn, khả thi hơn không?</td>
+</tr>
+<tr>
+<td>Bám đường cục bộ</td>
+<td><strong>Controller Server</strong> (<code>controller_server</code>)</td>
+<td>Lệnh vận tốc nào cho chu kỳ này để bám đường và tránh vật cản trên costmap cục bộ?</td>
+</tr>
+<tr>
+<td>Hành vi phục hồi</td>
+<td><strong>Behavior Server</strong> (<code>behavior_server</code>; tên cũ <code>recoveries_server</code>)</td>
+<td>Thực hiện <code>spin</code>, <code>backup</code>, <code>wait</code>, <code>drive_on_heading</code>, <code>assisted_teleop</code>.</td>
+</tr>
+<tr>
+<td>Điều phối nhiều goal</td>
+<td><strong>Waypoint Follower</strong> (<code>waypoint_follower</code>)</td>
+<td>Đi lần lượt qua nhiều điểm, thực hiện tác vụ tại mỗi điểm.</td>
+</tr>
+</tbody>
+</table>
+<p>Cộng với các khối <strong>hậu xử lý và an toàn</strong> trên đường lệnh: <strong>Velocity Smoother</strong> (<code>velocity_smoother</code>) và <strong>Collision Monitor</strong> (<code>collision_monitor</code>), và các thành phần hỗ trợ: <strong>Map Server</strong>, <strong>AMCL</strong> (hoặc nguồn định vị khác), <strong>Lifecycle Manager</strong>, và (nếu bản của bạn có) <strong>Docking Server</strong>. Một số bản phân phối thêm server cho tuyến đường (route) hoặc GPS; kiểm tra danh sách gói của bản bạn.</p>
+<p>Điểm quan trọng nhất về cấu trúc: <strong>BT Navigator không tự tính gì</strong>. Nó là bộ điều phối gọi các server khác qua <strong>action</strong> theo một <strong>behavior tree</strong> (bài 3.6). Planner và Controller tạo ra kết quả; BT quyết định <em>khi nào</em> gọi chúng và làm gì khi chúng thất bại.</p>
+<h3 id="42-hành-động-action-nối-các-server">4.2 Hành động (action) nối các server</h3>
+<p>Nav2 dùng action (có phản hồi và hủy được) cho mọi thao tác kéo dài:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Server nhận</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NavigateToPose</code> / <code>NavigateThroughPoses</code></td>
+<td>BT Navigator</td>
+<td>Nhiệm vụ cấp cao; kết quả cuối cùng</td>
+</tr>
+<tr>
+<td><code>ComputePathToPose</code> / <code>ComputePathThroughPoses</code></td>
+<td>Planner Server</td>
+<td>Tính <code>Path</code></td>
+</tr>
+<tr>
+<td><code>SmoothPath</code></td>
+<td>Smoother Server</td>
+<td>Làm mượt <code>Path</code></td>
+</tr>
+<tr>
+<td><code>FollowPath</code></td>
+<td>Controller Server</td>
+<td>Bám <code>Path</code> đến khi kết thúc hoặc hủy</td>
+</tr>
+<tr>
+<td><code>Spin</code>, <code>BackUp</code>, <code>Wait</code>, <code>DriveOnHeading</code>, <code>AssistedTeleop</code></td>
+<td>Behavior Server</td>
+<td>Hành vi phục hồi/phụ trợ</td>
+</tr>
+<tr>
+<td><code>FollowWaypoints</code></td>
+<td>Waypoint Follower</td>
+<td>Đi nhiều điểm</td>
+</tr>
+</tbody>
+</table>
+<p>Bạn có thể gọi <strong>trực tiếp</strong> các action phụ để kiểm tra từng server tách khỏi BT, một kỹ thuật gỡ lỗi quan trọng:</p>
+<pre><code>ros2<span class="w"> </span>action<span class="w"> </span>list<span class="w"> </span>-t
+ros2<span class="w"> </span>action<span class="w"> </span>send_goal<span class="w"> </span>/compute_path_to_pose<span class="w"> </span>nav2_msgs/action/ComputePathToPose<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"{goal: {header: {frame_id: map}, pose: {position: {x: 2.0, y: 0.5}, orientation: {w: 1.0}}}, use_start: false}"</span>
+ros2<span class="w"> </span>action<span class="w"> </span>send_goal<span class="w"> </span>/spin<span class="w"> </span>nav2_msgs/action/Spin<span class="w"> </span><span class="s2">"{target_yaw: 1.57}"</span>
+</code></pre>
+<p>(Tên action và trường thông điệp có thể khác giữa các bản; kiểm tra bằng <code>ros2 interface show</code>.) Nếu <code>ComputePathToPose</code> trả về đường đi tốt nhưng <code>NavigateToPose</code> thất bại, lỗi nằm ở BT, controller hoặc phần sau chứ không ở planner.</p>
+<h3 id="43-chuỗi-xử-lý-của-một-goal">4.3 Chuỗi xử lý của một goal</h3>
+<pre><code> client (RViz / ứng dụng)
+   │  NavigateToPose (goal)
+   ▼
+ BT Navigator ── nạp BT từ file XML; mỗi vòng "tick" cây
+   │  ComputePathToPose ─► Planner Server ─► costmap TOÀN CỤC ─► Path
+   │  (tùy chọn) SmoothPath ─► Smoother Server
+   │  FollowPath(Path) ─► Controller Server ─► costmap CỤC BỘ + TF + odom
+   │                                   │ chu kỳ controller_frequency (ví dụ 20 Hz)
+   │                                   ▼
+   │                         cmd_vel_nav ─► Velocity Smoother ─► Collision Monitor ─► cmd_vel
+   │  thất bại ─► nhánh phục hồi: ClearCostmap, Spin, Wait, BackUp (Behavior Server)
+   ▼
+ kết quả: thành công / thất bại / bị hủy  (kèm mã lỗi)
+</code></pre>
+<p>Bốn điều cần nhớ:</p>
+<ol>
+<li><strong>Hai costmap, hai server.</strong> Costmap toàn cục nằm trong Planner Server; costmap cục bộ nằm trong Controller Server (bài 3.2). Nếu bạn sửa tham số costmap ở sai chỗ, không có gì xảy ra.</li>
+<li><strong>Tần số khác nhau.</strong> BT tick nhanh (ví dụ 100 Hz) nhưng lập kế hoạch lại thường 1 Hz qua <code>RateController</code>; controller chạy 10–50 Hz. Một goal &quot;kẹt&quot; thường vì tần số nào đó quá thấp so với chuyển động.</li>
+<li><strong>Đường lệnh nhiều tầng.</strong> Tên topic giữa Controller và <code>cmd_vel</code> cuối thay đổi theo bản phân phối và cách launch (<code>cmd_vel_nav</code>, <code>cmd_vel_smoothed</code>, <code>cmd_vel</code>). Nghe sai topic là lỗi cấu hình phổ biến. Bài 3.7 và 3.8 trở lại chi tiết này.</li>
+<li><strong>Mã lỗi.</strong> Các bản mới trả mã lỗi có tên (ví dụ lỗi planner, lỗi controller, lỗi TF). Đọc trường kết quả của action trước khi đọc log.</li>
+</ol>
+<h3 id="44-lifecycle-node-và-managed-bringup">4.4 Lifecycle node và managed bringup</h3>
+<p>Hầu hết server Nav2 là <strong>lifecycle node</strong> (ROS 2 managed node) với các trạng thái chính:</p>
+<pre><code> unconfigured ──configure──► inactive ──activate──► active
+      ▲                          │  ▲                  │
+      └──────── cleanup ─────────┘  └──── deactivate ──┘
+</code></pre>
+<ul>
+<li><code>configure</code>: đọc tham số, tạo publisher/subscriber, khởi tạo costmap, nạp plugin, mở bản đồ. Lỗi tham số hay plugin thường lộ ở đây.</li>
+<li><code>activate</code>: bắt đầu xử lý (action server nhận goal, costmap cập nhật, publisher phát).</li>
+<li>Trạng thái <code>inactive</code> an toàn để cấu hình lại; <code>active</code> mới nhận việc.</li>
+</ul>
+<p><strong>Lifecycle Manager</strong> (<code>nav2_lifecycle_manager</code>) cấu hình và kích hoạt danh sách <code>node_names</code> <strong>theo thứ tự</strong>, và (với <code>bond_timeout</code>) giám sát bằng &quot;bond&quot; (heartbeat); nếu một server chết, manager đưa cả nhóm về trạng thái an toàn. Hệ quả thực tế:</p>
+<ul>
+<li><strong>Thứ tự quan trọng.</strong> Map Server phải active trước AMCL và costmap tĩnh; các server dùng costmap cần TF và dữ liệu cảm biến.</li>
+<li><strong>Hai manager thường gặp:</strong> một cho nhóm định vị (<code>map_server</code>, <code>amcl</code>) và một cho nhóm điều hướng (<code>controller_server</code>, <code>planner_server</code>, …). Nếu bạn dùng SLAM thay cho Map Server + AMCL, nhóm định vị đổi.</li>
+<li>Cờ <code>autostart</code> quyết định có tự <code>configure/activate</code> không. Tắt nó khi gỡ lỗi để tự điều khiển.</li>
+<li>Kiểm tra: <code>ros2 lifecycle get /planner_server</code>; <code>ros2 lifecycle list /planner_server</code>; <code>ros2 lifecycle set /planner_server configure</code>.</li>
+<li><strong>Dấu hiệu &quot;node chưa active&quot;:</strong> action bị từ chối hoặc không phản hồi, costmap không có dữ liệu, log &quot;Waiting for ... server&quot;. Luôn kiểm tra trạng thái trước.</li>
+</ul>
+<h3 id="45-bản-đồ-tĩnh-map-server-và-vòng-đời-của-bản-đồ">4.5 Bản đồ tĩnh, Map Server và vòng đời của bản đồ</h3>
+<p><strong>Map Server</strong> (<code>nav2_map_server</code>) đọc file bản đồ (<code>.yaml</code> + ảnh, như LAB-02-03) và phát <code>nav_msgs/OccupancyGrid</code> trên topic <code>map</code> với QoS <strong>transient local</strong> (bản tin cuối còn lại cho subscriber đến muộn). Ba điều hay nhầm:</p>
+<ol>
+<li>QoS không khớp (subscriber <code>volatile</code> với publisher <code>transient_local</code> là OK; ngược lại thì không) làm costmap tĩnh không nhận bản đồ.</li>
+<li>Bản đồ từ <strong>SLAM đang chạy</strong> phát lặp lại và thay đổi; bản từ Map Server là tĩnh trừ khi bạn nạp bản đồ mới bằng dịch vụ (<code>load_map</code>) hoặc chuyển bản đồ (bài 4.8).</li>
+<li><code>map_server</code> chỉ cung cấp lưới. <strong>Định vị</strong> (AMCL hoặc hệ khác) mới cho cạnh TF <code>map → odom</code>.</li>
+</ol>
+<p>Từ bản đồ tĩnh, <strong>costmap toàn cục</strong> dựng lên bằng chuỗi các lớp (static → obstacle → inflation, bài 3.2). Costmap là sản phẩm <strong>dẫn xuất và cập nhật liên tục</strong>, không phải bản sao của bản đồ.</p>
+<h3 id="46-tf-những-cạnh-bắt-buộc">4.6 TF: những cạnh bắt buộc</h3>
+<pre><code> map ──(định vị: AMCL / SLAM / fusion)──► odom ──(odometry: bánh / LIO / EKF)──► base_link ──(URDF)──► các link cảm biến
+</code></pre>
+<ul>
+<li><strong>Một cạnh, một nguồn phát.</strong> Hai node cùng phát <code>odom → base_link</code> làm TF &quot;nhảy&quot; và là lỗi hàng đầu.</li>
+<li><strong><code>map → odom</code> là phép hiệu chỉnh trôi</strong>, được cập nhật chậm và có thể nhảy khi tái định vị (bài 4.1). Nav2 chịu được nhảy nhờ lập kế hoạch lại, nhưng controller phải làm việc trong khung <code>odom</code> liên tục.</li>
+<li><strong>Planner ở <code>map</code>, controller ở <code>odom</code>.</strong> Costmap toàn cục dùng <code>global_frame: map</code>, costmap cục bộ dùng <code>global_frame: odom</code> (cuộn quanh robot). Controller biến đổi đường từ <code>map</code> sang <code>odom</code> ở mỗi chu kỳ.</li>
+<li><strong>Độ trễ TF.</strong> Dữ liệu cảm biến phải biến đổi được tại đúng thời điểm của nó. <code>transform_tolerance</code> quá nhỏ gây cảnh báo &quot;extrapolation into the future&quot;; quá lớn che giấu độ trễ thật. Đo, đừng đoán (bài 0.5, LAB-00-05).</li>
+</ul>
+<h3 id="47-bringup-bao-nhiêu-tiến-trình">4.7 Bringup: bao nhiêu tiến trình?</h3>
+<p>Có ba cách phổ biến:</p>
+<table>
+<thead>
+<tr>
+<th>Cách</th>
+<th>Mô tả</th>
+<th>Khi dùng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Launch từng server</strong></td>
+<td>Một tiến trình mỗi node</td>
+<td>Gỡ lỗi, hiểu cấu trúc</td>
+</tr>
+<tr>
+<td><strong><code>nav2_bringup</code> (<code>bringup_launch.py</code>/<code>navigation_launch.py</code>)</strong></td>
+<td>Một launch dựng nhóm định vị và nhóm điều hướng, nạp <code>params_file</code>, <code>map</code>, <code>use_sim_time</code>, <code>autostart</code></td>
+<td>Điểm xuất phát tiêu chuẩn</td>
+</tr>
+<tr>
+<td><strong>Composable node</strong></td>
+<td>Nhiều server trong <strong>một</strong> tiến trình (<code>use_composition:=True</code>)</td>
+<td>Giảm tải/độ trễ truyền thông trên máy yếu (T2)</td>
+</tr>
+</tbody>
+</table>
+<p>Composable node tiết kiệm bộ nhớ và sao chép thông điệp (đặc biệt thông điệp lớn như costmap, point cloud) nhưng: một server làm sập tiến trình kéo theo cả nhóm; log lẫn; khó đặt ưu tiên và affinity CPU riêng cho từng server. Chọn dựa trên số đo CPU/RAM trên máy đích, không dựa trên cảm tính.</p>
+<p>Tham số của mọi server nằm trong <strong>một file YAML</strong> (<code>nav2_params.yaml</code>), mỗi server một khối theo tên node. Một lỗi phổ biến: tên node trong YAML không khớp tên node thật (do <code>namespace</code> hoặc <code>remap</code>), nên tham số không được áp dụng mà không có thông báo lỗi. Kiểm tra bằng <code>ros2 param get &lt;node&gt; &lt;param&gt;</code> sau khi chạy.</p>
+<h3 id="48-khác-biệt-giữa-các-bản-phân-phối">4.8 Khác biệt giữa các bản phân phối</h3>
+<p>Luôn đọc <strong>migration guide</strong> của Nav2 cho cặp phiên bản bạn dùng. Các nhóm thay đổi thường gặp (xác minh cho bản của bạn):</p>
+<ul>
+<li>Đổi tên server/gói (ví dụ <code>recoveries_server</code> → <code>behavior_server</code>), đổi tên plugin và tham số.</li>
+<li>Plugin mặc định và tập critic/controller khả dụng (ví dụ MPPI, Smac, các lớp costmap mới, Collision Monitor, Docking, tính năng route).</li>
+<li>Kiểu thông điệp lệnh vận tốc (<code>Twist</code> so với <code>TwistStamped</code>) và tên topic của chuỗi smoother/monitor. Giáo trình yêu cầu <code>TwistStamped</code>: trên Jazzy phải đặt <code>enable_stamped_cmd_vel: true</code> (mặc định <code>false</code>); từ Kilted là mặc định.</li>
+<li>Ngôn ngữ/phiên bản BT (BehaviorTree.CPP v3 và v4: XML và tên node khác nhau).</li>
+<li>Mặc định của QoS, của <code>transform_tolerance</code>, của chế độ lifecycle.</li>
+</ul>
+<p><strong>Quy trình đề xuất:</strong> (1) ghim phiên bản Nav2 + ROS 2 (apt policy hoặc commit); (2) bắt đầu từ file <code>nav2_params.yaml</code> <strong>của đúng bản đó</strong>; (3) ghi mỗi giá trị bạn đổi và lý do (sản phẩm bàn giao M03); (4) khi nâng cấp, so sánh khác biệt mặc định, không sao chép cấu hình cũ.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>                         ┌──────────────── lifecycle_manager_localization ───────────────┐
+ /map (transient_local) ◄─┤ map_server            amcl  (hoặc SLAM / nguồn định vị khác)  │
+                         └───────────────────────────────┬───────────────────────────────┘
+                                                          │ TF map→odom
+ /scan, /points ──┬──► costmap TOÀN CỤC (planner_server)  │       ┌─── TF odom→base_link (odometry/EKF/LIO)
+                  └──► costmap CỤC BỘ  (controller_server)│       │
+                                                          ▼       ▼
+ ┌──────────── lifecycle_manager_navigation ───────────────────────────────────────────────┐
+ │  bt_navigator ──ComputePathToPose──► planner_server ──► (smoother_server)                │
+ │       │        ──FollowPath────────► controller_server ──► cmd_vel_nav                    │
+ │       │        ──Spin/BackUp/Wait──► behavior_server                                      │
+ │       └─ waypoint_follower      velocity_smoother ──► collision_monitor ──► /cmd_vel      │
+ └──────────────────────────────────────────────────────────────────────────────────────────┘
+ /cmd_vel ──► Motion Command Adapter (bài 3.7) ──► driver/bộ điều khiển chuyển động của robot
+</code></pre>
+<p>Một quy trình chẩn đoán gọn:</p>
+<pre><code>ros2<span class="w"> </span>lifecycle<span class="w"> </span>get<span class="w"> </span>/planner_server<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ros2<span class="w"> </span>lifecycle<span class="w"> </span>get<span class="w"> </span>/controller_server<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ros2<span class="w"> </span>lifecycle<span class="w"> </span>get<span class="w"> </span>/bt_navigator
+ros2<span class="w"> </span>run<span class="w"> </span>tf2_tools<span class="w"> </span>view_frames<span class="w">                       </span><span class="c1"># cây TF; phát hiện cạnh thiếu/trùng</span>
+ros2<span class="w"> </span>topic<span class="w"> </span>info<span class="w"> </span>-v<span class="w"> </span>/map<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ros2<span class="w"> </span>topic<span class="w"> </span>hz<span class="w"> </span>/scan<span class="w">       </span><span class="c1"># QoS và tần số đầu vào</span>
+ros2<span class="w"> </span>action<span class="w"> </span>list<span class="w"> </span>-t<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ros2<span class="w"> </span>node<span class="w"> </span>list<span class="w">                </span><span class="c1"># server nào đang chạy</span>
+ros2<span class="w"> </span>topic<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>/cmd_vel<span class="w"> </span>--once<span class="w">                      </span><span class="c1"># có lệnh ra không</span>
+ros2<span class="w"> </span>param<span class="w"> </span>get<span class="w"> </span>/controller_server<span class="w"> </span>controller_frequency
+</code></pre>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cây TF <code>map→odom→base_link</code> có đúng một nguồn mỗi cạnh</td>
+<td>Điều hướng ổn định</td>
+<td>Hai node phát cùng cạnh; thiếu cạnh khi AMCL chưa khởi tạo</td>
+</tr>
+<tr>
+<td><code>odom → base_link</code> liên tục, không nhảy</td>
+<td>Controller bám đường trong khung <code>odom</code></td>
+<td>Odometry bị reset/nhảy (nguồn LIO khởi động lại)</td>
+</tr>
+<tr>
+<td>Dữ liệu cảm biến có TF tại thời điểm đo</td>
+<td>Marking/clearing đúng vị trí</td>
+<td>Đồng hồ lệch; <code>use_sim_time</code> sai</td>
+</tr>
+<tr>
+<td>Tần số: <code>controller_frequency</code> ≥ vài lần tần số động học</td>
+<td>Bám đường mượt</td>
+<td>CPU quá tải; costmap cục bộ cập nhật chậm hơn controller</td>
+</tr>
+<tr>
+<td>Server active mới nhận goal</td>
+<td>Managed bringup</td>
+<td>Kích hoạt sai thứ tự; một server chết giữa chừng</td>
+</tr>
+<tr>
+<td>Robot dừng đúng khi mất lệnh</td>
+<td>An toàn (timeout ở adapter, bài 3.7)</td>
+<td>Không có watchdog</td>
+</tr>
+<tr>
+<td>Tên node/namespace khớp với YAML</td>
+<td>Tham số được áp dụng</td>
+<td>Remap/namespace thay đổi tên node</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Cấu hình mặc định của Nav2 thường nhắm tới nhóm này (robot tròn, quay tại chỗ, <code>Twist</code> ánh xạ trực tiếp vào bánh). Điểm xuất phát tốt để hiểu kiến trúc.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Odometry từ bánh trượt (bài 4.2): <code>odom → base_link</code> nên lấy từ nguồn hợp nhất, không phải bánh thô; tốc độ quay thấp hơn mặc định; ngưỡng progress checker phải tính đến trượt.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Đường lệnh phải qua adapter đổi <code>(vx, wz)</code> thành góc lái (bài 3.7); recovery <code>spin</code> không thực hiện được; chọn planner/controller có ràng buộc bán kính quay tối thiểu (bài 3.3–3.5).</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td><code>vy</code> hợp lệ: bật <code>vy</code> trong controller, velocity smoother (<code>max_velocity</code> có thành phần y), collision monitor và adapter. Hiệu năng ngang thường kém tiến.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td><code>cmd_vel</code> chuyển sang API locomotion của robot chân; có độ trễ và giới hạn theo dáng đi; TF <code>odom→base_link</code> thường đến từ stack riêng của robot (xác minh nguồn, tần số, độ trễ). Server phục hồi (<code>backup</code>, <code>spin</code>) phải được kiểm tra với dáng đi.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, <strong>commit</strong> vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li>Repo <code>ros-navigation/navigation2</code>: <code>nav2_bt_navigator/</code> (<code>bt_navigator.cpp</code>, <code>navigators/</code>), <code>nav2_planner/</code>, <code>nav2_controller/</code>, <code>nav2_smoother/</code>, <code>nav2_behaviors/</code>, <code>nav2_waypoint_follower/</code>, <code>nav2_velocity_smoother/</code>, <code>nav2_collision_monitor/</code>, <code>nav2_lifecycle_manager/</code>, <code>nav2_map_server/</code>, <code>nav2_amcl/</code>, <code>nav2_costmap_2d/</code>, <code>nav2_bringup/launch/</code> và <code>nav2_bringup/params/nav2_params.yaml</code>.</li>
+<li>Gói <code>nav2_util</code> (<code>LifecycleNode</code>, <code>SimpleActionServer</code>), <code>nav2_core</code> (giao diện plugin: <code>GlobalPlanner</code>, <code>Controller</code>, <code>Smoother</code>, <code>GoalChecker</code>, <code>ProgressChecker</code>, <code>Behavior</code>).</li>
+<li>Tìm trong mã: cách <code>Lifecycle Manager</code> tạo bond; nơi <code>bt_navigator</code> nạp plugin node BT; đường gọi từ <code>NavigateToPose</code> đến <code>ComputePathToPose</code>; nơi <code>controller_server</code> đọc <code>controller_frequency</code> và gọi <code>computeVelocityCommands</code>.</li>
+<li>Trang tài liệu chính thức: Nav2 Concepts, Configuration Guide (từng server), Migration Guides, Tuning Guide.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal bị từ chối / không có phản hồi</td>
+<td><code>bt_navigator</code> hoặc server chưa active; sai tên action/namespace</td>
+<td><code>ros2 lifecycle get</code>, <code>ros2 action list</code></td>
+</tr>
+<tr>
+<td>Robot không di chuyển, log &quot;Waiting for transform map→base_link&quot;</td>
+<td>AMCL chưa có tư thế khởi tạo; TF thiếu</td>
+<td>Đặt <code>2D Pose Estimate</code>; <code>view_frames</code></td>
+</tr>
+<tr>
+<td>Costmap trống</td>
+<td>Map Server chưa active; QoS <code>/map</code> không khớp; <code>global_frame</code> sai</td>
+<td><code>ros2 topic info -v /map</code>; kiểm tra khối <code>static_layer</code></td>
+</tr>
+<tr>
+<td>Cảnh báo &quot;message filter dropping / extrapolation&quot;</td>
+<td><code>use_sim_time</code> sai; TF trễ; <code>transform_tolerance</code> nhỏ</td>
+<td>So <code>ros2 topic echo /clock</code>; đo độ trễ TF</td>
+</tr>
+<tr>
+<td>Tham số đổi mà không có tác dụng</td>
+<td>Khối YAML không khớp tên node; đổi ở server khác</td>
+<td><code>ros2 param get</code> trên node thật</td>
+</tr>
+<tr>
+<td><code>Failed to create plugin ...</code> khi configure</td>
+<td>Tên plugin sai/khác bản; gói thiếu</td>
+<td>Log lúc <code>configure</code>; <code>ros2 pkg list</code></td>
+</tr>
+<tr>
+<td>Robot nhận <code>cmd_vel</code> nhưng không động</td>
+<td>Adapter/driver không nghe đúng topic; tầng smoother/monitor chặn</td>
+<td><code>ros2 topic list</code>, <code>ros2 topic hz</code> từng tầng</td>
+</tr>
+<tr>
+<td>Robot động nhưng sai hướng/dấu</td>
+<td>Quy ước trục của driver; TF cảm biến</td>
+<td>LAB-00-05; thử lệnh nhỏ có kiểm soát</td>
+</tr>
+<tr>
+<td>Một server chết kéo cả nhóm</td>
+<td>Bond timeout của Lifecycle Manager</td>
+<td>Log <code>lifecycle_manager</code>; sửa nguyên nhân gốc</td>
+</tr>
+<tr>
+<td>Chạy tốt trong mô phỏng, tệ trên máy thật</td>
+<td>CPU, độ trễ cảm biến, <code>use_sim_time</code></td>
+<td>LAB-02-06, đo tải (T2)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Nav2 là tập server phối hợp qua action: BT Navigator điều phối; Planner tính đường trên costmap toàn cục; Controller bám đường trên costmap cục bộ; Behavior Server phục hồi; Waypoint Follower nối nhiều goal; Velocity Smoother và Collision Monitor hậu xử lý lệnh. Hầu hết là lifecycle node do Lifecycle Manager cấu hình/kích hoạt theo thứ tự. Cây TF <code>map→odom→base_link</code> với một nguồn mỗi cạnh là điều kiện nền. Map Server cung cấp bản đồ tĩnh; costmap là sản phẩm dẫn xuất. Bringup có thể tách hoặc ghép (composable). Khác biệt giữa các bản phân phối là nguồn lỗi có thật: ghim phiên bản và dùng YAML mẫu đúng bản.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Liệt kê theo thứ tự các action được gọi khi bạn gửi một <code>NavigateToPose</code>, kèm server nhận mỗi action.</li>
+<li>Hai costmap nằm ở server nào? Nếu bạn muốn robot &quot;nhìn&quot; vật cản rộng hơn khi bám đường, bạn sửa tham số ở đâu?</li>
+<li>Vì sao Lifecycle Manager cần thứ tự <code>node_names</code> và bond? Điều gì xảy ra nếu <code>controller_server</code> chết lúc robot đang chạy?</li>
+<li>Bạn thấy <code>ros2 action send_goal /compute_path_to_pose ...</code> thành công nhưng robot không đi khi gửi <code>NavigateToPose</code>. Liệt kê năm nguyên nhân khả dĩ theo thứ tự kiểm tra.</li>
+<li>Giải thích vì sao hai node cùng phát <code>odom → base_link</code> gây &quot;nhảy&quot;; đề xuất cách kiểm tra bằng công cụ.</li>
+<li>Tham số <code>controller_frequency: 20</code> đã đặt trong YAML nhưng <code>ros2 param get /controller_server controller_frequency</code> trả 20.0 hay mặc định? Liệt kê ba lý do có thể khác.</li>
+<li>So sánh composable node và tiến trình riêng cho robot trên máy 4 lõi: ba thước đo bạn sẽ đo và ngưỡng quyết định.</li>
+<li>Đọc migration guide của bản bạn dùng: ghi ba thay đổi ảnh hưởng đến cấu hình của bạn.</li>
+<li>Với profile của bạn, đường lệnh từ <code>FollowPath</code> đến actuator gồm những tầng nào? Tầng nào có thể từ chối hoặc sửa lệnh?</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>03-nav2/</code> hoặc ghi chú riêng bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Macenski et al. — <em>The Marathon 2: A Navigation System</em> (IROS 2020); Macenski et al. — <em>From the desks of ROS maintainers: A survey of modern &amp; capable mobile robotics algorithms in the Robot Operating System 2</em> (Robotics and Autonomous Systems, 2023).</li>
+<li>Tài liệu Nav2: Concepts, Getting Started, Configuration Guide, Tuning Guide, Migration Guides (ros-navigation.github.io).</li>
+<li>Tài liệu ROS 2: Managed nodes (lifecycle), QoS, <code>tf2</code>.</li>
+<li>REP-105 (Coordinate Frames for Mobile Platforms), REP-103 (đơn vị và quy ước).</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-01-02 — Cài đặt bộ lọc Bayes 1D/2D và particle filter</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-01-02--cài-đặt-bộ-lọc-bayes-1d2d-và-particle-filter">LAB-01-02 — Cài đặt bộ lọc Bayes 1D/2D và particle filter</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/1.2-loc-bayes.html">1.2</a>, <a href="../../../00-foundations/export/lessons/0.3-xac-suat-va-uoc-luong.html">0.3</a> · <strong>Thời lượng:</strong> 4–6 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Cài đặt bộ lọc hạt 2D (MCL) với mô hình quan sát trường hợp lý (likelihood field) và lấy mẫu lại thích nghi <em>(tích lũy vào Dự án P03)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Cài đặt ba bộ lọc đầu tiên và so sánh hành vi của chúng: (1) bộ lọc <strong>histogram</strong> rời rạc trên hành lang vòng tròn (định vị toàn cục, đa cực trị); (2) <strong>Kalman 1D</strong> (kiểm chứng ví dụ số bài 1.2); (3) <strong>particle filter</strong> 2D định vị bằng khoảng cách tới landmark, kèm ESS và resampling hệ thống. Quan sát suy biến mẫu, ảnh hưởng của số hạt, và vì sao particle filter hợp với định vị toàn cục 2D nhưng không với trạng thái chiều cao.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; dùng <code>v</code>, <code>ω</code> và nhiễu chuyển động tham khảo từ LAB-00-03 của bạn</em></td>
+</tr>
+<tr>
+<td>OS / Python</td>
+<td>Ubuntu 24.04, Python ≥ 3.10, chỉ thư viện chuẩn (matplotlib tùy chọn)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Không cần phần cứng. Tùy chọn: robot/mô phỏng chạy <code>nav2_amcl</code> để đối chiếu ở bước 7.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/curriculum/01-estimation-slam-math/implementations/lab-01-02<span class="w">   </span><span class="c1"># test_bayes.py đã có sẵn</span>
+python3<span class="w"> </span>test_bayes.py<span class="w"> </span>-v<span class="w">        </span><span class="c1"># bạn viết bayes.py trong thư mục này</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p>Hành lang vòng 10 ô với cửa/tường (<code>world</code>), quỹ đạo tròn bán kính ~1.6 m với 3 landmark (trong <code>run_pf</code> của test), do bạn tự sinh trong các thí nghiệm.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đặc tả API</strong> (<code>bayes.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hist_correct(bel, world, z, p_hit, p_miss)</code></td>
+<td>Nhân likelihood rồi chuẩn hóa</td>
+</tr>
+<tr>
+<td><code>hist_predict(bel, shift, p_exact, p_under, p_over)</code></td>
+<td>Chuyển động trên vòng tròn với nhiễu rời rạc (đi đúng, thiếu, quá một ô)</td>
+</tr>
+<tr>
+<td><code>kf_step(x, P, u, z, F, Q, H, R)</code></td>
+<td>Kalman vô hướng; trả <code>(x, P, K)</code></td>
+</tr>
+<tr>
+<td><code>ess(w)</code>, <code>systematic_resample(w, u)</code></td>
+<td>Số hạt hiệu dụng; resample hệ thống với <code>u ∈ [0, 1/N)</code> trả <code>N</code> chỉ số</td>
+</tr>
+<tr>
+<td><code>ParticleFilter(landmarks, n, rng, sigma_r, noise_v, noise_w, init_box)</code></td>
+<td>Thuộc tính <code>p</code> (hạt <code>[x, y, θ]</code>), <code>w</code>; phương thức <code>predict(v, w, dt)</code>, <code>update(ranges)</code>, <code>neff()</code>, <code>estimate()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Khuyến nghị: tính trọng số trong không gian log để tránh underflow; chỉ resample khi <code>N_eff &lt; N/2</code>.</p>
+<p><strong>Bước 2 — Chạy test</strong> cho đến khi qua toàn bộ. Tự kiểm tra bằng tay: ví dụ Kalman 1D bài 1.2 (<code>K = 0.6875</code>, <code>x = 1.275</code>, <code>P = 0.34375</code>); <code>ess([0.7,0.2,0.1]) = 1.85</code>.</p>
+<p><strong>Bước 3 — Histogram: định vị toàn cục.</strong> Hành lang <code>world = [1,0,0,1,0,0,0,1,0,0]</code>, niềm tin đều. Robot đi 1 ô mỗi bước, đọc cảm biến (<code>p_hit = 0.8</code>, <code>p_miss = 0.1</code>), <code>p_exact = 0.8</code>. Vẽ niềm tin sau mỗi bước; ghi <strong>số bước</strong> để <code>max(bel) &gt; 0.9</code>. Lặp với <code>p_hit = 0.6</code> và với hành lang đối xứng <code>[1,0,1,0,1,0,1,0,1,0]</code> (không bao giờ hội tụ: giải thích).</p>
+<p><strong>Bước 4 — Kalman 1D và so sánh với histogram.</strong> Mô phỏng robot 1D với đo vị trí tuyệt đối nhiễu <code>R</code>; so sánh sai số trung bình của Kalman với <code>R</code> lớn/nhỏ và đối chiếu <code>K</code> giải tích. Với phân phối <strong>hai đỉnh</strong> (hành lang có hai vị trí giống nhau), chỉ ra Kalman thất bại (một Gauss không biểu diễn được) còn histogram thì không.</p>
+<p><strong>Bước 5 — Particle filter hội tụ.</strong> Dùng <code>run_pf</code> của test làm khung (3 landmark, <code>σ_r = 0.2</code>). Với <code>N ∈ {30, 100, 300, 1000, 3000}</code> và 20 seed: vẽ sai số cuối (trung vị, tứ phân vị) theo <code>N</code>, và thời gian chạy theo <code>N</code>. Chọn <code>N</code> nhỏ nhất cho sai số &lt; 0.3 m với độ tin cậy ≥ 90% (so sánh &quot;chi phí hạt&quot; với AMCL điển hình).</p>
+<p><strong>Bước 6 — Suy biến và phục hồi.</strong> (a) Tắt resampling: vẽ <code>N_eff(t)</code> và chỉ ra suy biến mẫu. (b) Resample <strong>mỗi bước</strong>: so sánh đa dạng hạt (độ lệch chuẩn vị trí hạt). (c) Thêm <em>kidnapping</em>: sau bước 30 dịch robot 3 m; vẽ sai số; thêm 5% hạt ngẫu nhiên khi <code>N_eff</code> thấp và đo thời gian phục hồi. (d) Sai mô hình: đặt <code>σ_r</code> của bộ lọc nhỏ gấp 4 lần thực tế: quan sát suy biến và sai số.</p>
+<p><strong>Bước 7 — Đối chiếu với AMCL (tùy chọn).</strong> Chạy <code>nav2_amcl</code> trên bản đồ/bag sẵn có, đặt <code>min_particles/max_particles</code> theo kết quả bước 5, và quan sát số hạt thay đổi theo KLD khi robot lạc/đã định vị.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Test qua toàn bộ, ví dụ số khớp.</li>
+<li>Histogram hội tụ trong vài bước, không hội tụ ở hành lang đối xứng.</li>
+<li>Sai số PF giảm theo <code>N</code> đến một sàn; có biểu đồ chi phí–độ chính xác.</li>
+<li>Đồ thị <code>N_eff(t)</code> cho thấy suy biến khi không resample; phục hồi kidnapped khi thêm hạt ngẫu nhiên.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test <code>test_bayes.py</code></td>
+<td>Chạy toàn bộ</td>
+<td>11/11 qua</td>
+<td></td>
+</tr>
+<tr>
+<td>Ví dụ Kalman 1D</td>
+<td>So với bài 1.2</td>
+<td><code>K = 0.6875</code>, <code>x = 1.275</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Sai số PF (<code>N = 1000</code>, 20 seed)</td>
+<td>Trung vị vị trí cuối</td>
+<td>&lt; 0.4 m</td>
+<td></td>
+</tr>
+<tr>
+<td><code>N</code> nhỏ nhất đạt &lt; 0.3 m (90%)</td>
+<td>Bước 5</td>
+<td>báo cáo</td>
+<td></td>
+</tr>
+<tr>
+<td>Thời gian phục hồi kidnapped</td>
+<td>Bước 6c</td>
+<td>báo cáo số bước</td>
+<td></td>
+</tr>
+<tr>
+<td>Số bước histogram để <code>max(bel) &gt; 0.9</code></td>
+<td>Bước 3</td>
+<td>báo cáo</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trọng số toàn 0/NaN</td>
+<td>Underflow khi nhân nhiều likelihood</td>
+<td>Cộng log-likelihood, trừ <code>max</code> trước <code>exp</code></td>
+</tr>
+<tr>
+<td>Mọi hạt cùng một điểm sau vài bước</td>
+<td>Resample mỗi bước, không có nhiễu</td>
+<td>Chỉ resample khi <code>N_eff</code> thấp; thêm nhiễu chuyển động</td>
+</tr>
+<tr>
+<td>Histogram không giữ tổng 1</td>
+<td>Quên chuẩn hóa sau <code>correct</code></td>
+<td>Chia cho tổng</td>
+</tr>
+<tr>
+<td>PF hội tụ về vị trí đối xứng sai</td>
+<td>Landmark đối xứng, quá ít đo</td>
+<td>Thêm landmark/đo thêm; tăng số hạt</td>
+</tr>
+<tr>
+<td>Kalman &quot;quá chắc chắn&quot; sai</td>
+<td><code>Q</code> quá nhỏ</td>
+<td>Đặt <code>Q</code> thực tế; xem bài 1.9</td>
+</tr>
+<tr>
+<td>Hướng hạt trung bình sai</td>
+<td>Trung bình cộng góc</td>
+<td>Dùng trung bình vòng (<code>atan2(Σ sin, Σ cos)</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>bayes.py</code> và kết quả <code>python3 test_bayes.py -v</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Các đồ thị bước 3–6 và bảng mục 8.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang trong <code>01-estimation-slam-math/notes/</code>: khi nào chọn histogram, Kalman, particle cho bài toán của profile bạn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> (Tùy chọn) so sánh với AMCL.</li>
+</ul>
+
+</body>
+</html>

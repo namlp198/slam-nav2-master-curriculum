@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-03-09 [P] — Motion Command Adapter cho profile của bạn, kèm timeout và giới hạn, kiểm thử trên phần cứng hoặc HIL</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-03-09-p--motion-command-adapter-cho-profile-của-bạn-kèm-timeout-và-giới-hạn-kiểm-thử-trên-phần-cứng-hoặc-hil">LAB-03-09 [P] — Motion Command Adapter cho profile của bạn, kèm timeout và giới hạn, kiểm thử trên phần cứng hoặc HIL</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/3.7-bo-chuyen-lenh-chuyen-dong-motion-command-adapter.html">3.7</a>, <a href="../lessons/3.5-ghep-nav2-voi-nen-tang.html">3.5</a>, <a href="../lessons/3.8-an-toan-va-phuc-hoi-trong-nav2.html">3.8</a>, <a href="LAB-03-07.html">LAB-03-07</a> · <strong>Thời lượng:</strong> 10–16 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>adapter.py</code>, 33 test) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Phần <strong>node ROS 2, phần cứng và HIL</strong> (bước 6–8) chưa được tác giả chạy thử; giao diện bộ điều khiển động cơ của bạn là riêng của nền tảng. <strong>Không chạy robot thật nếu chưa có E-stop phần cứng và chân robot nhấc khỏi mặt đất ở lần thử đầu.</strong></p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Cài đặt trọn vẹn <strong>Motion Command Adapter</strong> cho Hồ sơ Nền tảng của bạn kèm bộ unit test kiểm tra kẹp giới hạn động học, ngắt lệnh quá hạn watchdog, chiếm quyền tay cầm thủ công và chốt lỗi; kiểm chứng trên phần cứng thật (<code>Mode H</code>) hoặc trình giả lập phần cứng HIL (<code>Mode S</code>) <em>(hoàn tất Dự án P07)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Cài <strong>Motion Command Adapter</strong>: lớp cuối cùng nhận <code>geometry_msgs/TwistStamped</code> từ Nav2 (đặt <code>enable_stamped_cmd_vel: true</code>) và biến thành lệnh thật cho nền tảng của bạn — chuyển đổi động học đúng loại (Ackermann, vi sai/skid, mecanum), giới hạn vận tốc/gia tốc, <strong>watchdog</strong> dừng khi mất lệnh, <strong>máy trạng thái</strong> an toàn (INIT/READY/AUTO/MANUAL/FAULT/ESTOP), ưu tiên điều khiển tay, và cờ trạng thái (bão hòa, không-quay-tại-chỗ). Sản phẩm là thiết kế và cài đặt adapter cho profile của bạn, có kiểm thử đơn vị và kiểm thử trên phần cứng/HIL.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>P-DD, P-SS, P-AK, P-OM hoặc P-LG</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn (phần lõi)</td>
+</tr>
+<tr>
+<td>ROS 2</td>
+<td><em>ghim phiên bản (bước 6)</em></td>
+</tr>
+<tr>
+<td>Thông số robot</td>
+<td><em>track/<code>b_eff</code>/<code>χ</code> hoặc wheelbase <code>L</code> và <code>δ_max</code>, bán kính bánh, giới hạn vận tốc/gia tốc, <code>d_max</code>, độ trễ chấp hành</em></td>
+</tr>
+<tr>
+<td>Giao diện động cơ</td>
+<td><em>CAN/serial/ros2_control; đơn vị, tần số, timeout phía bộ điều khiển</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: Python. Phần phần cứng: robot hoặc <strong>HIL</strong> (bộ điều khiển động cơ thật, tải giả/bánh nhấc khỏi đất), E-stop phần cứng hoạt động, nguồn cấp giới hạn dòng. Người vận hành có quyền ngắt nguồn.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">03</span>-nav2/implementations/lab-03-09<span class="w">       </span><span class="c1"># có test_adapter.py (đặc tả); bạn viết adapter.py</span>
+python3<span class="w"> </span>test_adapter.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-03-09/adapter.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p>Thông số robot (mục 2), bảng đặc tính chuyển động (bài 3.5 mục 4.1) và tài liệu giao thức bộ điều khiển động cơ. Test dùng số liệu của bài 3.7: ví dụ <code>ackermann(0.3, 0.6, L=0.5, 30°) → 45° cần, bão hòa 30°</code>.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Chuyển đổi động học (chọn theo profile, nhưng làm đủ để hiểu).</strong></p>
+<ul>
+<li><code>ackermann(v, w, wheelbase, delta_max, v_eps)</code> → <code>(v_out, δ, cờ)</code>: <code>δ = atan(Lω/v)</code>; <code>|δ| &gt; δ_max</code> → bão hòa, cờ <code>saturated</code>; <code>|v| &lt; v_eps</code> mà <code>|ω| &gt; 0</code> → <code>δ = 0</code>, cờ <code>no_turn_at_rest</code> (xe không xoay tại chỗ); lùi đổi dấu <code>δ</code> cho cùng <code>ω</code>. Cho <code>v = 0.3</code>, <code>δ_max = 30°</code>, <code>L = 0.5</code>: <code>ω_max = v·tan δ_max/L ≈ 0.346 rad/s</code>.</li>
+<li><code>diff_drive(v, w, track, wheel_max, chi)</code> → <code>(v_L, v_R, s)</code>: <code>v_{L,R} = v ∓ ω·χ·track/2</code>; nếu vượt <code>wheel_max</code>, <strong>co giãn chung</strong> cả hai bánh bởi <code>s</code> để giữ độ cong <code>ω/v</code> (cắt riêng từng bánh làm đổi quỹ đạo; test chứng minh). <code>χ &gt; 1</code> cho skid-steer.</li>
+<li><code>mecanum(vx, vy, wz, r, lx, ly, wheel_max)</code> → tốc độ góc 4 bánh (FL, FR, RL, RR) và hệ số co giãn.</li>
+</ul>
+<p><strong>Bước 2 — Hàm hỗ trợ.</strong> <code>slew(prev, target, rate, dt)</code> (giới hạn tốc độ thay đổi: góc lái 60°/s từ 0 → 30° mất 0.5 s); <code>deadband_map(v, v_min, v_max)</code> = <code>sign(v)·(v_min + (v_max−v_min)|v|/v_max)</code> (<code>0.01 → 0.10875</code> với <code>v_min = 0.1</code>, <code>v_max = 0.8</code>) bù vùng chết; <code>coast_distance(v, T, d) = vT + v²/(2d)</code> (quãng đi thêm khi mất lệnh: <code>0.5 m/s, 0.2 s, 1 m/s² → 0.225 m</code>).</p>
+<p><strong>Bước 3 — Lớp <code>Adapter</code>.</strong> Tham số: <code>v_max, v_min</code> (lùi), <code>w_max</code>, <code>a_max</code> (tăng tốc), <code>d_max</code> (giảm tốc, thường lớn hơn), <code>alpha_max</code>, <code>cmd_timeout</code>, <code>max_invalid</code>. Giao diện: <code>self_check_ok(t)</code>, <code>enable(t)</code>, <code>estop(t)</code>, <code>release_estop()</code>, <code>reset(t)</code>, <code>set_manual(t, active)</code>, <code>on_nav_cmd(t, v, w)</code>, <code>on_manual_cmd(t, v, w)</code>, <code>step(t) → (v, w)</code>; thuộc tính <code>mode</code>, <code>flags</code>, <code>log</code> (chuyển trạng thái).</p>
+<p>Hành vi bắt buộc (test kiểm):</p>
+<ol>
+<li><code>INIT → READY</code> sau tự kiểm tra; <code>READY → AUTO</code> khi <code>enable</code>; ngoài <code>AUTO/MANUAL</code> đầu ra luôn <code>(0, 0)</code>.</li>
+<li>Lệnh <strong>NaN/Inf</strong> bị từ chối (cờ <code>invalid</code>); <code>max_invalid</code> lệnh liên tiếp ⇒ <code>FAULT</code>; lệnh hợp lệ xóa bộ đếm.</li>
+<li>Cắt giới hạn <code>v_min..v_max</code>, <code>|ω| ≤ w_max</code> (cờ <code>limited</code>); <strong>slew</strong>: tăng <code>|v|</code> theo <code>a_max</code>, giảm theo <code>d_max</code>, ω theo <code>alpha_max</code>.</li>
+<li><strong>Watchdog</strong>: quá <code>cmd_timeout</code> không có lệnh ⇒ mục tiêu về 0 <strong>theo đường giảm tốc <code>d_max</code></strong> (không đứt đột ngột) và cờ <code>timeout</code>; quãng đi thêm khớp <code>coast_distance</code>; có lệnh lại thì <strong>khởi động mềm</strong> từ 0 (không nhảy).</li>
+<li><code>ESTOP</code>: dừng <strong>ngay</strong> (không ramp), <strong>chốt</strong>: nhả nút không tự chạy lại; <code>reset</code> chỉ thành công sau khi nhả, về <code>READY</code> và cần <code>enable</code> lại. <code>FAULT</code> cũng cần <code>reset</code> tường minh.</li>
+<li><code>MANUAL</code> ưu tiên: khi bật, lệnh Nav2 bị bỏ qua và dùng lệnh tay (cũng qua giới hạn và watchdog); chỉ vào được từ <code>AUTO</code>.</li>
+</ol>
+<p><strong>Bước 4 — Tính tham số cho profile.</strong> Từ bảng đặc tính tính: <code>R_min = L/tan δ_max</code> (Ackermann), <code>ω_max</code> theo <code>v</code>, <code>χ</code> đo, giới hạn <code>a_max/d_max</code> an toàn (nhỏ hơn khả năng thật của động cơ và <code>d_max</code> dùng ở vùng Collision Monitor, LAB-03-07), <code>cmd_timeout</code> (≥ 2–3 chu kỳ lệnh Nav2, ≤ ngân sách dừng), <code>v_eps</code>. Đảm bảo bảng nhất quán với Nav2 (bài 3.5 mục 4.4).</p>
+<p><strong>Bước 5 — Kiểm thử đơn vị đầy đủ.</strong> Chạy <code>test_adapter.py</code>; thêm test riêng cho profile của bạn (ví dụ giới hạn bánh thật, bù vùng chết, hệ số trượt <code>χ</code>) và test thuộc tính: với <code>v, ω</code> ngẫu nhiên trong giới hạn, độ cong thực thi bằng độ cong yêu cầu khi không bão hòa; đầu ra không bao giờ vượt giới hạn; không bao giờ NaN.</p>
+<p><strong>Bước 6 — Node ROS 2.</strong> Bọc lõi thành node: <code>cmd_vel_in</code> (TwistStamped, từ Collision Monitor; watchdog kiểm cả tuổi <code>header.stamp</code>), <code>cmd_vel_manual</code>, dịch vụ <code>enable/reset/estop</code>, <code>status</code> (mode, cờ), <code>diagnostics</code>; chạy <code>step</code> ở tần số cố định (≥ 50 Hz) độc lập với tần số nhận lệnh; xuất lệnh sang giao diện động cơ. <strong>Không</strong> để callback chặn vòng <code>step</code>. Ghi mọi chuyển trạng thái vào log.</p>
+<p><strong>Bước 7 — Kiểm thử HIL/phần cứng (an toàn trước).</strong> Thứ tự: (1) bánh nhấc khỏi đất, E-stop sẵn sàng; (2) lệnh bước nhỏ và so lệnh gửi với tốc độ đo (encoder) → xác định độ trễ <code>τ_act</code>, đáp ứng bậc thang; (3) thử watchdog: dừng gửi lệnh, ghi thời gian dừng và quãng đi thêm (so <code>coast_distance</code>); (4) thử NaN và lệnh quá giới hạn; (5) thử E-stop chốt và <code>reset</code>; (6) thử ưu tiên điều khiển tay; (7) chỉ sau đó mới thả xuống đất, tốc độ thấp, không gian trống. Ghi đồ thị lệnh–đo.</p>
+<p><strong>Bước 8 — Tích hợp chuỗi an toàn.</strong> Nối <code>Nav2 → Collision Monitor (LAB-03-07) → adapter → động cơ</code>. Chạy lại kịch bản LAB-03-07 (vật chặn) và đo khoảng dừng thật với adapter thật; cập nhật <code>τ</code> trong ngân sách và vùng.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_adapter.py</code> → <code>OK</code> (33 test).</li>
+<li>Adapter cho profile của bạn: giới hạn, slew, watchdog, FSM chốt E-stop, ưu tiên tay; mọi đầu ra hữu hạn và trong giới hạn.</li>
+<li>Số đo trễ/đáp ứng thật khớp mô hình trong phạm vi nêu trong báo cáo.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_adapter.py</code></td>
+<td>33/33</td>
+<td></td>
+</tr>
+<tr>
+<td>Số học bài 3.7</td>
+<td>Test</td>
+<td><code>ackermann</code> bão hòa 30°; <code>diff_drive</code> <code>(0.3, 0.7)</code>; <code>χ = 1.5 → (0.2, 0.8)</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Giữ độ cong khi co giãn</td>
+<td>Test thuộc tính</td>
+<td>sai số <code>ω/v</code> &lt; 1e-9</td>
+<td></td>
+</tr>
+<tr>
+<td>Đầu ra luôn hữu hạn, trong giới hạn</td>
+<td>Test thuộc tính</td>
+<td>100 %</td>
+<td></td>
+</tr>
+<tr>
+<td>Watchdog: quãng đi thêm</td>
+<td>Bước 7 (3)</td>
+<td>trong ±20 % của <code>coast_distance</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Thời gian từ mất lệnh đến dừng</td>
+<td>Bước 7 (3)</td>
+<td>≤ <code>cmd_timeout + v/d_max</code> + dung sai</td>
+<td></td>
+</tr>
+<tr>
+<td>E-stop chốt, reset tường minh</td>
+<td>Test + bước 7 (5)</td>
+<td>đúng 100 %</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ trễ chấp hành <code>τ_act</code></td>
+<td>Bước 7 (2)</td>
+<td>báo cáo p50/p99</td>
+<td></td>
+</tr>
+<tr>
+<td>Chuỗi an toàn tích hợp</td>
+<td>Bước 8</td>
+<td>không va chạm ở kịch bản LAB-03-07</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Xe Ackermann cố quay tại chỗ</td>
+<td>Không xử lý `</td>
+<td>v</td>
+</tr>
+<tr>
+<td>Quỹ đạo thật cong khác kế hoạch</td>
+<td>Cắt riêng từng bánh</td>
+<td>Co giãn chung theo <code>s</code></td>
+</tr>
+<tr>
+<td>Xe giật khi nhận lệnh lại</td>
+<td>Không khởi động mềm sau timeout</td>
+<td>Slew từ 0</td>
+</tr>
+<tr>
+<td>Dừng đột ngột khi mất lệnh</td>
+<td>Đặt thẳng 0</td>
+<td>Giảm tốc <code>d_max</code>, không đột ngột (trừ ESTOP)</td>
+</tr>
+<tr>
+<td>E-stop nhả là xe chạy lại</td>
+<td>Không chốt</td>
+<td>Chốt <code>ESTOP</code> đến <code>reset</code> tường minh</td>
+</tr>
+<tr>
+<td>NaN lan vào động cơ</td>
+<td>Không kiểm hữu hạn</td>
+<td>Từ chối ở cổng vào; FAULT sau <code>max_invalid</code></td>
+</tr>
+<tr>
+<td>Vòng <code>step</code> bị khựng</td>
+<td>Callback ROS chặn</td>
+<td>Tách luồng/timer riêng, ưu tiên cao</td>
+</tr>
+<tr>
+<td>Hệ số <code>χ</code> thay đổi theo sàn</td>
+<td>Trượt phụ thuộc mặt sàn</td>
+<td>Đo trên các mặt sàn dùng; ghi khoảng</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>adapter.py</code> qua test (33/33) và test riêng cho profile.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng tham số của profile (mục 6 bước 4) kèm bằng chứng đo.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Node ROS 2 (hoặc đặc tả giao diện) và sơ đồ trạng thái.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Báo cáo HIL/phần cứng: đáp ứng bậc thang, watchdog, E-stop, ưu tiên tay (bước 7) và đồ thị.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Kết quả chuỗi an toàn tích hợp (bước 8). Đây là <strong>thiết kế và cài đặt Motion Command Adapter</strong> (sản phẩm M03).</li>
+</ul>
+
+</body>
+</html>

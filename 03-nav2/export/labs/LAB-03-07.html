@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-03-07 — Tích hợp Collision Monitor và đường dừng khẩn cấp phần mềm; đo độ trễ phản ứng</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-03-07--tích-hợp-collision-monitor-và-đường-dừng-khẩn-cấp-phần-mềm-đo-độ-trễ-phản-ứng">LAB-03-07 — Tích hợp Collision Monitor và đường dừng khẩn cấp phần mềm; đo độ trễ phản ứng</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/3.8-an-toan-va-phuc-hoi-trong-nav2.html">3.8</a>, <a href="../lessons/3.7-bo-chuyen-lenh-chuyen-dong-motion-command-adapter.html">3.7</a>, <a href="LAB-03-09.html">LAB-03-09</a> · <strong>Thời lượng:</strong> 6–10 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> phần <strong>mã</strong> (<code>monitor.py</code>, <code>sim_brake.py</code>, 23 test) đã chạy trên lời giải tham khảo bằng Python ≥ 3.10 chỉ thư viện chuẩn. Phần <strong>Nav2 Collision Monitor thật và đo độ trễ trên robot</strong> (bước 5–7) chưa được tác giả chạy thử; tham số/topic của <code>nav2_collision_monitor</code> là điểm xuất phát, <strong>xác minh theo bản</strong>. Đường dừng khẩn cấp phần mềm <strong>không thay thế</strong> E-stop phần cứng.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Cấu hình đa giác dừng/giảm tốc của <code>CollisionMonitor</code> dựa trên công thức quãng đường phanh vật lý (Mạch T1) và đo độ trễ toàn trình từ lúc vật cản xuất hiện đến lúc lệnh vận tốc về 0.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Tự cài logic của <strong>Collision Monitor</strong> (vùng đa giác dừng/giảm tốc/giới hạn/tiếp cận theo thời gian) và <strong>thiết kế vùng từ quãng dừng đo được</strong> thay vì đoán; chứng minh bằng mô phỏng phanh 1D rằng vùng dừng tính từ <code>s_stop = vτ + v²/(2d)</code> (với <code>τ</code> là tổng độ trễ của chuỗi) dừng kịp còn vùng bỏ qua độ trễ thì đâm; rồi tích hợp Collision Monitor vào Nav2 (đặt giữa controller và adapter), và <strong>đo độ trễ thực</strong> từ lúc vật cản xuất hiện đến lúc lệnh dừng ra tới bộ điều khiển động cơ.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; quyết định <code>d_max</code>, <code>τ</code>, hình vùng (Ackermann: hình quét theo góc lái; omni: vùng theo hướng chuyển động)</em></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>≥ 3.10, chỉ thư viện chuẩn</td>
+</tr>
+<tr>
+<td>Nav2</td>
+<td><em>ghim phiên bản; <code>nav2_collision_monitor</code> (chỉ cho bước 5–7)</em></td>
+</tr>
+<tr>
+<td>Đặc tính phanh</td>
+<td><em><code>d_max</code> (m/s²), <code>v_max</code>, độ trễ từng thành phần (đo ở LAB-03-02/09)</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Phần mã: Python. Phần Nav2: mô phỏng LAB-03-02; đo độ trễ thật cần robot hoặc HIL, logic analyzer/ghi thời gian tại bộ điều khiển động cơ nếu có (thiết bị độc lập), và <strong>E-stop phần cứng hoạt động</strong>.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span><span class="m">03</span>-nav2/implementations/lab-03-07<span class="w">      </span><span class="c1"># có sim_brake.py (cho sẵn), test_monitor.py (đặc tả); bạn viết monitor.py</span>
+python3<span class="w"> </span>test_monitor.py<span class="w"> </span>-v
+<span class="c1"># tham khảo SAU khi thử: ../reference/lab-03-07/monitor.py</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p><code>sim_brake.py</code> (cho sẵn): <code>simulate_brake(monitor, v0, wall_x, tau_sense, tau_act, decel, front, dt, T)</code> — robot đi thẳng với <code>v0</code> về một bức tường điểm; cảm biến thấy với độ trễ <code>tau_sense</code>, lệnh dừng có hiệu lực sau <code>tau_act</code> rồi giảm tốc <code>decel</code>; trả <code>{gap, collided, stop_time, trigger_time}</code> (<code>gap</code> âm = đã đâm). Với bước 5–7: <code>nav2_params.yaml</code> và bag mô phỏng, footprint thật.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Công thức.</strong> <code>stop_distance(v, tau, d) = |v|τ + v²/(2d)</code>; <code>latency_budget</code> cộng độ trễ thành phần. Kiểm bảng bài 3.8: <code>(0.5, 0.15, 0.5) → 0.325</code>; <code>(1.0, 0.15, 1.0) → 0.65</code>; <code>(1.5, 0.2, 1.0) → 1.425</code>; <code>(2.0, 0.2, 1.5) → 1.733</code>; ngân sách <code>100+10+20+5+20+80 = 235 ms</code> ⇒ <code>s(1 m/s, d=1) = 0.735 m</code>. Quan sát: quãng dừng tỉ lệ <code>v²</code>, nên gấp đôi tốc độ → gấp ~4 phần phanh.</p>
+<p><strong>Bước 2 — Hình học điểm–đa giác.</strong> <code>point_in_polygon</code>, <code>scan_to_points(ranges, angle_min, angle_inc, rmin, rmax)</code> (bỏ <code>inf/nan</code>, ngoài tầm), <code>design_zones(v_max, tau, d, front, rear, half_width, margin, slow_extra)</code> tạo vùng dừng và vùng giảm tốc trong khung <code>base_link</code> với mép trước <code>front + s_stop + margin</code>.</p>
+<p><strong>Bước 3 — Collision Monitor.</strong> <code>Polygon(name, points, action, min_points, slowdown_ratio, linear_limit, angular_limit, time_before_collision, simulation_time_step)</code> và <code>CollisionMonitor(polygons, source_timeout).process(cmd, sources, now)</code> → <code>(cmd_out, info)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Hành động</th>
+<th>Hiệu ứng khi ≥ <code>min_points</code> điểm trong vùng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stop</code></td>
+<td>lệnh = 0</td>
+</tr>
+<tr>
+<td><code>slowdown</code></td>
+<td>nhân lệnh với <code>slowdown_ratio</code></td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>cắt tốc độ dài/góc về giới hạn (giữ hướng)</td>
+</tr>
+<tr>
+<td><code>approach</code></td>
+<td>mô phỏng chuyển động tiến với lệnh hiện tại; thời gian tới va chạm <code>t_c</code>; nếu <code>t_c &lt; T</code> nhân lệnh với <code>t_c/T</code></td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc: <code>stop</code> thắng mọi hành động khác; nguồn dữ liệu quá hạn (<code>now − stamp &gt; source_timeout</code>) ⇒ <strong>dừng</strong> (fail-safe); nhiều nguồn được hợp lại. <code>collision_time(footprint, cmd, pts, horizon, step)</code> mô phỏng quét footprint theo <code>(vx, vy, wz)</code> (quay quét góc thân: test <code>test_turning_sweeps_corner</code>).</p>
+<p><strong>Bước 4 — Vòng kín trong mô phỏng phanh.</strong> Với <code>v ∈ {0.5, 1.0, 1.5}</code> m/s, <code>τ_sense = τ_act = 0.1</code>, <code>d = 1</code>: (a) vùng dừng từ <code>design_zones</code> với <code>τ = 0.2</code> → <code>gap ≈ margin</code>, không đâm; (b) vùng <strong>bỏ qua độ trễ</strong> (<code>τ = 0</code>) → đâm ở <code>v ≥ 1</code>; (c) tin sai <code>d</code> (đặt 1.5, thật 1.0) → đâm. Lập bảng <code>(v, s_stop dự đoán, gap đo)</code> và kết luận về lề an toàn.</p>
+<p><strong>Bước 5 — Tích hợp Nav2.</strong> Đặt Collision Monitor giữa controller và adapter (bài 3.8 mục 5): đổi remap <code>cmd_vel_smoothed → cmd_vel_in</code> của monitor, đầu ra <code>cmd_vel_out</code> tới adapter (xác minh tên topic theo bản). Khai báo <code>polygons</code>, <code>observation_sources</code> (scan/pointcloud), <code>source_timeout</code>, <code>transform_tolerance</code>, <code>stop_pub_timeout</code>. Vùng lấy từ bước 4 theo <code>v_max</code> thật của profile. Chạy kịch bản: robot chạy thẳng vào vật cản đứng yên ở <code>0.5 v_max, v_max</code>, ghi khoảng cách dừng và thời gian.</p>
+<p><strong>Bước 6 — Đo độ trễ thật.</strong> Chia chuỗi: cảm biến → driver → xử lý (<code>sensor_msgs</code>) → monitor → DDS → adapter → bộ điều khiển động cơ → cơ cấu chấp hành. Đo từng mắt xích bằng timestamp (header stamp vs thời điểm nhận) và dấu thời gian tại bộ điều khiển động cơ (đồng bộ đồng hồ hoặc tín hiệu ngoài). Lập ngân sách <code>τ</code> (mục tiêu <code>p99</code>, không chỉ trung vị) và so với giả định của vùng; nếu <code>τ</code> đo &gt; giả định ⇒ nới vùng hoặc giảm <code>v_max</code>.</p>
+<p><strong>Bước 7 — Đường dừng khẩn cấp phần mềm.</strong> Thiết kế <strong>độc lập</strong> với Nav2: một node watchdog giám sát (a) tuổi dữ liệu cảm biến, (b) sức khỏe Nav2 (heartbeat/trạng thái action), (c) kênh <code>/estop</code> nhận từ người vận hành; khi vi phạm ⇒ phát <code>0</code> tới adapter với ưu tiên cao nhất và chốt trạng thái <code>ESTOP</code> (bài 3.7, LAB-03-09). Kiểm: (i) giết <code>controller_server</code> khi robot đang chạy → watchdog adapter dừng sau <code>cmd_timeout</code>; (ii) ngắt <code>/scan</code> → monitor dừng sau <code>source_timeout</code>; (iii) gửi <code>/estop</code> → dừng và không tự chạy lại khi nhả. <strong>Ghi rõ</strong> đây là lớp mềm; phần cứng E-stop vẫn là lớp cuối.</p>
+<p><strong>Bước 8 — Báo cáo vùng từ số đo.</strong> Với mỗi <code>v_max</code> quan tâm: bảng <code>v → s_stop</code> (tính và đo), kích thước vùng stop/slow/approach, độ trễ p50/p99, lề, và điều kiện (mặt sàn, tải, pin) đã dùng khi đo.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li><code>python3 test_monitor.py</code> → <code>OK</code> (23 test).</li>
+<li>Vùng dừng tính từ quãng dừng và độ trễ đo, kèm bằng chứng mô phỏng (đúng không đâm; thiếu τ thì đâm).</li>
+<li>Độ trễ chuỗi có ngân sách đo được; đường dừng mềm hoạt động trong 3 kiểu lỗi.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test lõi</td>
+<td><code>python3 test_monitor.py</code></td>
+<td>23/23</td>
+<td></td>
+</tr>
+<tr>
+<td>Bảng <code>s_stop</code> khớp bài 3.8</td>
+<td>Bước 1</td>
+<td>4 giá trị ±0.001</td>
+<td></td>
+</tr>
+<tr>
+<td>Vùng từ công thức: không va chạm</td>
+<td>Bước 4</td>
+<td>3/3 tốc độ, <code>gap ≈ margin</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Vùng bỏ qua trễ: đâm (đối chứng)</td>
+<td>Bước 4</td>
+<td>tái hiện được ở <code>v ≥ 1</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Dừng khi nguồn quá hạn</td>
+<td>Test + bước 7</td>
+<td>dừng ≤ <code>source_timeout</code> + 1 chu kỳ</td>
+<td></td>
+</tr>
+<tr>
+<td>Khoảng dừng thật so với dự đoán</td>
+<td>Bước 5–6</td>
+<td>sai lệch &lt; 20 % hoặc giải thích</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ trễ chuỗi p99</td>
+<td>Bước 6</td>
+<td>báo cáo từng mắt xích</td>
+<td></td>
+</tr>
+<tr>
+<td>3 kiểu lỗi dẫn tới dừng</td>
+<td>Bước 7</td>
+<td>3/3</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot dừng giữa đường vô cớ</td>
+<td>Vùng dừng quá lớn/chạm tường bên; điểm nhiễu</td>
+<td>Tăng <code>min_points</code>; thu hẹp bề ngang; lọc điểm thân</td>
+</tr>
+<tr>
+<td>Đâm dù có monitor</td>
+<td>Bỏ qua <code>τ</code>; tin <code>d_max</code> sai; nguồn trễ</td>
+<td>Dùng <code>s_stop</code> với <code>τ</code> đo; đo <code>d_max</code> thật</td>
+</tr>
+<tr>
+<td>Không dừng khi cảm biến chết</td>
+<td>Không có <code>source_timeout</code></td>
+<td>Đặt timeout; kiểm test nguồn quá hạn</td>
+</tr>
+<tr>
+<td><code>approach</code> giật</td>
+<td><code>T</code> lớn, bước mô phỏng thô</td>
+<td>Giảm <code>simulation_time_step</code>; làm mượt</td>
+</tr>
+<tr>
+<td>Khung sai</td>
+<td>Điểm theo khung cảm biến, vùng theo <code>base_link</code></td>
+<td>Biến đổi TF; đặt <code>transform_tolerance</code></td>
+</tr>
+<tr>
+<td>Monitor đặt nhầm chỗ (trước controller)</td>
+<td>Sơ đồ remap sai</td>
+<td>Giữa controller/smoother và adapter</td>
+</tr>
+<tr>
+<td>E-stop mềm chạy lại sau nhả</td>
+<td>Không chốt trạng thái</td>
+<td>Chốt <code>ESTOP</code>, cần reset tường minh</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>monitor.py</code> qua test (23/23).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng <code>(v, s_stop, gap đo)</code> từ mô phỏng phanh và đối chứng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> YAML Collision Monitor cho profile, kèm vùng và lý do (bước 5, 8).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ngân sách độ trễ đo (bước 6) và kết luận lề.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả/mã đường dừng mềm và kết quả 3 kiểu lỗi (bước 7). Thuộc hoạt động T1 (vùng từ quãng dừng đo được).</li>
+</ul>
+
+</body>
+</html>

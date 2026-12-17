@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 3.2 — Costmap</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-32--costmap">Bài 3.2 — Costmap</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, dẫn xuất và tính 2 giờ, LAB-03-04 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 3.2 · <strong>Bài trước:</strong> <a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">1.8</a>, <a href="../../../02-lidar-visual-lio/export/lessons/2.2-anh-huong-cua-nen-tang-len-cam-bien.html">2.2</a>, <a href="3.1-kien-truc-nav2.html">3.1</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-03-04.html">LAB-03-04</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Planner và controller không làm việc trực tiếp trên bản đồ hay point cloud. Chúng làm việc trên <strong>costmap</strong>: một lưới 2D trong đó mỗi ô có chi phí 0–255 nói &quot;ô này tệ cỡ nào để robot đứng&quot;. Costmap là <strong>hợp đồng giữa nhận thức và điều hướng</strong>: chất lượng của nó quyết định robot có đi xuyên cửa hẹp được không, có cọ sát tường không, có &quot;thấy&quot; vật cản thấp hoặc treo cao không, và có phải xử lý hàng triệu ô mỗi chu kỳ không.</p>
+<p>Phần lớn sự cố điều hướng đúng là sự cố costmap: robot không qua cửa vì lạm phát (inflation) làm kín cửa; robot cứ đâm vào vật cản vì lớp quan sát không ghi nhận nó; ma trận ô &quot;ma&quot; không biến mất vì clearing sai; robot dừng vì footprint không khớp thực tế. Bài này giải thích <strong>cách costmap được dựng</strong>, các <strong>công thức</strong> (đặc biệt inflation), cách chọn <strong>footprint</strong>, và quy trình tinh chỉnh có đo đạc.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả các lớp costmap (static, obstacle, voxel, inflation, range, denoise) và thứ tự áp dụng (master grid).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dùng công thức inflation để tính chi phí theo khoảng cách và chọn <code>inflation_radius</code>, <code>cost_scaling_factor</code> từ yêu cầu hình học.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích marking và clearing (raytracing), <code>obstacle_max_range</code>, <code>raytrace_max_range</code>, và vì sao ô &quot;ma&quot; xuất hiện/biến mất.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn footprint đa giác hoặc bán kính; hiểu hệ quả của <code>inscribed</code> và <code>circumscribed</code> radius; footprint động.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt costmap cuộn (cục bộ) và toàn cục; chọn kích thước, độ phân giải, tần số.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dùng costmap filter (keepout, speed, binary) để áp đặt quy tắc vận hành.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ước lượng chi phí tính toán của costmap và biết cách giảm.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả cách viết một plugin costmap layer tùy chỉnh.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 1.8 (lưới chiếm dụng, log-odds, raytracing), bài 2.2 (vùng mù, tự lọc, chúc đầu), bài 3.1 (hai costmap nằm ở hai server; TF).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-costmap-là-gì-giá-trị-ô-và-quy-ước">4.1 Costmap là gì: giá trị ô và quy ước</h3>
+<p><code>nav2_costmap_2d</code> dùng <strong>một byte mỗi ô</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Giá trị</th>
+<th>Tên</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>FREE_SPACE</code></td>
+<td>Trống</td>
+</tr>
+<tr>
+<td>1 … 252</td>
+<td>chi phí thường</td>
+<td>Càng cao càng gần vật cản (do inflation)</td>
+</tr>
+<tr>
+<td>253</td>
+<td><code>INSCRIBED_INFLATED_OBSTACLE</code></td>
+<td>Tâm robot ở đây thì <strong>chắc chắn</strong> chạm vật cản (bất kể hướng)</td>
+</tr>
+<tr>
+<td>254</td>
+<td><code>LETHAL_OBSTACLE</code></td>
+<td>Ô bị vật cản chiếm</td>
+</tr>
+<tr>
+<td>255</td>
+<td><code>NO_INFORMATION</code></td>
+<td>Chưa biết</td>
+</tr>
+</tbody>
+</table>
+<p>Giá trị trên ô là chi phí cho <strong>tâm robot</strong> (hoặc điểm tham chiếu <code>base_link</code>), không phải cho cả thân robot. Footprint được tính vào qua inflation và kiểm tra va chạm của planner/controller. Nghĩa là: <em>costmap đã &quot;co&quot; robot về một điểm</em>, bằng cách phình vật cản ra một lượng bằng kích thước robot.</p>
+<h3 id="42-các-lớp-và-master-grid">4.2 Các lớp và master grid</h3>
+<p>Costmap là <strong>chồng các lớp</strong> (layer) được vẽ lần lượt vào một <strong>master grid</strong>, theo thứ tự khai báo <code>plugins</code>:</p>
+<pre><code> plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+   static_layer   ← bản đồ tĩnh từ /map         (chỉ toàn cục thường dùng)
+   obstacle_layer ← LaserScan / PointCloud2      (đánh dấu LETHAL, xóa bằng raytrace)
+   voxel_layer    ← như trên nhưng 3D (cột voxel)
+   range_layer    ← cảm biến Range (sonar/ToF)
+   denoise_layer  ← (bản mới) loại điểm lẻ do nhiễu
+   inflation_layer← phình vật cản thành chi phí giảm dần        (LUÔN ở cuối)
+</code></pre>
+<p>Thứ tự là có nghĩa: <code>inflation_layer</code> đọc các ô LETHAL đã có để phình ra, nên đặt nó sau cùng. Quy tắc gộp của master grid thường là lấy <strong>giá trị lớn hơn</strong> (chi phí cao thắng), riêng <code>static_layer</code> có tùy chọn <code>track_unknown_space</code> và <code>lethal_cost_threshold</code>.</p>
+<ul>
+<li><strong>Static layer:</strong> lấy <code>OccupancyGrid</code> (ngưỡng <code>lethal_cost_threshold</code>; ô chưa biết xử lý theo <code>track_unknown_space</code>; <code>trinary_costmap</code> quyết định ánh xạ ba mức hay liên tục). Bản đồ phát lặp (SLAM) cập nhật được (<code>subscribe_to_updates</code>).</li>
+<li><strong>Obstacle layer:</strong> mỗi nguồn quan sát (<code>observation_sources</code>) có <code>topic</code>, <code>data_type</code>, <code>marking</code>, <code>clearing</code>, <code>obstacle_max_range</code>, <code>raytrace_max_range</code>, <code>min_obstacle_height</code>, <code>max_obstacle_height</code>, <code>inf_is_valid</code>, <code>expected_update_rate</code>.</li>
+<li><strong>Voxel layer:</strong> như obstacle layer nhưng lưu <strong>cột voxel</strong> (<code>z_resolution</code>, <code>z_voxels</code>, <code>mark_threshold</code>) để marking/clearing theo chiều cao: thấy vật treo và vật thấp, &quot;dưới gầm&quot; đều xử lý đúng.</li>
+<li><strong>Inflation layer:</strong> phình theo công thức mục 4.3.</li>
+</ul>
+<h3 id="43-công-thức-inflation">4.3 Công thức inflation</h3>
+<p>Với khoảng cách <code>d</code> (mét) từ tâm ô tới vật cản gần nhất, <code>r_ins</code> là <strong>bán kính nội tiếp</strong> của footprint (khoảng cách từ tâm đến cạnh gần nhất), và <code>r_infl</code> là <code>inflation_radius</code>:</p>
+<pre><code> cost(d) = 254                                      nếu d = 0 (ô vật cản)
+         = 253                                      nếu 0 &lt; d ≤ r_ins
+         = 252 · exp(−k · (d − r_ins))             nếu r_ins &lt; d ≤ r_infl      (k = cost_scaling_factor)
+         = 0                                        nếu d &gt; r_infl
+</code></pre>
+<p>(Giá trị 252 = <code>INSCRIBED − 1</code>; bản triển khai làm tròn xuống và dùng bảng tra theo khoảng cách ô, nhưng hình dạng như trên. Xác minh bằng mã <code>inflation_layer.cpp</code> của bản bạn.)</p>
+<p><strong>Ví dụ số</strong> (<code>r_ins = 0.30 m</code>, <code>k = 3</code>): chi phí tại <code>d = 0.5, 0.8, 1.1, 1.5 m</code> là <strong>138, 56, 23, 7</strong>. Với <code>k = 10</code> các giá trị là <strong>34, 1.7, 0.1, 0</strong>. <code>k</code> lớn ⇒ chi phí rơi nhanh, robot được phép đi sát tường; <code>k</code> nhỏ ⇒ chi phí lan rộng, robot tránh xa tường và khó qua chỗ hẹp.</p>
+<p>Ba hệ quả thiết kế:</p>
+<ol>
+<li><strong>Điểm cụt.</strong> Chi phí rớt từ <code>252·exp(−k(r_infl − r_ins))</code> về 0 ngay tại <code>r_infl</code>. Với <code>k = 3</code>, <code>r_ins = 0.3</code>, <code>r_infl = 0.55</code> thì tại biên chi phí còn 119 rồi tụt về 0: tạo &quot;vách&quot; chi phí, gây dao động controller và đường đi ôm sát biên. Chọn <code>r_infl</code> sao cho chi phí tại biên đủ nhỏ: <code>r_infl ≥ r_ins + ln(252)/k ≈ r_ins + 5.5/k</code> (cho <code>k = 3</code>: ≥ <code>0.3 + 1.84 = 2.1 m</code>; cho <code>k = 10</code>: ≥ <code>0.85 m</code>).</li>
+<li><strong>Qua cửa.</strong> Cửa rộng <code>W</code> (trống). Tâm robot ở giữa cách mỗi cạnh <code>W/2</code>. Để cửa <strong>không bị chặn cứng</strong> cần <code>W/2 &gt; r_ins</code> (không rơi vào 253). Để cửa không có chi phí cao ở giữa cần <code>W/2</code> gần bằng hoặc vượt <code>r_infl</code>. Ví dụ cửa 0.9 m, <code>r_ins = 0.30</code>: <code>W/2 = 0.45</code> ⇒ chi phí ở giữa <code>252·exp(−3·0.15) = 160</code> với <code>k = 3</code> (cao, planner có thể né nếu có lối khác), nhưng chỉ 56 với <code>k = 10</code>. Nếu robot không qua được cửa dù đủ rộng: kiểm tra <code>r_ins</code>, độ phân giải (cửa chiếm bao nhiêu ô), và <code>k</code>.</li>
+<li><strong>Cân bằng với planner.</strong> Chi phí lan quá xa khiến planner đi vòng dài; quá hẹp khiến đường sát vật cản. Kết quả đo được (LAB-03-04): khoảng cách tối thiểu đến vật cản dọc quỹ đạo và độ dài đường đi.</li>
+</ol>
+<h3 id="44-footprint-bán-kính-hay-đa-giác">4.4 Footprint: bán kính hay đa giác</h3>
+<p>Hai cách khai báo (không dùng cùng lúc):</p>
+<ul>
+<li><code>robot_radius: 0.3</code>: tròn. Đơn giản, bảo thủ cho robot dài hơn rộng; <strong>lãng phí không gian</strong> (robot dài 0.8 × rộng 0.4 mà dùng bán kính 0.45 sẽ không qua cửa 0.9 m).</li>
+<li><code>footprint: &quot;[[0.4, 0.2], [0.4, -0.2], [-0.4, -0.2], [-0.4, 0.2]]&quot;</code>: đa giác trong khung <code>base_link</code>.</li>
+</ul>
+<p>Hai bán kính suy ra từ footprint:</p>
+<pre><code> r_ins  (inscribed)       = khoảng cách nhỏ nhất từ tâm đến một cạnh        (chắc chắn chạm nếu tâm ≤ r_ins khỏi vật cản)
+ r_circ (circumscribed)   = khoảng cách lớn nhất từ tâm đến một đỉnh        (chắc chắn không chạm nếu tâm &gt; r_circ khỏi vật cản)
+</code></pre>
+<p>Giữa <code>r_ins</code> và <code>r_circ</code>, va chạm phụ thuộc <strong>hướng</strong> robot. Hệ quả thực tế:</p>
+<ul>
+<li>Planner dùng kiểm tra điểm hoặc bán kính (NavFn, Smac 2D) chỉ xem <strong>chi phí tại tâm</strong>; footprint chỉ ảnh hưởng qua inflation theo <code>r_ins</code>. Robot hình chữ nhật dài có thể vẫn chạm góc khi quay.</li>
+<li>Planner/controller có <strong>kiểm tra va chạm theo footprint</strong> (Smac Hybrid-A*, State Lattice, MPPI, các critic của DWB) dùng đa giác với hướng thật và chính xác hơn. Khi dùng đa giác, <code>r_ins</code> nhỏ ⇒ vật cản được phình ít hơn nhưng phần kiểm tra theo footprint bù lại.</li>
+<li><strong>Robot tròn</strong> (P-DD điển hình): <code>r_ins = r_circ</code>, mọi thứ đơn giản; quay tại chỗ không đổi vùng chiếm.</li>
+<li><strong>Robot dài</strong> (P-AK, P-LG): <code>r_circ ≫ r_ins</code>; quay tại chỗ (nếu có) quét một hình tròn bán kính <code>r_circ</code> nên phải kiểm tra không gian để quay.</li>
+<li><strong>Footprint động:</strong> footprint đổi theo trạng thái (kéo rơ-moóc, tay máy giơ ra, bàn đạp xe). Nav2 hỗ trợ cập nhật footprint qua topic (xác minh bản bạn); đổi footprint phải kéo theo chi phí inflation. Nếu không, hãy dùng footprint bảo thủ nhất.</li>
+<li><strong>Padding:</strong> <code>footprint_padding</code> thêm lề. Dùng để tính sai số định vị và độ trễ (bài 2.2: lề tự lọc), không để &quot;che&quot; footprint sai.</li>
+</ul>
+<p><strong>Bài tập đo:</strong> đo footprint thật bằng thước, ghi <code>r_ins</code>, <code>r_circ</code>, chiều dài/rộng, vị trí <code>base_link</code> so với tâm hình học. Nhiều lỗi &quot;đâm vào góc&quot; chỉ vì <code>base_link</code> không ở tâm mà footprint khai ở tâm.</p>
+<h3 id="45-marking-clearing-và-raytracing">4.5 Marking, clearing và raytracing</h3>
+<p>Mỗi quan sát từ cảm biến được xử lý hai cách:</p>
+<ul>
+<li><strong>Marking:</strong> điểm trong khoảng <code>obstacle_max_range</code> (và trong dải độ cao) đánh dấu ô LETHAL.</li>
+<li><strong>Clearing:</strong> raytrace từ cảm biến đến điểm (tới <code>raytrace_max_range</code>); ô nằm trên tia được đặt về FREE (nếu tia đi xuyên qua).</li>
+</ul>
+<pre><code> cảm biến ─────────────────► điểm đo
+            ô trên tia: clear      ô điểm: mark LETHAL
+</code></pre>
+<p>Nguyên nhân kinh điển của sự cố:</p>
+<table>
+<thead>
+<tr>
+<th>Sự cố</th>
+<th>Nguyên nhân</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ô &quot;ma&quot; không biến mất</td>
+<td>Không có tia nào đi qua để clear (vật đã đi khỏi nhưng cảm biến không còn nhìn thấy vùng đó); <code>clearing: false</code>; tia vượt <code>raytrace_max_range</code>; <code>inf_is_valid: false</code> làm mất tia &quot;không có gì ở đây&quot;</td>
+</tr>
+<tr>
+<td>Vật cản mất đột ngột</td>
+<td><code>obstacle_max_range</code> lớn hơn tầm thực; clearing do nguồn khác xóa; <code>expected_update_rate</code> làm xóa dữ liệu cũ</td>
+</tr>
+<tr>
+<td>Vật cản treo/thấp bị bỏ sót</td>
+<td>Lớp 2D không thấy; dùng voxel layer hoặc cảm biến 3D (bài 5.3)</td>
+</tr>
+<tr>
+<td>Robot thấy &quot;tường ma&quot; khi chúc đầu</td>
+<td>LiDAR 2D chúc xuống thấy sàn (bài 2.2, LAB-02-07)</td>
+</tr>
+<tr>
+<td>Robot thấy chính nó</td>
+<td>Self-filter thiếu; marking trong footprint</td>
+</tr>
+</tbody>
+</table>
+<p><code>obstacle_max_range</code> nên <strong>nhỏ hơn hoặc bằng</strong> tầm tin cậy của cảm biến và đủ lớn cho quãng dừng (bài 3.8). <code>raytrace_max_range</code> thường lớn hơn để xóa ô xa. Với voxel layer, <code>mark_threshold</code> (số voxel lethal trong cột trước khi đánh dấu) lọc nhiễu nhưng làm vật mỏng bị bỏ.</p>
+<h3 id="46-costmap-cục-bộ-và-toàn-cục">4.6 Costmap cục bộ và toàn cục</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Toàn cục</strong> (Planner Server)</th>
+<th><strong>Cục bộ</strong> (Controller Server)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>global_frame</code></td>
+<td><code>map</code></td>
+<td><code>odom</code></td>
+</tr>
+<tr>
+<td>Kích thước</td>
+<td>Toàn bản đồ (hoặc theo vùng)</td>
+<td>Cửa sổ cuộn quanh robot (<code>rolling_window: true</code>, <code>width</code>, <code>height</code>)</td>
+</tr>
+<tr>
+<td>Lớp điển hình</td>
+<td>static + obstacle (+ voxel) + inflation</td>
+<td>obstacle/voxel + inflation (static thường không)</td>
+</tr>
+<tr>
+<td>Tần số cập nhật</td>
+<td>Thấp (1 Hz)</td>
+<td>Cao (5–10 Hz)</td>
+</tr>
+<tr>
+<td>Dùng cho</td>
+<td>Lập kế hoạch toàn cục</td>
+<td>Tránh vật cản và bám đường</td>
+</tr>
+<tr>
+<td><code>resolution</code></td>
+<td>0.05 m thường</td>
+<td>0.05 m thường (có thể thô hơn)</td>
+</tr>
+</tbody>
+</table>
+<p>Chi phí tính toán xấp xỉ tỉ lệ số ô và tần số. Cửa sổ cục bộ 5 × 5 m ở 0.05 m có 10 000 ô; bản đồ toàn cục 100 × 100 m cùng độ phân giải có 4 triệu ô: nếu cập nhật và xuất bản toàn bộ ở tần số cao sẽ tốn CPU và băng thông. Giảm bằng độ phân giải thô hơn, tần số thấp hơn, <code>always_send_full_costmap: false</code> (cập nhật tăng dần), cắt bản đồ toàn cục theo vùng làm việc.</p>
+<p>Hai tham số thường nhầm:</p>
+<ul>
+<li><code>update_frequency</code>: tần số <strong>cập nhật nội dung</strong> costmap.</li>
+<li><code>publish_frequency</code>: tần số <strong>xuất bản</strong> (để hiển thị/nhận bởi node khác). Với controller, đọc costmap trực tiếp trong bộ nhớ, không qua topic; xuất bản chỉ cho RViz.</li>
+</ul>
+<p>Cửa sổ cục bộ phải đủ lớn: controller cần &quot;thấy&quot; xa hơn quãng dừng cộng lookahead. Với <code>v = 1 m/s</code>, quãng dừng 0.65 m (bài 3.8) và lookahead 1 m, cửa sổ nửa chiều rộng ≥ 2 m (tức 4 × 4 m) là tối thiểu.</p>
+<h3 id="47-costmap-filter">4.7 Costmap filter</h3>
+<p>Costmap filter dùng một <strong>bản đồ mặt nạ</strong> riêng (với <code>filter_info</code> và <code>mask</code>), áp đặt quy tắc vận hành mà không sửa bản đồ gốc:</p>
+<table>
+<thead>
+<tr>
+<th>Filter</th>
+<th>Tác dụng</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Keepout</strong></td>
+<td>Vùng cấm (chi phí lethal)</td>
+<td>Cầu thang, khu cấm vào, mép vách đá</td>
+</tr>
+<tr>
+<td><strong>Speed</strong></td>
+<td>Giới hạn tốc độ theo vùng (theo % hoặc m/s)</td>
+<td>Hành lang người đi bộ, góc khuất</td>
+</tr>
+<tr>
+<td><strong>Binary</strong></td>
+<td>Phát tín hiệu bật/tắt khi robot vào vùng</td>
+<td>Bật còi, bật cảnh báo, tắt cảm biến</td>
+</tr>
+</tbody>
+</table>
+<p>Chúng cần: ảnh mặt nạ, <code>CostmapFilterInfo</code> publisher (Map Server dạng filter), lớp filter trong <code>plugins</code>/<code>filters</code> của costmap và (cho speed) <code>speed_limit_topic</code> nối tới controller/velocity smoother. Keepout là cách <strong>sạch</strong> để cấm vùng so với vẽ vật cản giả lên bản đồ.</p>
+<h3 id="48-viết-plugin-costmap-layer-tóm-tắt">4.8 Viết plugin costmap layer (tóm tắt)</h3>
+<p>Một lớp tùy chỉnh kế thừa <code>nav2_costmap_2d::Layer</code> và phải cài đặt các hàm vòng đời và cập nhật:</p>
+<table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onInitialize()</code></td>
+<td>Khai báo tham số, đăng ký subscriber</td>
+</tr>
+<tr>
+<td><code>updateBounds(robot_x, robot_y, robot_yaw, &amp;min_x, &amp;min_y, &amp;max_x, &amp;max_y)</code></td>
+<td>Báo vùng (hộp bao) cần cập nhật; chỉ cập nhật phần thay đổi</td>
+</tr>
+<tr>
+<td><code>updateCosts(master_grid, min_i, min_j, max_i, max_j)</code></td>
+<td>Ghi chi phí vào master grid trong hộp bao</td>
+</tr>
+<tr>
+<td><code>reset()</code>, <code>activate()</code>, <code>deactivate()</code>, <code>onFootprintChanged()</code></td>
+<td>Vòng đời và phản ứng với footprint đổi</td>
+</tr>
+</tbody>
+</table>
+<p>Xuất plugin bằng <code>pluginlib</code> (file XML mô tả). Chọn giữa lớp tùy chỉnh và các lựa chọn nhẹ hơn: nếu chỉ cần vùng cấm hoặc giới hạn tốc độ, dùng costmap filter; nếu chỉ cần nguồn quan sát mới, thường chỉ cần một topic <code>PointCloud2</code>/<code>LaserScan</code> cho obstacle/voxel layer. Viết layer khi cần logic không có sẵn (ví dụ chi phí theo độ dốc/địa hình, bài 5.2–5.4).</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> /map ──► static_layer ─┐
+ /scan ─► obstacle_layer ┼─► master grid ──► inflation_layer ──► costmap TOÀN CỤC (/global_costmap/costmap, _raw, _updates)
+ /points► voxel_layer ───┘          (planner_server: global_frame=map)
+
+ /scan ─► obstacle/voxel_layer ──► inflation_layer ──► costmap CỤC BỘ (/local_costmap/costmap) (controller_server: global_frame=odom, rolling)
+ mặt nạ ─► costmap filter (keepout/speed/binary) ─────────► chi phí cấm / giới hạn tốc độ / tín hiệu
+ TF: sensor_frame → base_link → odom → map          footprint (tĩnh hoặc /footprint động)
+</code></pre>
+<p>Công cụ quan sát: RViz <code>Map</code> display cho <code>/global_costmap/costmap</code> và <code>/local_costmap/costmap</code> (chọn &quot;costmap&quot; color scheme); <code>ros2 topic hz</code>; dịch vụ xóa costmap (<code>/global_costmap/clear_entirely_global_costmap</code>, tên thay đổi theo bản). Quan sát cùng một lúc chi phí, footprint và point cloud thô để phân biệt lỗi cảm biến với lỗi costmap.</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cost(d) = 252 e^{−k(d − r_ins)}</code> với <code>r_ins &lt; d ≤ r_infl</code></td>
+<td>Hình dạng inflation</td>
+<td><code>r_infl</code> quá nhỏ gây &quot;vách&quot;; làm tròn theo ô khi độ phân giải thô</td>
+</tr>
+<tr>
+<td>Chi phí tại tâm đại diện cho robot</td>
+<td>Đơn giản hóa kiểm tra</td>
+<td>Robot dài/hẹp: góc chạm dù tâm ổn</td>
+</tr>
+<tr>
+<td><code>r_ins ≤ footprint ≤ r_circ</code></td>
+<td>Hai bán kính biên</td>
+<td><code>base_link</code> lệch khỏi tâm hình học</td>
+</tr>
+<tr>
+<td>Mỗi tia raytrace xóa ô trống đúng</td>
+<td>Không còn ô ma</td>
+<td>Cảm biến không nhìn thấy vùng; <code>inf_is_valid: false</code></td>
+</tr>
+<tr>
+<td>Chi phí mỗi ô độc lập</td>
+<td>Master grid</td>
+<td>Vật động/di chuyển cần theo dõi (bài 5.1)</td>
+</tr>
+<tr>
+<td>Cửa sổ cục bộ ≥ quãng dừng + lookahead</td>
+<td>Controller thấy đủ xa</td>
+<td>Cửa sổ nhỏ quá khi tốc độ cao</td>
+</tr>
+<tr>
+<td>Tần số cập nhật ≥ tốc độ thay đổi môi trường</td>
+<td>Costmap không &quot;cũ&quot;</td>
+<td>CPU nghẽn; cảm biến chậm</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Thường tròn hoặc gần tròn: <code>robot_radius</code> đủ. Quay tại chỗ nên <code>r_circ</code> là bán kính quét; dùng đa giác nếu robot dài.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Footprint chữ nhật, quay tại chỗ <strong>quét</strong> <code>r_circ</code>; vì trượt, sai số vị trí lớn hơn: tăng <code>footprint_padding</code> hoặc lề inflation; xem xét phạt chi phí cho quay (bài 3.3).</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Footprint dài; <strong>kiểm tra va chạm theo footprint</strong> là bắt buộc (planner Hybrid-A*/MPPI); góc trước-sau khác nhau quanh quĩ đạo cong. Đặt <code>base_link</code> ở trục sau theo quy ước lái và khai footprint theo đó.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Robot vuông hoặc tròn; di chuyển ngang nên vùng quét nhỏ hơn quay; footprint đối xứng thường đủ.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Footprint đổi theo dáng đi và tư thế thân; chi phí địa hình (bài 5.2); LiDAR bị chúc/rung khi chạy (bài 2.2) nên lọc sàn trước khi vào obstacle layer; cân nhắc footprint động hoặc bảo thủ.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú:</p>
+<ul>
+<li><code>nav2_costmap_2d/</code>: <code>costmap_2d_ros.cpp</code>, <code>layered_costmap.cpp</code> (<code>updateMap</code>), <code>plugins/static_layer.cpp</code>, <code>obstacle_layer.cpp</code>, <code>voxel_layer.cpp</code>, <code>inflation_layer.cpp</code> (<code>computeCost</code>, <code>computeCaches</code>, <code>computeCostsOnWindow</code>), <code>costmap_filters/</code> (keepout, speed, binary), <code>footprint.cpp</code>, <code>observation_buffer.cpp</code>.</li>
+<li>Tìm: cách bảng chi phí inflation được dựng theo khoảng cách ô; cách <code>updateBounds</code> giới hạn vùng cập nhật; nơi raytrace thực hiện (<code>raytraceFreespace</code>).</li>
+<li>Tài liệu: Nav2 Configuration Guide (Costmap 2D), Costmap Filters tutorial, &quot;Writing a New Costmap2D Plugin&quot;.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot không qua cửa đủ rộng</td>
+<td><code>r_ins</code> quá lớn; <code>k</code> nhỏ; độ phân giải thô; footprint lệch</td>
+<td>Vẽ chi phí quanh cửa; tính <code>W/2</code> so với <code>r_ins</code> và <code>r_infl</code></td>
+</tr>
+<tr>
+<td>Robot chạy sát tường</td>
+<td><code>k</code> lớn hoặc <code>r_infl</code> nhỏ; controller không phạt chi phí</td>
+<td>Đồ thị chi phí theo d; critic/tham số cost của controller</td>
+</tr>
+<tr>
+<td>Robot dao động trước vật cản</td>
+<td>&quot;Vách&quot; chi phí tại <code>r_infl</code></td>
+<td>Tăng <code>r_infl</code> tới <code>r_ins + 5.5/k</code></td>
+</tr>
+<tr>
+<td>Ô ma không biến mất</td>
+<td>Thiếu clearing; <code>inf_is_valid</code></td>
+<td>Quan sát tia; đặt <code>clearing: true</code>, <code>inf_is_valid: true</code>; kiểm tra tầm</td>
+</tr>
+<tr>
+<td>Vật cản biến mất ngay khi cảm biến quay đi</td>
+<td>Bộ đệm quan sát hết hạn (<code>observation_persistence</code>, <code>expected_update_rate</code>)</td>
+<td>Đọc tham số; bài 5.1</td>
+</tr>
+<tr>
+<td>Bỏ sót vật thấp/treo</td>
+<td>Chỉ 2D</td>
+<td>Voxel layer, cảm biến 3D</td>
+</tr>
+<tr>
+<td>Tường ma trên đồng bằng</td>
+<td>LiDAR chúc, thấy sàn</td>
+<td>LAB-02-07; lọc sàn</td>
+</tr>
+<tr>
+<td>Costmap trễ, CPU cao</td>
+<td>Bản đồ lớn, tần số cao, xuất bản đầy đủ</td>
+<td>Đo CPU (T2); giảm độ phân giải/tần số</td>
+</tr>
+<tr>
+<td>Costmap cục bộ dịch/nhảy</td>
+<td>TF <code>odom</code> nhảy; cửa sổ cuộn lấy khung sai</td>
+<td><code>global_frame</code> đúng là <code>odom</code>; kiểm tra TF liên tục</td>
+</tr>
+<tr>
+<td>Va chạm góc dù costmap &quot;sạch&quot;</td>
+<td>Planner/controller chỉ kiểm tra tâm; footprint sai</td>
+<td>Dùng planner/controller có kiểm tra footprint; đo footprint thật</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Costmap là lưới chi phí 0–255 dựng từ các lớp (static, obstacle/voxel, inflation, filter) vào master grid; chi phí là cho tâm robot nên vật cản được phình theo <code>r_ins</code> rồi giảm theo hàm mũ <code>252·e^{−k(d−r_ins)}</code> đến <code>r_infl</code>. Chọn <code>r_infl ≥ r_ins + 5.5/k</code> để tránh vách chi phí; qua cửa cần <code>W/2 &gt; r_ins</code> và chi phí giữa cửa chấp nhận được. Footprint phải đo thật và khai đúng khung; robot dài cần kiểm tra va chạm theo đa giác. Marking/clearing và tầm raytrace quyết định ô ma. Costmap toàn cục (<code>map</code>) và cục bộ (<code>odom</code>, cuộn) có tần số và kích thước khác nhau; chi phí tỉ lệ số ô. Costmap filter là cách sạch để cấm vùng, giới hạn tốc độ hoặc phát tín hiệu.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Với <code>r_ins = 0.25 m</code>, <code>k = 5</code>, tính chi phí tại <code>d = 0.3, 0.5, 0.8 m</code>. Chọn <code>r_infl</code> hợp lý và giải thích.</li>
+<li>Cửa rộng 0.8 m, robot tròn bán kính 0.35 m. Robot có qua được không? Chi phí tại tâm cửa với <code>k = 3</code> là bao nhiêu? Bạn đổi tham số nào để robot dùng cửa đáng tin cậy và vì sao đó vẫn an toàn?</li>
+<li>Robot chữ nhật 0.9 × 0.5 m, <code>base_link</code> ở giữa. Tính <code>r_ins</code>, <code>r_circ</code>. Khi nào kiểm tra tâm thất bại và khi nào kiểm tra footprint cần thiết?</li>
+<li>Giải thích vì sao ô &quot;ma&quot; xuất hiện sau khi người đi qua và không biến mất. Đề xuất ba cách xử lý khác nhau và hệ quả của từng cách.</li>
+<li>Tính số ô và ước lượng chi phí khi costmap toàn cục 80 × 60 m ở 0.05 m và 0.1 m. Bạn sẽ giảm tải bằng cách nào?</li>
+<li>Vì sao <code>inflation_layer</code> phải ở cuối danh sách <code>plugins</code>? Điều gì xảy ra nếu nó đứng trước <code>obstacle_layer</code>?</li>
+<li>Thiết kế một keepout filter cho khu vực cầu thang: dữ liệu cần có, tham số cần đặt, và cách kiểm tra rằng planner và controller đều tôn trọng nó.</li>
+<li>Cửa sổ cục bộ cần tối thiểu bao nhiêu mét nếu <code>v_max = 1.5 m/s</code>, <code>a = 1.0 m/s²</code>, trễ 0.2 s, lookahead 1.0 m?</li>
+<li>Với profile của bạn, liệt kê ba nguồn quan sát cho obstacle layer, tầm marking/raytrace, và vùng mù (từ bài 2.2) mà costmap không thấy.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào ghi chú bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Lu, Hershberger, Smart — <em>Layered Costmaps for Context-Sensitive Navigation</em> (IROS 2014).</li>
+<li>Marder-Eppstein et al. — <em>The Office Marathon: Robust Navigation in an Indoor Office Environment</em> (ICRA 2010).</li>
+<li>Tài liệu Nav2: Costmap 2D configuration, Costmap Filters, Setting Up Keepout Zones, Setting Up Speed Filter, Writing a New Costmap2D Plugin.</li>
+<li>Hornung et al. — <em>OctoMap</em> (cho biểu diễn 3D thay thế).</li>
+</ul>
+
+</body>
+</html>

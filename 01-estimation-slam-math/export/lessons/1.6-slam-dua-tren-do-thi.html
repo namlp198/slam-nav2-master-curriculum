@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1.6 — SLAM dựa trên đồ thị</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-16--slam-dựa-trên-đồ-thị">Bài 1.6 — SLAM dựa trên đồ thị</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Thời lượng gợi ý:</strong> 7–9 giờ (đọc 2 giờ, dẫn xuất 2 giờ, LAB-01-05/06 3–5 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 1.6 · <strong>Bài trước:</strong> <a href="1.4-factor-graph-va-binh-phuong-toi-thieu-phi-tuyen.html">1.4</a>, <a href="1.3-uoc-luong-tren-manifold.html">1.3</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-01-05.html">LAB-01-05</a>, <a href="../labs/LAB-01-06.html">LAB-01-06</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Odometry và scan matching chỉ cho <strong>ràng buộc tương đối</strong> giữa các tư thế liên tiếp, nên sai số cộng dồn thành trôi (bài 1.1). Khi robot quay lại nơi đã đi, <strong>loop closure</strong> cung cấp ràng buộc giữa hai tư thế xa nhau theo thời gian nhưng gần nhau trong không gian; tối ưu đồ thị chia sai số đó cho cả quỹ đạo. Đó là <strong>pose graph SLAM</strong>: mỗi tư thế là một nút, mỗi ràng buộc tương đối là một cạnh, và tối ưu là bài toán bình phương tối thiểu trên manifold (bài 1.4).</p>
+<p>Nó mạnh nhưng có một điểm yếu chí mạng: <strong>một loop closure sai</strong> (hai nơi giống nhau bị ghép nhầm, perceptual aliasing) có thể kéo cả bản đồ biến dạng, và bình phương tối thiểu thông thường coi ràng buộc đó là sự thật. Bài này đặt pose graph SE(2)/SE(3) với đầy đủ residual và Jacobian, giải thích cách loop closure sửa trôi, và các kỹ thuật back end bền vững (robust kernel, switchable constraints, kiểm tra nhất quán theo cặp) để chống loop closure sai.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Xây pose graph SE(2) từ odometry và loop closure; viết residual và Jacobian của một cạnh.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích vì sao loop closure làm giảm sai số và sai số được phân phối thế nào (theo độ tin cậy của các cạnh).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chạy mô phỏng &quot;đi vuông có drift&quot; và định lượng cải thiện sau khi đóng vòng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả hậu quả của một loop closure sai và vì sao nó khó phát hiện chỉ từ residual.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dùng kiểm định χ² trên residual, hàm robust (Huber/Cauchy), switchable constraints, DCS và PCM (khái niệm) để giảm tác hại.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nêu cách sinh loop closure: nhận dạng địa điểm + kiểm tra hình học (scan matching).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn keyframe và làm thưa đồ thị để giữ chi phí hợp lý.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 1.3 (SE(2)/SE(3), <code>⊞/⊟</code>, Jacobian), 1.4 (Gauss–Newton/LM, robust, thưa), 0.4 (odometry và trôi).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học">4. Giải thích toán học</h2>
+<h3 id="41-pose-graph-se2">4.1 Pose graph SE(2)</h3>
+<p>Nút <code>X_i = (t_i, θ_i)</code>, <code>t_i ∈ ℝ²</code>. Cạnh <code>(i, j)</code> có phép đo tương đối <code>Z_ij = (t_z, θ_z)</code> (tư thế <code>j</code> trong frame <code>i</code>) và ma trận thông tin <code>Ω_ij</code> (3×3). Residual:</p>
+<pre><code>e_ij = ⎡ R_zᵀ ( R_iᵀ (t_j − t_i) − t_z ) ⎤          (dạng g2o EdgeSE2)
+       ⎣ wrap( θ_j − θ_i − θ_z )          ⎦
+
+hoặc, khái quát:   e_ij = Log( Z_ij⁻¹ · X_i⁻¹ · X_j )
+</code></pre>
+<p>Chi phí: <code>F(X) = Σ_{(i,j)} e_ijᵀ Ω_ij e_ij</code>, cực tiểu hóa bằng Gauss–Newton/LM với cập nhật trên manifold (<code>X ← X ⊞ δ</code>, bài 1.3 và 1.4). Jacobian của dạng g2o (đạo hàm theo tham số <code>(t, θ)</code> thô, <code>J = [[0, −1],[1, 0]]</code>):</p>
+<pre><code>∂e_t/∂t_i = −R_zᵀ R_iᵀ              ∂e_t/∂θ_i = −R_zᵀ J R_iᵀ (t_j − t_i)
+∂e_t/∂t_j =  R_zᵀ R_iᵀ              ∂e_t/∂θ_j =  0
+∂e_θ/∂t_i = 0,  ∂e_θ/∂t_j = 0      ∂e_θ/∂θ_i = −1,   ∂e_θ/∂θ_j = +1
+</code></pre>
+<p>Mỗi cạnh chỉ ảnh hưởng hai khối <code>(i, j)</code> của <code>H</code>: <code>H</code> thưa (bài 1.4). <strong>Neo</strong>: cố định <code>X₀</code> hoặc thêm tiên nghiệm, vì có 3 hướng không quan sát được (bài 1.1). Với <code>Ω</code> nên dùng covariance của scan matching/odometry thực (bài 0.4 mục 4.9), nếu không loop closure sẽ phân phối sai số sai chỗ (quá tin vào cạnh tệ).</p>
+<h3 id="42-loop-closure-sửa-trôi-như-thế-nào">4.2 Loop closure sửa trôi như thế nào</h3>
+<p><strong>Ví dụ số.</strong> Robot đi hình vuông cạnh 10 m, ở mỗi góc quay <code>90°</code> nhưng odometry đo <code>91°</code> (bias 1° mỗi lần quay). Quỹ đạo odometry sau 4 cạnh:</p>
+<pre><code>hướng cạnh: 0°, 91°, 182°, 273°      vị trí cuối ≈ (0.355, −0.337) m  (cách điểm xuất phát 0.49 m sau 40 m)
+hướng cuối sau góc quay thứ 4:          364° (sai 4° so với 360°)
+</code></pre>
+<p>Loop closure (khớp scan ở điểm cuối với scan ở điểm đầu) cho ràng buộc <code>X₄ ≈ X₀</code> với <code>σ</code> nhỏ. Tối ưu chia <code>0.49 m</code> và <code>4°</code> lên bốn cạnh odometry và bốn lần quay (nếu mọi <code>Ω</code> như nhau): mỗi góc quay được kéo về khoảng <code>90°</code>, sai số vị trí cuối còn cỡ độ chính xác của loop closure (vài cm). Hai điều rút ra: (1) sai số được <strong>chia</strong> theo <code>Ω</code>, cạnh được tin nhiều ít bị chỉnh hơn; (2) khi bất định hướng odometry (yaw) lớn hơn tịnh tiến (P-SS), tối ưu sửa chủ yếu <strong>hướng</strong>, và phần lớn cải thiện vị trí đến từ đó.</p>
+<p>Số liệu cần theo dõi: <em>ATE</em> trước/sau tối ưu so với ground truth (T3, LAB-01-06) và <strong>residual còn lại</strong> của từng cạnh.</p>
+<h3 id="43-tạo-loop-closure">4.3 Tạo loop closure</h3>
+<p>Một loop closure gồm hai bước:</p>
+<ol>
+<li><strong>Đề xuất</strong> (place recognition): tìm các nút ứng viên <code>j</code> gần nút hiện tại <code>i</code>, qua (a) khoảng cách hình học theo tư thế ước lượng (gần), (b) mô tả địa điểm (Scan Context, M2DP, bag-of-words, NetVLAD).</li>
+<li><strong>Xác minh hình học</strong>: scan matching (ICP/NDT/correlative, bài 1.7) giữa hai scan để tính <code>Z_ij</code> và kiểm tra chất lượng (điểm số, tỉ lệ điểm khớp, số điểm trùng, độ suy biến của <code>Hessian</code>).</li>
+</ol>
+<p>Cạnh được thêm khi vượt các ngưỡng. Ngưỡng quá thấp ⇒ loop closure sai; quá cao ⇒ bỏ lỡ. Với <code>slam_toolbox</code> các tham số liên quan là <code>loop_match_minimum_response_coarse/fine</code>, <code>loop_search_maximum_distance</code>, <code>loop_match_minimum_chain_size</code>.</p>
+<h3 id="44-loop-closure-sai-và-vì-sao-nguy-hiểm">4.4 Loop closure sai và vì sao nguy hiểm</h3>
+<p><strong>Perceptual aliasing</strong>: hai hành lang/nhà kho giống nhau cho scan giống nhau. Cạnh sai có <code>Ω</code> lớn (khớp rất tốt về hình học) nên bình phương tối thiểu <strong>tin nó</strong> và <strong>bẻ cong</strong> cả quỹ đạo để thỏa mãn nó, tạo bản đồ gấp/giao nhau. Điều khó chịu: bộ tối ưu sau đó có thể đạt chi phí thấp vì mọi cạnh khác bị biến dạng nhẹ để chấp nhận cạnh sai, nên <strong>residual của cạnh sai không nhất thiết lớn nhất</strong>; chỉ nhìn residual từng cạnh là không đủ.</p>
+<p>Công cụ phát hiện/chống chịu:</p>
+<table>
+<thead>
+<tr>
+<th>Kỹ thuật</th>
+<th>Ý tưởng</th>
+<th>Điểm mạnh</th>
+<th>Hạn chế</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kiểm định χ² cạnh</td>
+<td>Sau tối ưu, <code>d² = eᵀΩe</code> so với <code>χ²₃</code> (7.81 ở 95%)</td>
+<td>Đơn giản, hậu kiểm</td>
+<td>Cạnh sai kéo cả đồ thị, residual cạnh không lớn</td>
+</tr>
+<tr>
+<td><strong>Robust kernel</strong> (Huber, Cauchy)</td>
+<td>Giảm trọng số cạnh có residual lớn trong IRLS</td>
+<td>Dễ cài, có sẵn trong Ceres/GTSAM/g2o</td>
+<td>Cần khởi tạo tốt; không giúp với cụm cạnh sai nhất quán</td>
+</tr>
+<tr>
+<td><strong>Switchable constraints</strong></td>
+<td>Mỗi loop closure có biến công tắc <code>s ∈ [0, 1]</code>; phạt <code>s</code> lệch khỏi 1</td>
+<td>Tự học loại bỏ cạnh trong tối ưu</td>
+<td>Thêm biến, tinh chỉnh tiên nghiệm <code>s</code>, dễ tắt nhầm</td>
+</tr>
+<tr>
+<td><strong>Dynamic Covariance Scaling (DCS)</strong></td>
+<td>Co <code>Ω</code> của cạnh theo <code>s = min(1, 2Φ/(Φ + d²))</code> (không thêm biến)</td>
+<td>Rẻ, hiệu quả</td>
+<td>Một tham số <code>Φ</code></td>
+</tr>
+<tr>
+<td><strong>Pairwise Consistency (PCM)</strong></td>
+<td>Hai loop closure nhất quán nếu hợp thành với odometry cho đồng nhất trong ngưỡng χ²; chọn tập cạnh nhất quán lớn nhất (clique)</td>
+<td>Bắt được <strong>cụm cạnh sai nhất quán</strong>, chạy trước tối ưu</td>
+<td>Cần odometry đủ tốt giữa các cạnh</td>
+</tr>
+<tr>
+<td>Kiểm tra nhiều giả thuyết/nhận dạng nhiều bước</td>
+<td>Yêu cầu nhiều khớp liên tiếp cùng đúng</td>
+<td>Giảm báo sai</td>
+<td>Chậm hơn, bỏ lỡ một số</td>
+</tr>
+</tbody>
+</table>
+<p>Nguyên tắc thiết kế: <strong>cạnh sai có chi phí cao hơn cạnh bỏ sót</strong>. Chấp nhận bỏ sót một số loop closure để giữ bản đồ nhất quán; sau đó có thể tìm lại.</p>
+<p>PCM, khái niệm: với hai loop closure <code>a = (i→j)</code>, <code>b = (k→l)</code> và odometry <code>O_{jk}</code>, <code>O_{li}</code>, vòng khép kín <code>Z_a · O_jk · Z_b⁻¹... · O_li</code> phải xấp xỉ đồng nhất; nếu <code>‖Log(·)‖_Σ² &lt; χ²_{3, α}</code> thì <code>a, b</code> nhất quán (ghi một đồ thị nhất quán, rồi tìm clique cực đại).</p>
+<h3 id="45-keyframe-và-làm-thưa">4.5 Keyframe và làm thưa</h3>
+<p>Không thêm nút ở mỗi scan: chọn <strong>keyframe</strong> khi robot đi quá <code>Δd</code> (ví dụ 0.5 m) hoặc quay quá <code>Δθ</code> (ví dụ 0.2 rad) hoặc sau <code>Δt</code>. Giữ số nút trên mét quỹ đạo vừa phải; ở nơi robot đứng yên không thêm nút (tránh đồ thị đặc suy biến). Với đồ thị lớn: bỏ cạnh dư (độ đo thông tin), hợp nút (node reduction), hoặc chia submap (Cartographer). Các cạnh loop closure cũng nên <strong>thưa</strong>: một vài cạnh tốt tốt hơn nhiều cạnh yếu cùng chỗ (các cạnh này tương quan, <code>Ω</code> bị đếm đôi: bỏ qua thì quá tự tin).</p>
+<h3 id="46-từ-pose-graph-đến-bản-đồ">4.6 Từ pose graph đến bản đồ</h3>
+<p>Pose graph chỉ chứa <strong>tư thế</strong>; bản đồ dựng lại bằng cách <strong>chiếu lại</strong> các scan theo tư thế đã tối ưu (re-rendering): <code>map = ⋃ X_i* ⊕ scan_i</code>, hoặc cập nhật occupancy grid (bài 1.8). Vì thế: (a) sau mỗi tối ưu, bản đồ lưới có thể phải dựng lại; (b) <code>map → odom</code> thay đổi (bài 0.5); (c) tư thế cũ đã dùng cho điều hướng có thể &quot;nhảy&quot;, nên Nav2 phải chịu được <code>map → odom</code> không liên tục (dùng <code>odom</code> cho điều khiển, bài 0.5).</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
+<pre><code> scan_k ─► scan matching vs scan_{k−1} ─► cạnh odometry (Z_{k−1,k}, Ω)  ─┐
+ keyframe? ─► nút X_k                                                    │
+ scan_k ─► nhận dạng địa điểm ─► ứng viên j ─► xác minh (ICP/NDT) ─► cạnh loop closure (Z_kj, Ω) ─┤
+                                                                         ▼
+                                     back end: robust/switchable/PCM ─► tối ưu (LM, Cholesky thưa)
+                                                                         ▼
+                                     X* ─► dựng lại bản đồ ─► /map, TF map→odom
+
+ slam_toolbox: scan matching (correlative) + pose graph (Karto) + Ceres; loop closure theo cửa sổ rộng, "lifelong" mode giữ nhiều phiên.
+</code></pre>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>e_ij = Log(Z_ij⁻¹ X_i⁻¹ X_j)</code></td>
+<td>Residual cạnh tương đối</td>
+<td>Nhầm hướng <code>Z_ij</code> (i→j vs j→i); trộn trái/phải</td>
+</tr>
+<tr>
+<td><code>F = Σ eᵀΩe</code>, <code>Ω = Σ⁻¹</code></td>
+<td>Chi phí pose graph</td>
+<td><code>Ω</code> sai hoặc coi cạnh tương quan là độc lập</td>
+</tr>
+<tr>
+<td>3 (2D)/6 (3D) hướng null</td>
+<td>Cần neo</td>
+<td>Quên neo <code>X₀</code></td>
+</tr>
+<tr>
+<td><code>d² = eᵀΩe ~ χ²₃</code></td>
+<td>Kiểm định cạnh</td>
+<td>Cạnh sai kéo cả đồ thị, <code>d²</code> không lớn</td>
+</tr>
+<tr>
+<td>Loop closure đúng</td>
+<td>Sửa trôi</td>
+<td>Perceptual aliasing, môi trường lặp, vật động</td>
+</tr>
+<tr>
+<td>Giả định Gauss cho <code>Z_ij</code></td>
+<td>Quy về bình phương tối thiểu</td>
+<td>Scan matching bị suy biến/nhiều đỉnh (hành lang)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Pose graph 2D, odometry tốt; loop closure vừa phải giúp bản đồ kho/văn phòng.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Trôi yaw lớn ⇒ cần loop closure sớm và thường xuyên; <code>Ω</code> của odometry phải phản ánh yaw bất định cao, nếu không tối ưu sai chỗ.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Đường dài, ít loop closure, tốc độ cao ⇒ trôi nhiều; cân nhắc GNSS làm neo/hàng ràng buộc tuyệt đối (M04).</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Odometry ngang kém; scan matching đảm nhiệm cạnh ngang.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>SE(3) với dao động thân; yêu cầu tư thế IMU/LIO làm cạnh odometry (bài 1.5); cầu thang/dốc cần loop closure 3D (độ cao).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>slam_toolbox</strong>: <code>solver_plugins/ceres_solver.cpp</code> (tối ưu), <code>karto_sdk</code> <code>Mapper.cpp</code> (<code>TryCloseLoop</code>, ngưỡng loop closure), <code>serialize/deserialize</code> map.</li>
+<li><strong>Cartographer</strong>: <code>pose_graph_2d.cc</code> (<code>ComputeConstraintsForNode</code>, kiểm tra ràng buộc nhanh bằng nhánh cận), <code>constraint_builder_2d.cc</code>.</li>
+<li><strong>g2o</strong>: <code>examples/slam2d</code>, <code>EdgeSE2</code>, <code>RobustKernel</code>; <strong>GTSAM</strong>: <code>Pose2SLAMExample</code>, <code>BetweenFactor</code>, <code>RobustNoise</code>.</li>
+<li><strong>Switchable constraints / DCS</strong>: <code>vertigo</code> (g2o), <code>gtsam</code> (<code>noiseModel::mEstimator::DCS</code>); <strong>PCM</strong>: <code>kimera_rpgo</code>.</li>
+<li><strong>LIO-SAM</strong>, <strong>LeGO-LOAM</strong>: loop closure ICP bằng bán kính.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bản đồ &quot;gấp&quot; hoặc hai tường song song sau loop closure</td>
+<td>Loop closure sai (aliasing)</td>
+<td>So sánh quỹ đạo trước/sau; vẽ cạnh loop closure; tắt từng cạnh</td>
+</tr>
+<tr>
+<td>Tối ưu &quot;kéo&quot; cả bản đồ một vài mét</td>
+<td>Cạnh có <code>Ω</code> quá lớn</td>
+<td>Kiểm tra <code>Ω</code>; hạ độ tin hoặc dùng DCS</td>
+</tr>
+<tr>
+<td>Tối ưu không hội tụ</td>
+<td>Khởi tạo tệ; không neo; hạng thiếu</td>
+<td>Neo <code>X₀</code>; khởi tạo bằng odometry; LM</td>
+</tr>
+<tr>
+<td>Bỏ lỡ loop closure ở nơi đã đi</td>
+<td>Ngưỡng quá cao, odometry trôi nhiều khiến ứng viên ngoài bán kính</td>
+<td>Mở rộng bán kính tìm kiếm có kiểm soát; dùng place recognition</td>
+</tr>
+<tr>
+<td>Bản đồ nhảy khi đang điều hướng</td>
+<td><code>map → odom</code> nhảy do tối ưu</td>
+<td>Dùng <code>odom</code> cho controller; giới hạn tần số tối ưu; làm mượt TF</td>
+</tr>
+<tr>
+<td>Tối ưu chậm dần theo thời gian</td>
+<td>Số nút/cạnh tăng, fill-in</td>
+<td>Keyframe thưa, cửa sổ, submap</td>
+</tr>
+<tr>
+<td>Loop closure đúng nhưng bị loại</td>
+<td>Ngưỡng χ²/robust quá chặt khi odometry kém</td>
+<td>Hiệu chuẩn <code>Ω</code> odometry (bài 0.4)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Pose graph SLAM lưu tư thế là nút và ràng buộc tương đối là cạnh; loop closure là cạnh nối hai tư thế xa nhau về thời gian, và tối ưu bằng LM trên manifold chia sai số tích lũy cho cả quỹ đạo theo độ tin cậy từng cạnh. Điểm yếu là liên kết dữ liệu sai: một loop closure sai làm biến dạng bản đồ và khó nhận diện chỉ qua residual. Giảm tác hại bằng xác minh hình học nghiêm ngặt, robust kernel, switchable constraints/DCS, kiểm tra nhất quán theo cặp (PCM), và chấp nhận bỏ lỡ hơn là ghép sai. Bản đồ phải được dựng lại sau mỗi tối ưu, và <code>map → odom</code> có thể nhảy.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Dẫn xuất <code>e_ij</code> và hai Jacobian <code>∂e_t/∂t_i</code>, <code>∂e_θ/∂θ_j</code> của dạng g2o ở 4.1.</li>
+<li>Mô phỏng hình vuông 10 m với bias quay 1° mỗi góc (4.2): tính vị trí cuối bằng tay (hoặc code); sau đó viết pose graph và tối ưu với một loop closure <code>σ_t = 0.05 m</code>, <code>σ_θ = 0.5°</code>. Báo cáo vị trí và hướng sau tối ưu.</li>
+<li>Nếu <code>Ω</code> cho yaw của odometry nhỏ gấp 100 lần (rất bất định) so với tịnh tiến, sai số sau tối ưu được chia thế nào giữa hướng và vị trí? Vì sao P-SS cần điều này?</li>
+<li>Một loop closure sai có <code>d² = 5</code> sau tối ưu (dưới ngưỡng 7.81). Giải thích tại sao điều này xảy ra và đề xuất hai biện pháp để phát hiện.</li>
+<li>Viết chi phí Huber cho một cạnh và trọng số IRLS khi <code>d = 0.5, 2, 6</code> (với <code>k = 1</code>).</li>
+<li>Thiết kế quy tắc chọn keyframe cho robot 0.5 m/s, scan 10 Hz: khoảng cách, góc, thời gian. Đồ thị có bao nhiêu nút sau 10 phút?</li>
+<li>Vì sao tối ưu pose graph làm <code>map → odom</code> nhảy? Hậu quả với Nav2 và cách giảm nhẹ?</li>
+<li>So sánh DCS và switchable constraints về số biến, tham số và rủi ro tắt nhầm cạnh đúng.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>01-estimation-slam-math/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Grisetti, Kümmerle, Stachniss, Burgard — <em>A Tutorial on Graph-Based SLAM</em>.</li>
+<li>Sünderhauf &amp; Protzel — <em>Switchable Constraints for Robust Pose Graph SLAM</em>; Agarwal et al. — <em>Robust Map Optimization using Dynamic Covariance Scaling</em>.</li>
+<li>Mangelson et al. — <em>Pairwise Consistent Measurement Set Maximization for Robust Multi-robot Map Merging</em>.</li>
+<li>Hess et al. — <em>Real-Time Loop Closure in 2D LIDAR SLAM</em> (Cartographer); Macenski &amp; Jambrecic — <em>SLAM Toolbox</em>.</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1.7 — Scan matching</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-17--scan-matching">Bài 1.7 — Scan matching</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Thời lượng gợi ý:</strong> 7–9 giờ (đọc 2 giờ, dẫn xuất 2 giờ, LAB-01-04 3–5 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 1.7 · <strong>Bài trước:</strong> <a href="1.3-uoc-luong-tren-manifold.html">1.3</a>, <a href="1.4-factor-graph-va-binh-phuong-toi-thieu-phi-tuyen.html">1.4</a>, <a href="../../../00-foundations/export/lessons/0.1-dai-so-tuyen-tinh.html">0.1</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-01-04.html">LAB-01-04</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Scan matching ước lượng phép biến đổi cứng giữa hai tập điểm (hoặc giữa scan và bản đồ) mà <strong>không biết điểm nào tương ứng với điểm nào</strong>. Nó là front end của hầu hết SLAM LiDAR: cho ràng buộc tương đối giữa hai keyframe (bài 1.6), xác minh loop closure, và là phép đo trong bộ lọc (bài 1.2, IEKF của FAST-LIO).</p>
+<p>Hai khó khăn cốt lõi: (1) <strong>liên kết dữ liệu</strong> chưa biết, nên bài toán phi tuyến, nhiều cực trị cục bộ, cần khởi tạo tốt; (2) <strong>suy biến hình học</strong>, khi môi trường không đủ ràng buộc một hướng (hành lang thẳng, cánh đồng trống, đường hầm), kết quả trôi mà thuật toán vẫn báo hội tụ. Bài này dẫn xuất ICP (lời giải đóng Kabsch, point-to-plane), NDT, correlative scan matching, cấu trúc tìm lân cận, và cách phát hiện và xử lý suy biến bằng trị riêng của Hessian.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất lời giải đóng của căn chỉnh hai tập điểm có tương ứng (Kabsch/Umeyama, bằng SVD).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết vòng lặp ICP point-to-point và point-to-plane; dẫn xuất tuyến tính hóa point-to-plane.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả NDT và correlative scan matching; so sánh với ICP về miền hội tụ, chi phí và độ chính xác.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích vai trò của KD-tree, voxel hash, lọc ngoại lai, trọng số.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phát hiện suy biến bằng trị riêng của <code>AᵀA</code> và nêu ba cách xử lý.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ước lượng covariance của kết quả scan matching và biết giới hạn của nó.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Hiểu cách scan matching xuất hiện ở slam_toolbox (correlative), Cartographer (real-time CSM + Ceres), FAST-LIO (điểm–mặt phẳng trong IEKF).</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.1 (SVD, bình phương tối thiểu, trị riêng), 0.2 (SE(2)/SE(3)), 1.3 (Jacobian trên manifold), 1.4 (Gauss–Newton, robust).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học">4. Giải thích toán học</h2>
+<h3 id="41-căn-chỉnh-khi-đã-biết-tương-ứng-kabsch">4.1 Căn chỉnh khi đã biết tương ứng (Kabsch)</h3>
+<p>Cho <code>N</code> cặp điểm <code>(p_i, q_i)</code>, tìm <code>R ∈ SO(3)</code>, <code>t</code> cực tiểu <code>Σ ‖R p_i + t − q_i‖²</code>. Lời giải đóng:</p>
+<pre><code>p̄ = (1/N) Σ p_i,   q̄ = (1/N) Σ q_i
+H = Σ (p_i − p̄)(q_i − q̄)ᵀ                  (ma trận hiệp phương sai chéo 3×3)
+H = U Σ Vᵀ                                  (SVD)
+R = V · diag(1, 1, det(V Uᵀ)) · Uᵀ          (sửa phản xạ: bảo đảm det R = +1)
+t = q̄ − R p̄
+</code></pre>
+<p>Lý do: sau khi tịnh tiến về trọng tâm, <code>t</code> biến mất, bài toán là cực đại <code>tr(Rᵀ... )</code> tức <code>tr(R H)</code>; nghiệm trực giao tối ưu theo SVD. Hệ số <code>det(VUᵀ)</code> ngăn nghiệm là phép phản xạ (<code>det = −1</code>) khi dữ liệu gần đồng phẳng hoặc nhiễu lớn. Với 2D, <code>H</code> là 2×2 và <code>θ = atan2(H₁₂ − H₂₁, H₁₁ + H₂₂)</code> với <code>H = Σ p'q'ᵀ</code> (đã kiểm chứng bằng số trong LAB-01-04). Nếu <code>rank(H) &lt; 2</code> (2D) hoặc <code>&lt; 3</code> (3D) thì nghiệm quay <strong>không duy nhất</strong>: điểm thẳng hàng cho một hướng quay tự do (xem 4.6).</p>
+<h3 id="42-icp-point-to-point">4.2 ICP point-to-point</h3>
+<p>Khi tương ứng chưa biết, lặp:</p>
+<pre><code>1. Với mỗi p_i trong scan nguồn, tìm q_{c(i)} gần nhất trong scan đích (sau biến đổi hiện tại).
+2. Loại ngoại lai (khoảng cách &gt; ngưỡng, hoặc bỏ phần trăm lớn nhất; trọng số robust).
+3. Giải Kabsch trên các cặp còn lại → (R, t) cập nhật; tích lũy T ← ΔT · T.
+4. Lặp đến khi thay đổi &lt; ε hoặc hết số vòng.
+</code></pre>
+<p>Tính chất: mỗi vòng <strong>không làm tăng</strong> sai số bình phương trung bình, nên ICP hội tụ về một <strong>cực tiểu cục bộ</strong> (không toàn cục). Miền hội tụ phụ thuộc hình học và khởi tạo; thực tế cần khởi tạo trong ~vài độ và vài chục cm cho cảnh tự nhiên. Tốc độ hội tụ tuyến tính, thường chậm khi gần nghiệm.</p>
+<h3 id="43-icp-point-to-plane">4.3 ICP point-to-plane</h3>
+<p>Dùng pháp tuyến <code>n_i</code> của mặt phẳng tại điểm đích <code>q_i</code>; chỉ phạt khoảng cách <strong>vuông góc với bề mặt</strong> (trượt dọc bề mặt không tốn chi phí):</p>
+<pre><code>Chi phí:   Σ_i ( (R p_i + t − q_i)ᵀ n_i )²
+</code></pre>
+<p>Tuyến tính hóa với <code>R ≈ I + [ω]×</code> (góc nhỏ), <code>ξ = (ω, t)</code>:</p>
+<pre><code>(R p + t − q)ᵀ n ≈ (p − q)ᵀ n + ( (p × n)ᵀ , nᵀ ) ξ
+⇒ hàng của A:  a_iᵀ = [ (p_i × n_i)ᵀ , n_iᵀ ],      b_i = −(p_i − q_i)ᵀ n_i
+   Giải  (AᵀA) ξ = Aᵀ b,   rồi cập nhật  T ← Exp(ξ) · T
+</code></pre>
+<p>(Dẫn xuất: <code>[ω]× p = ω × p</code>, và <code>(ω × p)ᵀ n = ωᵀ (p × n)</code>.) Point-to-plane hội tụ nhanh hơn point-to-point trong cảnh có mặt phẳng (nhà, hành lang), nhưng cần pháp tuyến tốt (hàng xóm, PCA) và nhạy với điểm gần cạnh. Trong 2D: pháp tuyến <code>n ∈ ℝ²</code> của đường, hàng <code>a_i = [ (p_i × n_i), n_i ]</code> với <code>p × n = p_x n_y − p_y n_x</code>, ba cột <code>(θ, t_x, t_y)</code>. Biến thể <strong>plane-to-plane (GICP)</strong> dùng covariance cục bộ của hai phía, mạnh với bề mặt phi cầu.</p>
+<p>FAST-LIO dùng khoảng cách điểm–mặt phẳng của map làm residual của IEKF: mỗi điểm nhỏ có <code>h(x) = nᵀ(R p + t) + d</code>, đúng dạng trên.</p>
+<h3 id="44-ndt-normal-distributions-transform">4.4 NDT (Normal Distributions Transform)</h3>
+<p>Chia không gian thành ô (voxel/cell); mỗi ô chứa điểm của <strong>scan đích</strong> được mô hình bằng một Gauss <code>N(μ_c, Σ_c)</code>. Mật độ của điểm nguồn <code>x</code> sau biến đổi <code>T</code>:</p>
+<pre><code>Điểm số:   s(T) = Σ_i exp( −½ (T p_i − μ_c)ᵀ Σ_c⁻¹ (T p_i − μ_c) )         (c = ô chứa T p_i)
+</code></pre>
+<p>Cực đại <code>s(T)</code> bằng Newton hoặc Gauss–Newton (gradient và Hessian giải tích theo <code>ξ</code>). So với ICP: không cần tìm lân cận cho từng điểm (tra cứu ô, <code>O(1)</code>), trơn hơn (miền hội tụ lớn hơn), nhưng phụ thuộc kích thước ô (2 m ngoài trời, 0.5–1 m trong nhà), và có hiệu ứng rời rạc tại biên ô (khắc phục bằng nội suy hoặc nhiều lưới lệch). Có sẵn trong <code>pcl::NormalDistributionsTransform</code>, <code>ndt_omp</code>, Autoware.</p>
+<h3 id="45-correlative-scan-matching-csm">4.5 Correlative scan matching (CSM)</h3>
+<p>Tìm kiếm <strong>vét cạn</strong> trên lưới tư thế <code>(x, y, θ)</code> quanh khởi tạo, chọn tư thế cho <strong>điểm số khớp</strong> cao nhất với lưới xác suất (likelihood field) của bản đồ/scan trước:</p>
+<pre><code>Điểm(T) = Σ_i  M( T p_i )        M(·): giá trị likelihood tại ô (đã làm mờ Gauss)
+</code></pre>
+<p>Tăng tốc: đa phân giải (thô → mịn, cắt nhánh theo cận trên, branch-and-bound như Cartographer), tính trước lưới likelihood, SIMD/GPU. Ưu điểm: <strong>tìm cực đại toàn cục</strong> trong cửa sổ tìm kiếm, vững với khởi tạo kém và dùng được cho loop closure; điểm số có ý nghĩa xác suất để ước lượng covariance từ cả phân bố điểm số (lấy mẫu quanh cực đại). Nhược: độ chính xác bị chặn bởi độ phân giải lưới (thường tinh chỉnh bằng ICP/Ceres sau đó), chi phí tăng theo kích thước cửa sổ. <code>slam_toolbox</code> dùng CSM làm khớp thô cho scan và loop closure; Cartographer dùng real-time CSM (hoặc IMU) làm khởi tạo rồi Ceres tinh chỉnh.</p>
+<h3 id="46-suy-biến-khi-scan-không-đủ-ràng-buộc">4.6 Suy biến: khi scan không đủ ràng buộc</h3>
+<p>Hessian Gauss–Newton <code>H = AᵀA</code> (point-to-plane, bài 4.3) có trị riêng đo <strong>mức ràng buộc</strong> theo từng hướng tổ hợp <code>(ω, t)</code>:</p>
+<pre><code>H = AᵀA = Σ a_i a_iᵀ,   a_i = [(p_i × n_i)ᵀ, n_iᵀ]ᵀ
+</code></pre>
+<ul>
+<li>Hành lang thẳng: mọi pháp tuyến <code>n_i ⟂</code> trục hành lang ⇒ thành phần <code>t</code> dọc hành lang trong <code>a_i</code> bằng 0 ⇒ <strong>một trị riêng ≈ 0</strong> (trượt dọc hành lang không đổi chi phí).</li>
+<li>Cánh đồng/bãi trống, mặt phẳng duy nhất (sàn): chỉ ràng buộc 1 chiều tịnh tiến và 2 góc ⇒ ba hướng suy biến (2 tịnh tiến ngang và 1 yaw).</li>
+<li>Đường hầm tròn: trượt dọc trục và quay quanh trục (roll) đều không quan sát được.</li>
+</ul>
+<p>Phát hiện: tính trị riêng <code>λ_1 ≥ … ≥ λ_k</code> của <code>H</code> (sau khi chuẩn hóa tỉ lệ giữa tịnh tiến và quay, ví dụ bằng kích thước cảnh). Nếu <code>λ_min / λ_max &lt; τ</code> (ví dụ <code>10⁻³</code>–<code>10⁻²</code>, đặt theo thực nghiệm) hoặc <code>λ_min</code> dưới ngưỡng tuyệt đối, hướng riêng <code>v_min</code> là <strong>hướng suy biến</strong>.</p>
+<p>Xử lý:</p>
+<ol>
+<li><strong>Chỉ cập nhật trong không gian con quan sát được</strong> (bỏ hướng <code>v_min</code> của bước <code>ξ</code>, hoặc dùng giả nghịch đảo cắt trị riêng nhỏ: <em>solution remapping</em>, <em>truncated SVD</em>), giữ hướng đó theo dự đoán (odometry/IMU).</li>
+<li><strong>Tăng bất định</strong> theo hướng suy biến: đặt covariance của cạnh/phép đo lớn theo <code>v_min</code>, để bộ tối ưu/lọc dựa vào nguồn khác (IMU, odometry bánh).</li>
+<li><strong>Bổ sung cảm biến/thông tin:</strong> IMU, odometry, GNSS, landmark đặc biệt (tag), hoặc đổi cấu hình LiDAR (góc nhìn rộng hơn).</li>
+</ol>
+<p>Quan trọng: suy biến <strong>không</strong> bị phát hiện bởi sai số khớp (residual vẫn nhỏ), vì vậy phải kiểm tra trị riêng.</p>
+<h3 id="47-covariance-của-kết-quả-khớp">4.7 Covariance của kết quả khớp</h3>
+<p>Với bình phương tối thiểu có nhiễu đo <code>σ²</code>: <code>Σ_ξ ≈ σ² (JᵀJ)⁻¹ = σ² H⁻¹</code> (bài 0.3, Cramér–Rao). Trong ICP, cách này <strong>quá lạc quan</strong> vì: (a) tương ứng sai chưa tính, (b) các điểm không độc lập (cùng bề mặt), (c) lỗi hệ thống (hiệu chuẩn, méo chuyển động). Thực hành: nhân hệ số 10–100 hoặc dùng covariance <strong>thực nghiệm</strong> (lấy mẫu kết quả khi nhiễu hóa khởi tạo/bỏ điểm), hoặc covariance theo CSM từ phân bố điểm số. Khi suy biến, <code>H⁻¹</code> không tồn tại, đúng lúc phải đặt bất định lớn (4.6).</p>
+<h3 id="48-cấu-trúc-dữ-liệu-và-hiệu-năng">4.8 Cấu trúc dữ liệu và hiệu năng</h3>
+<ul>
+<li><strong>KD-tree</strong> (PCL/nanoflann): truy vấn lân cận gần nhất <code>O(log n)</code>, dựng <code>O(n log n)</code>; cần dựng lại khi bản đồ đổi.</li>
+<li><strong>Voxel hash/grid</strong> (như hash voxel trong KISS-ICP, iVox của Faster-LIO): chèn/truy vấn <code>O(1)</code>, tốt cho bản đồ cập nhật liên tục.</li>
+<li><strong>ikd-tree</strong> (FAST-LIO2): cây KD tăng dần, chèn/xóa điểm không dựng lại.</li>
+<li><strong>Lấy mẫu con (voxel downsample):</strong> giảm 10–100 lần số điểm, quyết định độ trễ; kích thước voxel cân bằng giữa độ chính xác và tốc độ (0.1–0.5 m).</li>
+<li><strong>Lọc điểm:</strong> bỏ điểm quá gần/xa, mặt đất (nếu cần), điểm động, điểm mặt phẳng có độ phẳng kém.</li>
+<li><strong>Bù méo chuyển động (deskew):</strong> scan quay LiDAR mất ~100 ms, robot di chuyển trong thời gian đó; nội suy tư thế theo IMU/odometry (M02).</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> /scan hoặc /points ─► tiền xử lý (lọc, deskew, voxel) ─► khởi tạo (odometry/IMU/hằng vận tốc)
+                                                          │
+                                  scan–scan hoặc scan–submap/bản đồ: ICP/NDT/CSM ─► ΔT
+                                                          │
+                                  kiểm tra chất lượng: số điểm khớp, điểm số, trị riêng(H)
+                                                          │
+                       ┌──────────────────────────────────┴─────────────┐
+                       ▼                                                ▼
+        cạnh pose graph (Z_ij, Ω)  (bài 1.6)             phép đo cập nhật của IEKF (bài 1.2)
+</code></pre>
+<p><code>slam_toolbox</code> (Karto): CSM + tinh chỉnh bằng Ceres; Cartographer: real-time CSM + Ceres + branch-and-bound; FAST-LIO: điểm–mặt phẳng trong IEKF với ikd-tree; KISS-ICP: point-to-point với voxel hash và ngưỡng thích nghi.</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R = V diag(1,1,det(VUᵀ)) Uᵀ</code>, <code>t = q̄ − Rp̄</code></td>
+<td>Lời giải đóng khi đã có tương ứng</td>
+<td>Tương ứng sai; dữ liệu suy biến (thẳng hàng)</td>
+</tr>
+<tr>
+<td>Tương ứng = lân cận gần nhất</td>
+<td>Giả định của ICP</td>
+<td>Khởi tạo xa; cảnh có nhiều cấu trúc lặp</td>
+</tr>
+<tr>
+<td>Hàng <code>[(p×n)ᵀ, nᵀ]</code></td>
+<td>Tuyến tính hóa point-to-plane</td>
+<td>Góc lớn (≳ 0.3 rad); pháp tuyến nhiễu</td>
+</tr>
+<tr>
+<td><code>λ_min(AᵀA)</code> đủ lớn</td>
+<td>Có ràng buộc đủ hướng</td>
+<td>Hành lang, cánh đồng, đường hầm</td>
+</tr>
+<tr>
+<td><code>Σ ≈ σ²H⁻¹</code></td>
+<td>Covariance Cramér–Rao</td>
+<td>Tương ứng sai, lỗi hệ thống, suy biến</td>
+</tr>
+<tr>
+<td>Môi trường tĩnh, cứng</td>
+<td>Biến đổi cứng duy nhất</td>
+<td>Vật động, vật di chuyển, cây cối</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Scan phẳng 2D, tốc độ thấp: ICP/CSM nhẹ; cẩn thận hành lang dài (suy biến dọc).</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Quay tại chỗ nhanh làm méo scan và khởi tạo yaw kém: cần khởi tạo bằng IMU gyro và deskew; hệ số tăng tìm kiếm góc của CSM.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Tốc độ cao ⇒ méo chuyển động lớn, cần deskew bằng IMU/odometry; đường dài hẹp (tường cao hai bên) gây suy biến dọc.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Di chuyển ngang: khởi tạo từ odometry kém; CSM với cửa sổ ngang rộng hơn.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>LiDAR trên thân dao động: deskew theo IMU là bắt buộc; pitch/roll thay đổi làm mặt đất xuất hiện/biến mất trong scan 2D; ưu tiên LiDAR 3D + LIO.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>slam_toolbox / karto_sdk</strong>: <code>Mapper.cpp</code> (<code>ScanMatcher::CorrelateScan</code>, <code>MatchScan</code>, tham số <code>correlation_search_space_*</code>, <code>link_match_minimum_response_fine</code>).</li>
+<li><strong>Cartographer</strong>: <code>real_time_correlative_scan_matcher_2d.cc</code>, <code>fast_correlative_scan_matcher_2d.cc</code> (branch-and-bound), <code>ceres_scan_matcher_2d.cc</code>.</li>
+<li><strong>PCL</strong>: <code>registration/icp.hpp</code>, <code>ndt.hpp</code>; <strong>small_gicp</strong>, <strong>KISS-ICP</strong> (<code>kiss_icp/core/</code>), <strong>ndt_omp</strong>.</li>
+<li><strong>FAST-LIO</strong>: <code>laserMapping.cpp</code> (hàm <code>h_share_model</code>: residual điểm–mặt phẳng), <code>ikd-Tree</code>.</li>
+<li>Đọc <code>pcl::IterativeClosestPoint::computeTransformation</code> và đối chiếu từng bước với 4.2.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bản đồ &quot;trượt/co&quot; dọc hành lang</td>
+<td>Suy biến dọc hành lang</td>
+<td>Trị riêng của <code>AᵀA</code>; thêm odometry/IMU, tăng bất định hướng đó</td>
+</tr>
+<tr>
+<td>ICP hội tụ về góc sai (lệch 90° hoặc 180°)</td>
+<td>Khởi tạo xa, cảnh đối xứng</td>
+<td>Dùng CSM/RANSAC/đặc trưng để khởi tạo toàn cục</td>
+</tr>
+<tr>
+<td>Kết quả nhảy khi có người đi ngang</td>
+<td>Điểm động làm sai tương ứng</td>
+<td>Lọc động, trọng số robust, bỏ phần trăm lớn nhất</td>
+</tr>
+<tr>
+<td>ICP chậm</td>
+<td>Quá nhiều điểm, KD-tree dựng lại</td>
+<td>Voxel downsample; voxel hash/ikd-tree</td>
+</tr>
+<tr>
+<td>NDT dao động</td>
+<td>Ô quá nhỏ/lớn, ít điểm mỗi ô</td>
+<td>Đổi kích thước ô; nội suy; tăng số điểm tối thiểu mỗi ô</td>
+</tr>
+<tr>
+<td>Scan méo khi quay</td>
+<td>Chưa bù chuyển động</td>
+<td>Deskew theo IMU/odometry (M02)</td>
+</tr>
+<tr>
+<td>Covariance quá nhỏ so với lỗi thực</td>
+<td><code>σ²H⁻¹</code> lạc quan</td>
+<td>Hiệu chỉnh bằng thực nghiệm, nhân hệ số, NEES (bài 1.9)</td>
+</tr>
+<tr>
+<td>Khớp tốt (residual nhỏ) nhưng vị trí sai</td>
+<td>Cực tiểu cục bộ hoặc suy biến</td>
+<td>Thử nhiều khởi tạo; kiểm tra trị riêng</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Scan matching tìm phép biến đổi cứng giữa hai scan khi tương ứng chưa biết. Khi tương ứng đã biết, Kabsch/SVD cho nghiệm đóng; ICP lặp &quot;tìm lân cận → Kabsch&quot;, point-to-plane tuyến tính hóa với hàng <code>[(p×n)ᵀ, nᵀ]</code> và hội tụ nhanh hơn; NDT trơn hơn và không cần lân cận; correlative scan matching tìm cực đại toàn cục trong cửa sổ và dùng được cho loop closure. Rủi ro chính là cực tiểu cục bộ và <strong>suy biến hình học</strong>, phát hiện bằng trị riêng của <code>AᵀA</code> chứ không phải bằng residual; covariance Cramér–Rao thường quá lạc quan.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Cho <code>P = {(0,0), (1,0), (0,1)}</code> và <code>Q = P</code> quay <code>90°</code> quanh gốc rồi tịnh tiến <code>(2, 1)</code>. Dùng Kabsch tính <code>R</code>, <code>t</code> (kiểm tra <code>det R = +1</code>).</li>
+<li>Dẫn xuất hàng của <code>A</code> cho point-to-plane 2D; kiểm tra bằng một điểm <code>p = (2, 0)</code>, <code>n = (0, 1)</code>: hàng bằng bao nhiêu và nó ràng buộc hướng nào?</li>
+<li>Hành lang 2D chỉ có hai tường song song trục <code>x</code>. Tính <code>AᵀA</code> (3×3 với biến <code>(θ, t_x, t_y)</code>) với các điểm <code>p_i = (x_i, ±1)</code>, <code>n_i = (0, ∓1)</code>. Chỉ ra hướng suy biến và trị riêng bằng 0.</li>
+<li>Giải thích vì sao residual của ICP vẫn nhỏ khi suy biến. Đề xuất hai cách xử lý và trade-off.</li>
+<li>So sánh ICP, NDT, CSM về: miền hội tụ, độ chính xác, chi phí, khởi tạo bắt buộc. Chọn cho loop closure và cho odometry LiDAR 10 Hz.</li>
+<li>Với CSM ở độ phân giải 5 cm, cửa sổ ±1 m × ±1 m × ±20° (bước góc 1°): bao nhiêu ứng viên (vét cạn)? Branch-and-bound giúp ra sao?</li>
+<li>Tại sao ICP chắc chắn không làm tăng sai số bình phương mỗi vòng nhưng không đảm bảo tới nghiệm đúng?</li>
+<li>Mô tả cách ước lượng covariance thực nghiệm của scan matching bằng nhiễu hóa khởi tạo; so sánh với <code>σ²H⁻¹</code>.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>01-estimation-slam-math/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Besl &amp; McKay — <em>A Method for Registration of 3-D Shapes</em> (ICP); Chen &amp; Medioni (point-to-plane); Segal et al. — <em>Generalized-ICP</em>.</li>
+<li>Biber &amp; Straßer — <em>The Normal Distributions Transform</em>; Magnusson — <em>The Three-Dimensional Normal-Distributions Transform</em>.</li>
+<li>Olson — <em>Real-Time Correlative Scan Matching</em>; Hess et al. — <em>Real-Time Loop Closure in 2D LIDAR SLAM</em>.</li>
+<li>Zhang, Kaess, Singh — <em>On Degeneracy of Optimization-based State Estimation Problems</em>.</li>
+<li>Vizzo et al. — <em>KISS-ICP</em>; Xu et al. — <em>FAST-LIO2</em>.</li>
+</ul>
+
+</body>
+</html>

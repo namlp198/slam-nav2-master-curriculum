@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 5.5 — Khả năng vượt địa hình theo lớp chuyển động</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-55--khả-năng-vượt-địa-hình-theo-lớp-chuyển-động">Bài 5.5 — Khả năng vượt địa hình theo lớp chuyển động</h1>
+<blockquote>
+<p><strong>Module:</strong> M05 · <strong>Thời lượng gợi ý:</strong> 6–8 giờ (đọc 2 giờ, LAB-05-03/04 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 5.5 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a>, <a href="../../../03-nav2/export/lessons/3.5-ghep-nav2-voi-nen-tang.html">3.5</a>, <a href="5.2-bieu-dien-dia-hinh.html">5.2</a>, <a href="5.4-noi-dia-hinh-voi-nav2.html">5.4</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-05-03.html">LAB-05-03</a>, <a href="../labs/LAB-05-04.html">LAB-05-04</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>&quot;Đi được&quot; không phải thuộc tính của địa hình mà là thuộc tính của <strong>cặp (địa hình, robot)</strong>. Cùng một vỉa cao 10 cm: robot vi sai bánh nhỏ bị kẹt, robot trượt bánh xích leo qua, robot Ackermann phụ thuộc góc tiếp cận, robot chân bước qua. Nếu mọi robot dùng chung một ngưỡng, hoặc robot bị chặn vô lý (mất khả năng), hoặc đi vào chỗ nguy hiểm (mất an toàn). Bài này thiết lập <strong>tham số khả năng vượt địa hình</strong> theo lớp chuyển động (Platform Profile), cách đo/xác nhận chúng, và cách đưa vào bộ chi phí của bài 5.2.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Liệt kê các ràng buộc địa hình chính cho từng profile P-DD, P-SS, P-AK, P-OM, P-LG và nguyên nhân vật lý.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Biểu diễn khả năng vượt địa hình bằng một bộ tham số giới hạn (dốc, bậc, gồ ghề, khoảng sáng, bán kính quay, ma sát…).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt giới hạn <strong>cứng</strong> (lethal) và giới hạn <strong>mềm</strong> (chi phí, giảm tốc), và tại sao cần biên an toàn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế thí nghiệm xác nhận giới hạn trên robot thật một cách an toàn.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chỉ ra điều gì không thể đạt bằng costmap 2D (bài 5.4) với từng profile.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Hiểu P-LG: giới hạn theo chế độ dáng đi, cầu thang chỉ khi nhà sản xuất hỗ trợ.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">Bài 0.4</a> (mô hình chuyển động theo profile), <a href="../../../03-nav2/export/lessons/3.5-ghep-nav2-voi-nen-tang.html">bài 3.5</a>, <a href="5.2-bieu-dien-dia-hinh.html">bài 5.2</a>, <a href="5.4-noi-dia-hinh-voi-nav2.html">bài 5.4</a>.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-bộ-tham-số-khả-năng-vượt-địa-hình">4.1 Bộ tham số khả năng vượt địa hình</h3>
+<p>Mỗi profile mang một &quot;hồ sơ khả năng&quot; <code>C</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Tham số</th>
+<th>Ký hiệu</th>
+<th>Đo ở đâu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dốc tối đa (lên/xuống/ngang)</td>
+<td><code>θ_up, θ_down, θ_side</code></td>
+<td>Thí nghiệm dốc, lực kéo, nguy cơ lật</td>
+</tr>
+<tr>
+<td>Bậc tối đa (lên/xuống)</td>
+<td><code>s_up, s_down</code></td>
+<td>Thí nghiệm bậc tăng dần</td>
+</tr>
+<tr>
+<td>Độ gồ ghề tối đa</td>
+<td><code>ρ_max</code></td>
+<td>Rung IMU, trượt, bám đường</td>
+</tr>
+<tr>
+<td>Khoảng sáng gầm</td>
+<td><code>c</code></td>
+<td>Đo hình học; trừ độ lún/treo</td>
+</tr>
+<tr>
+<td>Bán kính quay tối thiểu</td>
+<td><code>R_min</code></td>
+<td>Hình học + thí nghiệm</td>
+</tr>
+<tr>
+<td>Ma sát khả dụng / loại bề mặt cấm</td>
+<td><code>μ</code>, danh sách</td>
+<td>Thí nghiệm; ghi theo mặt (khô/ướt)</td>
+</tr>
+<tr>
+<td>Tốc độ theo lớp địa hình</td>
+<td><code>v(class)</code></td>
+<td>Đo rung, phanh, độ trễ</td>
+</tr>
+</tbody>
+</table>
+<p>Trong <code>reference/lab-05-03/traversability.py</code>, <code>PROFILES</code> chứa ba giới hạn đầu (<code>max_slope</code>, <code>max_step</code>, <code>max_rough</code>) cho năm profile. <strong>Các số đó là điểm xuất phát minh họa</strong> (ví dụ P-DD 10°/3 cm/4 cm; P-SS 25°/12 cm/10 cm; P-AK 12°/5 cm/6 cm; P-OM 8°/2 cm/3 cm; P-LG 30°/20 cm/12 cm), không phải thông số nhà sản xuất; phải thay bằng số đo hoặc số công bố của robot bạn.</p>
+<h3 id="42-lý-do-vật-lý-theo-profile">4.2 Lý do vật lý theo profile</h3>
+<ul>
+<li><strong>P-DD / P-OM (bánh vi sai/omni nhỏ):</strong> bậc tối đa ≈ bán kính bánh × hệ số (≈ 0.3–0.5 R bánh khi leo bậc thẳng); khe nhỏ hơn bề rộng bánh/con lăn dễ kẹt; omni và Mecanum <strong>rất nhạy</strong> mảnh vụn, ma sát sàn và rãnh. Đánh giá ma sát: <code>tan θ_max ≈ μ</code> cho dốc không trượt.</li>
+<li><strong>P-SS (trượt/bánh xích):</strong> mặt tiếp xúc rộng, vượt chướng ngại và dốc lớn hơn; nhưng quay tại chỗ <strong>trượt</strong> bánh trên nền ma sát cao: tốn năng lượng, kéo mòn/hỏng bề mặt (cỏ, sơn, thảm), và <code>χ</code> thay đổi (bài 4.2). Chi phí địa hình cần có thành phần <em>quay</em>; có thể cấm quay tại chỗ trên nền nhạy cảm.</li>
+<li><strong>P-AK (Ackermann):</strong> giới hạn dốc (lực kéo/phanh), khoảng sáng gầm (bậc/đá), <strong>bán kính quay tối thiểu</strong> ở lối hẹp và vào bãi: ô đi được dọc nhưng không đi được ngang; cần planner có ràng buộc động học (Smac Hybrid-A*/Lattice, bài 3.3). Góc tiếp cận/thoát (approach/departure angle) giới hạn mép bậc.</li>
+<li><strong>P-LG (chân):</strong> chiều cao bậc phụ thuộc chiều dài chân và <strong>chế độ dáng đi</strong> (đi chậm/leo/ngang); chất lượng điểm đặt chân (độ phẳng cục bộ, độ trượt, độ tin cậy); khoảng hở thân; tốc độ giảm theo lớp địa hình. Cầu thang <strong>chỉ khi nhà sản xuất hỗ trợ</strong>; lập kế hoạch bước chân (footstep planning) là khái niệm mở rộng ☆: bản đồ độ cao + lựa chọn điểm đặt chân + kiểm tra va chạm thân.</li>
+</ul>
+<h3 id="43-giới-hạn-cứng-mềm-và-biên-an-toàn">4.3 Giới hạn cứng, mềm và biên an toàn</h3>
+<p><code>w = max(θ/θ_max, s/s_max, ρ/ρ_max)</code> (bài 5.2): <code>w ≥ 1</code> ⇒ lethal. Đặt <code>θ_max</code> bằng giá trị <strong>đã xác nhận</strong> nhân hệ số an toàn <code>k_s &lt; 1</code> (thường 0.6–0.8) để bù (a) sai số bản đồ độ cao (σ ≈ 1–3 cm ⇒ sai độ dốc ~ <code>σ/r</code>), (b) dao động thân khi chạy, (c) mòn/tải khác nhau. Giới hạn <strong>mềm</strong> (chi phí, giảm tốc) bắt đầu từ ~50 % giới hạn cứng: chi phí <code>w²</code> đã làm điều này. Giới hạn <strong>động</strong> phụ thuộc tốc độ: bậc/ổ gà ở tốc độ cao nguy hiểm hơn; nên <code>s_max(v) = s_max,0·(1 − v/v_max)</code> hoặc bảng tốc độ theo lớp.</p>
+<h3 id="44-xác-nhận-giới-hạn-trên-robot-thật">4.4 Xác nhận giới hạn trên robot thật</h3>
+<p>Quy trình an toàn (kèm sổ mối nguy T1):</p>
+<ol>
+<li>Dựng ván dốc/bậc đo được; có dây an toàn/E-stop; tăng dần từng bước nhỏ.</li>
+<li>Ghi: chạy được hay không, trượt, dòng điện, rung IMU, độ lệch hướng; lặp ≥ 5 lần.</li>
+<li>Xác định giới hạn quan sát được <code>θ_obs</code> rồi đặt <code>θ_max = k_s·θ_obs</code>.</li>
+<li>Lặp trên các mặt khác nhau (khô/ướt, cỏ/nhựa, có tải/không tải).</li>
+<li>Ghi <strong>điều kiện</strong> vào bảng khả năng; bảng sai điều kiện = số liệu vô nghĩa.</li>
+</ol>
+<h3 id="45-điều-gì-costmap-2d-không-làm-được">4.5 Điều gì costmap 2D không làm được</h3>
+<p>Theo profile: P-AK cần <em>hướng</em> (đi dọc được, ngang không); P-SS cần <em>hành động quay</em> tốn; P-LG cần <em>điểm đặt chân</em> và dáng đi; P-DD/P-OM cần khe/bậc nhỏ mà độ phân giải lưới thô bỏ sót. Nêu rõ trong tài liệu robot bạn: phần nào do costmap đảm nhiệm, phần nào do planner/controller/cảm biến khác. Câu hỏi đánh giá module yêu cầu giải thích điều này với robot của chính bạn.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>capabilities.yaml (theo profile, kèm điều kiện đo) ─► traversability (bài 5.2) ─► lớp costmap/Speed Filter (bài 5.4)
+                                                  └─► planner constraints (Smac: bán kính quay, hướng)
+sổ mối nguy T1 ◄── thí nghiệm xác nhận giới hạn
+</code></pre>
+<ul>
+<li>Một nguồn sự thật <code>capabilities.yaml</code>, có phiên bản và ngày hiệu chuẩn; đọc bởi lớp chi phí và kiểm thử.</li>
+<li>Mọi thay đổi giới hạn đi kèm lý do và bằng chứng.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tan θ_max ≈ μ</code></td>
+<td>Dốc không trượt</td>
+<td>Có lực kéo/xích, bề mặt ướt</td>
+</tr>
+<tr>
+<td><code>w = max(θ/θ_max, s/s_max, ρ/ρ_max)</code></td>
+<td>Lethal khi <code>w ≥ 1</code></td>
+<td>Ràng buộc tương tác (dốc + bậc)</td>
+</tr>
+<tr>
+<td><code>θ_max = k_s·θ_obs</code></td>
+<td>Biên an toàn</td>
+<td>Điều kiện mới ngoài thí nghiệm</td>
+</tr>
+<tr>
+<td><code>s_max(v)</code> giảm theo tốc độ</td>
+<td>Động lực học</td>
+<td>Hệ treo/độ đàn hồi khác</td>
+</tr>
+<tr>
+<td>Bảng khả năng theo điều kiện</td>
+<td>Có thể chuyển giao</td>
+<td>Tải/mòn thay đổi</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Ràng buộc địa hình chính</th>
+<th>Chỉ số cần đo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD / P-OM</td>
+<td>Dung sai bậc và khe nhỏ; nhạy ma sát sàn và mảnh vụn</td>
+<td><code>s_max</code>, độ rộng khe, <code>μ</code></td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Vượt chướng ngại/dốc lớn hơn; quay trên nền ma sát cao tốn kém, hỏng bề mặt</td>
+<td><code>θ_max</code>, chi phí quay, <code>χ</code></td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Giới hạn dốc, khoảng sáng gầm, bán kính tối thiểu ở lối hẹp</td>
+<td><code>θ_max</code>, <code>c</code>, <code>R_min</code>, góc tiếp cận</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Bậc, điểm đặt chân, khoảng hở thân, dốc theo dáng đi; tốc độ theo lớp địa hình; cầu thang chỉ khi nhà sản xuất hỗ trợ</td>
+<td><code>s_max(gait)</code>, chất lượng điểm đặt chân</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li>Mã nền: <code>reference/lab-05-03/traversability.py</code> (<code>PROFILES</code>, <code>cost_cell</code>, <code>cost_grid</code>, <code>speed_factor</code>).</li>
+<li>Dữ liệu nhà sản xuất: thông số công bố (dốc, bậc) — dùng làm cận trên, không thay thế thí nghiệm.</li>
+<li>Planner có ràng buộc động học: Smac Hybrid-A*/Lattice (bài 3.3).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot kẹt ở bậc &quot;được phép&quot;</td>
+<td>Giới hạn bậc quá lạc quan; mặt trơn</td>
+<td>Giảm <code>k_s</code>; thí nghiệm lại theo mặt</td>
+</tr>
+<tr>
+<td>Robot không dám đi dốc nhẹ</td>
+<td>Giới hạn bảo thủ; nhiễu độ cao</td>
+<td>Đo <code>θ_obs</code> thật; làm mượt bản đồ</td>
+</tr>
+<tr>
+<td>Hỏng bề mặt khi quay (P-SS)</td>
+<td>Không có chi phí quay</td>
+<td>Thêm chi phí/cấm quay tại chỗ</td>
+</tr>
+<tr>
+<td>Không vào được lối hẹp (P-AK)</td>
+<td>Bán kính quay vượt, planner không biết</td>
+<td>Dùng Hybrid-A*/Lattice</td>
+</tr>
+<tr>
+<td>Va gầm</td>
+<td>Khoảng sáng không kể độ lún</td>
+<td>Trừ độ lún treo; thêm biên</td>
+</tr>
+<tr>
+<td>Chân trượt ở điểm đặt</td>
+<td>Điểm đặt chân kém</td>
+<td>Đo độ tin cậy/độ phẳng cục bộ</td>
+</tr>
+<tr>
+<td>Giới hạn đúng trên sàn khô, sai trên ướt</td>
+<td>Không ghi điều kiện</td>
+<td>Bảng theo điều kiện, tốc độ theo thời tiết</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Khả năng vượt địa hình là hồ sơ tham số theo profile, xác nhận bằng thí nghiệm có điều kiện, đặt giới hạn cứng với biên an toàn và giới hạn mềm bằng chi phí/giảm tốc. Costmap 2D chỉ đảm nhiệm một phần; phần còn lại thuộc planner/controller/cảm biến.</p>
+<ol>
+<li>Vì sao &quot;đi được&quot; là thuộc tính của cặp (địa hình, robot)?</li>
+<li>Nêu ràng buộc địa hình chính của P-AK mà costmap ô vuông khó biểu diễn.</li>
+<li>Vì sao quay tại chỗ của P-SS cần chi phí riêng?</li>
+<li>Công thức biên an toàn cho <code>θ_max</code>? Hệ số thường dùng?</li>
+<li>Mô tả quy trình xác nhận giới hạn bậc.</li>
+<li>Nêu hai sai số đi vào độ dốc tính từ bản đồ độ cao.</li>
+<li>Vì sao giới hạn có thể phụ thuộc tốc độ?</li>
+<li>P-LG: kể ba yếu tố giới hạn bậc/dốc.</li>
+<li>Vì sao phải ghi điều kiện (mặt, tải, thời tiết) vào bảng khả năng?</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) Giới hạn tùy hình học/lực kéo/dáng đi của robot. (2) Bán kính quay tối thiểu, hướng (dọc/ngang), góc tiếp cận. (3) Trượt tốn năng lượng, hỏng bề mặt, <code>χ</code> đổi. (4) <code>θ_max = k_s·θ_obs</code>, <code>k_s ≈ 0.6–0.8</code>. (5) Ván bậc đo được, tăng dần, ≥ 5 lần, ghi trượt/rung, đặt giới hạn = <code>k_s</code> × quan sát. (6) Nhiễu độ cao <code>σ_z</code> (⇒ <code>σ/r</code>), sai pose/đồng bộ, độ phân giải ô. (7) Va đập, phanh, rung tăng theo tốc độ. (8) Chiều dài chân/dáng đi, chất lượng điểm đặt chân, khoảng hở thân. (9) Kết quả thay đổi theo điều kiện; số liệu không điều kiện không tái dùng được.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Wong — <em>Theory of Ground Vehicles</em> (tương tác bánh/xích–đất).</li>
+<li>Tài liệu nhà sản xuất robot chân về dáng đi và giới hạn bậc.</li>
+<li>Bài <a href="../../../03-nav2/export/lessons/3.5-ghep-nav2-voi-nen-tang.html">3.5</a> và <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a>.</li>
+</ul>
+
+</body>
+</html>

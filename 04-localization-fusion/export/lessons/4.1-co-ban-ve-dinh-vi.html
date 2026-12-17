@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 4.1 — Cơ bản về định vị</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-41--cơ-bản-về-định-vị">Bài 4.1 — Cơ bản về định vị</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, LAB-04-03 và LAB-04-06 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 4.1 · <strong>Bài trước:</strong> <a href="../../../01-estimation-slam-math/export/lessons/1.2-loc-bayes.html">1.2</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">1.8</a>, <a href="../../../03-nav2/export/lessons/3.1-kien-truc-nav2.html">3.1</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-04-03.html">LAB-04-03</a>, <a href="../labs/LAB-04-06.html">LAB-04-06</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>SLAM trả lời &quot;bản đồ trông thế nào và tôi ở đâu trong đó&quot; cùng lúc. Nhưng robot vận hành hằng ngày thường chạy trên một <strong>bản đồ đã có</strong> và chỉ cần câu hỏi thứ hai: <strong>tôi đang ở đâu trong bản đồ này?</strong> Đó là <em>định vị</em> (localization): một bài toán ước lượng nhẹ hơn nhiều, ổn định hơn nhiều, và có tiêu chí đúng/sai rõ ràng hơn SLAM. Định vị độc lập với lập bản đồ: bạn có thể lập bản đồ bằng LiDAR 3D rồi định vị bằng LiDAR 2D, hoặc lập bản đồ trong nhà bằng SLAM rồi định vị ngoài trời bằng GNSS.</p>
+<p>Hai khó khăn thực tế:</p>
+<ol>
+<li><strong>Ai sở hữu phép biến đổi nào.</strong> Nav2 cần <code>map → odom → base_link</code>. Nếu hai node cùng phát <code>map → odom</code>, hoặc <code>odom → base_link</code> bị nhảy, planner và controller hỏng theo những cách khó đoán (đã thấy ở bài 3.1). Cần quy tắc rõ ràng.</li>
+<li><strong>Biết mình có đang định vị đúng không.</strong> Bộ lọc luôn trả ra <em>một</em> tư thế; nó không tự nói &quot;tôi sai&quot;. Một hệ nghiêm túc phải đo độ tin cậy, phát hiện hội tụ sai, và tự phục hồi từ trạng thái &quot;bị bắt cóc&quot; (kidnapped).</li>
+</ol>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt định vị toàn cục (global) và cục bộ (local); nói rõ mỗi loại trả lời câu hỏi nào và dùng để làm gì.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích quy ước <code>map → odom → base_link</code> và vì sao <strong>đúng một</strong> bộ ước lượng sở hữu mỗi cạnh.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả cách AMCL hoạt động (mô hình chuyển động, mô hình cảm biến, lấy mẫu lại, KLD) và các tham số chi phối nó.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh định vị bằng scan matching 2D với định vị LiDAR 3D theo bản đồ point cloud (NDT, GICP).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt định vị toàn cục ban đầu, relocalization và kidnapped robot; nêu biện pháp cho từng trường hợp.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn và diễn giải các chỉ số tin cậy định vị; phát hiện hội tụ sai.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="../../../01-estimation-slam-math/export/lessons/1.2-loc-bayes.html">Bài 1.2</a>: bộ lọc Bayes, bộ lọc hạt; <a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">bài 1.8</a>: lưới chiếm dụng.</li>
+<li><a href="../../../00-foundations/export/lessons/0.5-quy-uoc-frame.html">Bài 0.5</a>: quy ước frame và REP-105; <a href="../../../03-nav2/export/lessons/3.1-kien-truc-nav2.html">bài 3.1</a>: vai trò TF trong Nav2.</li>
+<li>M02: ICP/NDT/GICP là khối cơ sở của scan matching.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-định-vị-toàn-cục-và-cục-bộ">4.1 Định vị toàn cục và cục bộ</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Cục bộ (local)</th>
+<th>Toàn cục (global)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Câu hỏi</td>
+<td>Tôi đã di chuyển bao xa so với một lúc trước?</td>
+<td>Tôi ở đâu trong bản đồ/trái đất?</td>
+</tr>
+<tr>
+<td>Frame</td>
+<td><code>odom</code></td>
+<td><code>map</code> (hoặc <code>earth</code>)</td>
+</tr>
+<tr>
+<td>Đặc tính</td>
+<td><strong>Liên tục</strong> (không nhảy), nhưng <strong>trôi</strong> theo thời gian</td>
+<td><strong>Không trôi</strong>, nhưng có thể <strong>nhảy</strong> khi có sửa chữa</td>
+</tr>
+<tr>
+<td>Nguồn điển hình</td>
+<td>Odometry bánh, IMU, LiDAR/visual odometry</td>
+<td>AMCL, scan-to-map, GNSS, mốc nhận dạng</td>
+</tr>
+<tr>
+<td>Dùng cho</td>
+<td>Điều khiển, tránh vật cản (cần mượt)</td>
+<td>Lập kế hoạch toàn cục, nhiệm vụ (cần đúng)</td>
+</tr>
+</tbody>
+</table>
+<p>Đây là câu hỏi đánh giá trung tâm của M04: <em>vì sao robot cần ước lượng cục bộ ổn định ngay cả khi có định vị toàn cục chính xác?</em> Vì bộ điều khiển chạy ở 20–50 Hz và đạo hàm vị trí; một cú nhảy 0.3 m trong <code>map → base_link</code> thành một vận tốc giả khổng lồ. Do đó hệ thống tách: <strong><code>odom → base_link</code> mượt và trôi</strong>, <strong><code>map → odom</code> bù trôi, có thể nhảy nhưng thưa</strong> (vài Hz hoặc sự kiện).</p>
+<h3 id="42-sở-hữu-map--odom--base_link">4.2 Sở hữu <code>map → odom → base_link</code></h3>
+<p>Quy tắc (REP-105 và thực hành Nav2):</p>
+<ul>
+<li><code>odom → base_link</code>: <strong>một</strong> node phát (driver/EKF cục bộ), tần số cao, liên tục.</li>
+<li><code>map → odom</code>: <strong>một</strong> node phát (AMCL, hoặc bộ hợp nhất toàn cục), tần số thấp. Giá trị = <code>T_map_base · T_odom_base⁻¹</code>: phép biến đổi <strong>bù</strong> để tư thế trong <code>map</code> khớp quan sát toàn cục.</li>
+<li>Không bao giờ để node định vị toàn cục phát <code>map → base_link</code> trực tiếp khi đã có <code>odom → base_link</code>: TF là cây, <code>base_link</code> chỉ có <strong>một</strong> cha.</li>
+</ul>
+<p>Nếu có nhiều bộ ước lượng toàn cục (AMCL và GNSS), chúng <strong>không</strong> được cùng phát <code>map → odom</code>; phải có một bộ hợp nhất (bài 4.6) hoặc một bộ được chọn mỗi lúc (bài 4.7). LAB-04-06 viết công cụ kiểm toán điều này.</p>
+<h3 id="43-amcl-bộ-lọc-hạt-trên-bản-đồ-lưới">4.3 AMCL: bộ lọc hạt trên bản đồ lưới</h3>
+<p>AMCL ước lượng <code>p(x_t | z_{1:t}, u_{1:t}, m)</code> bằng <code>N</code> hạt <code>x^{(i)}</code> có trọng số <code>w^{(i)}</code>:</p>
+<ol>
+<li><strong>Dự đoán</strong> (mô hình chuyển động xoay–tịnh tiến–xoay): với odometry <code>(δ_rot1, δ_trans, δ_rot2)</code>, mỗi hạt nhận phiên bản có nhiễu
+<code>δ̂_rot1 = δ_rot1 − N(0, α₁δ_rot1² + α₂δ_trans²)</code>, <code>δ̂_trans = δ_trans − N(0, α₃δ_trans² + α₄(δ_rot1² + δ_rot2²))</code>, … Các <code>α₁..α₄</code> (và <code>α₅</code> cho mô hình omni) mô tả <strong>chất lượng odometry</strong>: robot trượt nhiều (skid-steer) cần <code>α</code> lớn hơn.</li>
+<li><strong>Cập nhật trọng số</strong> (mô hình cảm biến, &quot;likelihood field&quot; hoặc &quot;beam&quot;): <code>w^{(i)} ∝ ∏_k p(z_k | x^{(i)}, m)</code>, mỗi tia là hỗn hợp <code>z_hit·N(r; r̂, σ_hit) + z_rand/r_max</code>. Các tia <strong>không độc lập</strong> (cùng một bản đồ sai, cùng một vật di động), nên tích theo tia làm trọng số quá nhọn; thực tế dùng ít tia (<code>max_beams</code>), <code>σ_hit</code> lớn hơn nhiễu thật, hoặc làm phẳng log-likelihood (LAB-04-03 dùng hệ số <code>temper</code>).</li>
+<li><strong>Lấy mẫu lại</strong> khi số hạt hiệu dụng <code>N_eff = (Σw)²/Σw²</code> nhỏ hơn ngưỡng (thường <code>N/2</code>): chọn lại hạt theo trọng số (lấy mẫu có hệ thống cho phương sai thấp).</li>
+<li><strong>KLD-sampling</strong>: số hạt thích nghi theo độ phân tán — nhiều khi chưa biết vị trí, ít khi đã hội tụ: tiết kiệm CPU.</li>
+<li><strong>Phục hồi</strong>: so trọng số trung bình ngắn hạn <code>w_fast</code> với dài hạn <code>w_slow</code>; khi <code>w_fast ≪ w_slow</code> (quan sát bỗng không giải thích được) chèn hạt ngẫu nhiên với xác suất <code>max(0, 1 − w_fast/w_slow)</code> (<code>recovery_alpha_fast/slow</code>).</li>
+</ol>
+<p>Ước lượng đầu ra = trung bình có trọng số (với yaw dùng trung bình vòng <code>atan2(Σw sinθ, Σw cosθ)</code>), hiệp phương sai = độ phân tán hạt. <strong>Cảnh báo:</strong> hiệp phương sai từ hạt thường <strong>quá tự tin</strong> (các hạt đã suy biến về một cụm); đừng coi nó là sai số thật (LAB-03-03 bước 5 đo hệ số này).</p>
+<h3 id="44-định-vị-bằng-scan-matching-và-lidar-3d-theo-bản-đồ">4.4 Định vị bằng scan matching và LiDAR 3D theo bản đồ</h3>
+<p><strong>Scan-to-map</strong> thay vì hạt: khởi tạo từ tư thế dự đoán (odometry/IMU), tối ưu tư thế sao cho scan khớp bản đồ:</p>
+<p><code>x̂ = argmin_x Σ_i ρ( d(T(x)·p_i, M) )</code></p>
+<p>với <code>M</code> là bản đồ (lưới khoảng cách, point cloud, NDT cell) và <code>d</code> khoảng cách điểm–bản đồ. Ba biến thể:</p>
+<ul>
+<li><strong>ICP / GICP:</strong> khoảng cách điểm–điểm hoặc phân bố–phân bố (GICP dùng hiệp phương sai cục bộ từ lân cận, vững hơn trên bề mặt).</li>
+<li><strong>NDT:</strong> bản đồ là các ô, mỗi ô một Gauss <code>N(μ_c, Σ_c)</code>; hàm mục tiêu <code>−Σ exp(−½(Tp−μ)ᵀΣ⁻¹(Tp−μ))</code> trơn, có đạo hàm, hội tụ rộng hơn ICP.</li>
+<li><strong>Bản đồ point cloud 3D:</strong> cùng ý tưởng nhưng cần <strong>khởi tạo gần</strong> (dự đoán từ LIO) và lọc bản đồ theo vùng lân cận để thời gian chạy ổn định.</li>
+</ul>
+<p>Thuận lợi so với AMCL: chính xác cm, dùng được trên LiDAR 3D. Bất lợi: <strong>chỉ tối ưu cục bộ</strong> — nếu khởi tạo ngoài vùng hội tụ (thường vài chục cm và vài độ), nó hội tụ vào cực trị sai. Do đó cần một cơ chế khởi tạo toàn cục (AMCL, nhận dạng địa điểm, GNSS) rồi mới giao cho scan matching tinh chỉnh.</p>
+<h3 id="45-khởi-tạo-relocalization-và-kidnapped-robot">4.5 Khởi tạo, relocalization và kidnapped robot</h3>
+<table>
+<thead>
+<tr>
+<th>Tình huống</th>
+<th>Đặc điểm</th>
+<th>Biện pháp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Khởi tạo</td>
+<td>Biết gần đúng (đặt tay, điểm đỗ cố định)</td>
+<td>Khởi tạo Gauss quanh tư thế biết; hội tụ nhanh</td>
+</tr>
+<tr>
+<td>Định vị toàn cục</td>
+<td>Hoàn toàn chưa biết</td>
+<td>Hạt rải đều (<code>reinitialize_global_localization</code>); cần chuyển động để phá đối xứng</td>
+</tr>
+<tr>
+<td>Relocalization</td>
+<td>Mất dấu do che khuất/đổi môi trường</td>
+<td>Phát hiện mất (mục 4.6), khởi tạo lại quanh ước lượng cuối hoặc toàn cục</td>
+</tr>
+<tr>
+<td>Kidnapped</td>
+<td>Bị nhấc và đặt chỗ khác (hoặc trượt lớn)</td>
+<td>Hạt ngẫu nhiên (<code>recovery_alpha</code>), nhận dạng địa điểm (bài 2.x), GNSS</td>
+</tr>
+</tbody>
+</table>
+<p>Đối xứng là kẻ thù: hành lang giống nhau, phòng vuông. LAB-04-03 cho thấy: từ phân bố đều, hội tụ thường đúng nhưng <strong>đôi khi rơi vào tư thế đối xứng</strong> (lệch 180° hoặc một ô); cách duy nhất đáng tin là kiểm tra bằng chứng bổ sung (mốc, GNSS) hoặc chuyển động đủ để phân biệt.</p>
+<h3 id="46-chỉ-số-tin-cậy-và-phát-hiện-lỗi">4.6 Chỉ số tin cậy và phát hiện lỗi</h3>
+<p>Không có chỉ số duy nhất; kết hợp:</p>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Cách tính</th>
+<th>Dấu hiệu xấu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Độ phân tán hạt <code>σ_pos</code>, <code>σ_yaw</code></td>
+<td>Từ hạt</td>
+<td>Lớn hoặc đa mode</td>
+</tr>
+<tr>
+<td><code>N_eff / N</code></td>
+<td>Từ trọng số</td>
+<td>Quá thấp liên tục: bản đồ/quan sát không khớp</td>
+</tr>
+<tr>
+<td>Điểm khớp (fitness)</td>
+<td>Trung bình khoảng cách điểm–bản đồ, hoặc tỉ lệ điểm có tương ứng</td>
+<td>Giảm đột ngột</td>
+</tr>
+<tr>
+<td>NIS (innovation chuẩn hóa)</td>
+<td><code>νᵀS⁻¹ν</code> với bậc tự do <code>m</code>; trung bình trượt ≈ <code>m</code> nếu nhất quán</td>
+<td>Trung bình ≫ <code>m</code>: mô hình quá tự tin hoặc sai</td>
+</tr>
+<tr>
+<td>Độ nhảy <code>map → odom</code></td>
+<td>Giữa hai lần cập nhật</td>
+<td>Nhảy lớn bất thường</td>
+</tr>
+<tr>
+<td>Nhất quán chéo</td>
+<td>Hai nguồn độc lập (AMCL và GNSS): <code>d² = ΔᵀS⁻¹Δ</code></td>
+<td><code>d²</code> vượt ngưỡng χ² (9.21 ở 99 %, 2 bậc tự do)</td>
+</tr>
+</tbody>
+</table>
+<p>Ví dụ nhất quán chéo: hai ước lượng vị trí cách nhau 0.4 m, mỗi cái hiệp phương sai <code>0.04·I</code> m² ⇒ <code>S = 0.08·I</code>, <code>d² = 0.16/0.08 = 2.0</code>: nhất quán (≪ 9.21). Cùng độ lệch 0.4 m nhưng hiệp phương sai <code>0.0004·I</code> (σ = 2 cm) ⇒ <code>d² = 200</code>: mâu thuẫn. <strong>Cùng một sai lệch có thể là &quot;bình thường&quot; hay &quot;báo động&quot; tùy độ tin cậy mỗi bên khai báo.</strong></p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>/scan (hoặc /points) ─┬─► AMCL / scan-matcher ──► /amcl_pose (PoseWithCovariance)
+/map (OccupancyGrid) ─┘        │                         │
+/odom + TF odom→base_link ─────┘                         ▼
+                                         TF: map → odom  (một node phát)
+</code></pre>
+<ul>
+<li><code>nav2_map_server</code> phát <code>/map</code> (QoS transient local); AMCL nhận <code>scan_topic</code>, <code>odom</code> qua TF, phát <code>map → odom</code> (<code>tf_broadcast: true</code>) và <code>/amcl_pose</code>.</li>
+<li>Với NDT/GICP 3D: node định vị nhận <code>PointCloud2</code>, bản đồ PCD, dự đoán từ LIO; phát <code>map → odom</code> hoặc <code>map → base_link</code> rồi chuyển thành <code>map → odom</code> bằng <code>T_map_base · T_odom_base⁻¹</code> (bài tập LAB-04-06).</li>
+<li>Tư thế khởi tạo: <code>/initialpose</code>. Định vị toàn cục: dịch vụ <code>reinitialize_global_localization</code>.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>T_map_odom = T_map_base · T_odom_base⁻¹</code></td>
+<td>Biến đổi bù để <code>odom → base_link</code> giữ nguyên</td>
+<td>Hai nguồn cùng phát; <code>odom</code> nhảy</td>
+</tr>
+<tr>
+<td><code>w ∝ ∏ p(z_k | x, m)</code></td>
+<td>Các tia độc lập có điều kiện</td>
+<td>Bản đồ sai, vật di động: tia tương quan, trọng số quá nhọn</td>
+</tr>
+<tr>
+<td>Bản đồ tĩnh</td>
+<td>Quan sát khớp bản đồ</td>
+<td>Đồ đạc dời, người, cửa mở/đóng</td>
+</tr>
+<tr>
+<td>Khởi tạo trong vùng hội tụ</td>
+<td>Scan matching tìm đúng cực trị</td>
+<td>Dịch chuyển lớn, đối xứng</td>
+</tr>
+<tr>
+<td><code>N_eff = (Σw)²/Σw²</code></td>
+<td>Số hạt &quot;hiệu quả&quot;</td>
+<td>Quá thấp: suy biến</td>
+</tr>
+<tr>
+<td><code>d² = ΔᵀS⁻¹Δ ~ χ²</code></td>
+<td>Kiểm tra nhất quán</td>
+<td>Hiệp phương sai mô hình sai ⇒ ngưỡng vô nghĩa</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Odometry tương đối tốt; <code>α</code> nhỏ–vừa; AMCL 2D thường đủ trong nhà</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Trượt lớn khi quay: tăng <code>α₁</code>, <code>α₂</code>, <code>α₄</code>; yaw từ IMU (bài 4.2); scan matching giúp nhiều hơn odometry</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Không quay tại chỗ nên khó phá đối xứng bằng chuyển động; khởi tạo tốt quan trọng; <code>robot_model_type</code> đúng</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Có chuyển động ngang: dùng mô hình omni (<code>α₅</code>); odometry ngang kém tin cậy</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Dao động thân khiến scan rung; dùng ước lượng trạng thái của nhà sản xuất làm dự đoán; lọc/ổn định LiDAR (bài 2.2)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li><code>nav2_amcl</code> (Nav2): <code>amcl_node.cpp</code>, <code>pf/</code>, <code>motion_model/</code>, <code>sensors/laser/</code> — lần theo <code>laserReceived</code> → <code>updateFilter</code> → <code>resample</code>. Ghi nhánh/commit của bản bạn dùng khi đối chiếu.</li>
+<li>NDT/GICP: cài đặt trong PCL hoặc <code>small_gicp</code>/<code>fast_gicp</code>; các gói định vị theo bản đồ point cloud (ví dụ <code>lidar_localization_ros2</code>, <code>hdl_localization</code>): đọc đường gọi khởi tạo và kiểm tra hội tụ.</li>
+<li>Mã nền của giáo trình: <code>04-localization-fusion/implementations/reference/lab-04-03/mcl.py</code> (MCL tối giản bằng ray casting).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hạt trôi, không hội tụ</td>
+<td><code>α</code> quá nhỏ; <code>scan</code> sai khung; bản đồ lệch</td>
+<td>Vẽ <code>scan</code> chồng bản đồ trong RViz; tăng <code>α</code></td>
+</tr>
+<tr>
+<td>Hội tụ sai (lệch đối xứng)</td>
+<td>Môi trường đối xứng; khởi tạo xa</td>
+<td>Thêm mốc; chuyển động phá đối xứng; kiểm tra bằng nguồn ngoài</td>
+</tr>
+<tr>
+<td>Hiệp phương sai nhỏ nhưng sai lớn</td>
+<td>Hạt suy biến, quá tự tin</td>
+<td>So với ground truth; dùng NIS và nhất quán chéo</td>
+</tr>
+<tr>
+<td><code>map → odom</code> nhảy liên tục</td>
+<td>Cập nhật nhiễu; hai nguồn phát</td>
+<td><code>ros2 run tf2_ros tf2_monitor</code>; LAB-04-06</td>
+</tr>
+<tr>
+<td>Scan matching &quot;kẹt&quot; ở chỗ cũ</td>
+<td>Khởi tạo ngoài vùng hội tụ; môi trường thiếu ràng buộc (hành lang)</td>
+<td>Kiểm tra degeneracy (bài 2.6); nới vùng tìm</td>
+</tr>
+<tr>
+<td>Định vị tốt rồi mất khi đồ đạc đổi</td>
+<td>Bản đồ cũ</td>
+<td>Cập nhật bản đồ (bài 4.8); lọc điểm động</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Định vị là ước lượng trên bản đồ có sẵn; nó tách thành ước lượng cục bộ liên tục (<code>odom</code>) và ước lượng toàn cục bù trôi (<code>map → odom</code>), mỗi cạnh một chủ. AMCL dùng bộ lọc hạt; NDT/GICP tinh chỉnh chính xác nhưng cần khởi tạo gần. Mọi bộ lọc đều cần đo độ tin cậy ngoài chính nó.</p>
+<ol>
+<li>Vì sao <code>map → base_link</code> không được phát trực tiếp khi đã có <code>odom → base_link</code>?</li>
+<li>Một cú nhảy 0.3 m trong 0.05 s gây vận tốc giả bao nhiêu nếu nó nằm trong <code>odom → base_link</code>? Vì sao nằm trong <code>map → odom</code> thì ít hại hơn?</li>
+<li>Trong mô hình chuyển động xoay–tịnh tiến–xoay, <code>α</code> lớn nghĩa là gì và robot nào cần chúng lớn?</li>
+<li>Vì sao tích likelihood theo tia làm trọng số suy biến? Nêu hai cách giảm.</li>
+<li>Tính <code>N_eff</code> cho trọng số <code>(0.7, 0.2, 0.1, 0)</code>.</li>
+<li>Vì sao NDT hội tụ rộng hơn ICP điểm–điểm nhưng vẫn cần khởi tạo gần?</li>
+<li>Phân biệt khởi tạo toàn cục, relocalization và kidnapped. Nêu một biện pháp cho mỗi loại.</li>
+<li>Hai ước lượng cách nhau 0.4 m, mỗi cái <code>σ = 0.2 m</code>. Tính <code>d²</code> và kết luận ở ngưỡng 9.21. Nếu <code>σ = 0.02 m</code>?</li>
+<li>AMCL báo hiệp phương sai 2 cm nhưng sai lệch thật 30 cm. Giải thích hai nguyên nhân có thể và một phép đo để phát hiện.</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) <code>base_link</code> chỉ có một cha trong cây TF; hai đường tới <code>base_link</code> vi phạm cây hoặc xung đột. (2) <code>0.3/0.05 = 6 m/s</code>; trong <code>map → odom</code> nó không đi vào đạo hàm của controller vì controller dùng khung <code>odom</code>. (3) Odometry kém tin cậy hơn; skid-steer, bánh trượt. (4) Tia tương quan nên tích đếm bằng chứng nhiều lần; dùng ít tia, tăng <code>σ_hit</code>, làm phẳng log-likelihood. (5) <code>1/(0.49+0.04+0.01) = 1.85</code>. (6) Hàm mục tiêu trơn trên miền rộng hơn nhưng vẫn chỉ tối ưu cục bộ. (7) Toàn cục: rải hạt đều; relocalization: khởi tạo lại quanh ước lượng cuối; kidnapped: hạt ngẫu nhiên/nhận dạng địa điểm/GNSS. (8) <code>S = 0.08·I</code>, <code>d² = 2.0</code> nhất quán; với <code>σ = 0.02</code>: <code>S = 0.0008·I</code>, <code>d² = 200</code> mâu thuẫn. (9) Hạt suy biến; mô hình nhiễu quá nhỏ; đo NIS hoặc so với ground truth.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Thrun, Burgard, Fox — <em>Probabilistic Robotics</em> (chương về Monte Carlo Localization).</li>
+<li>Tài liệu <code>nav2_amcl</code> và REP-105 (ROS).</li>
+<li>Magnusson — <em>The Three-Dimensional Normal-Distributions Transform</em> (NDT 3D).</li>
+<li>Segal et al. — <em>Generalized-ICP</em>.</li>
+</ul>
+
+</body>
+</html>

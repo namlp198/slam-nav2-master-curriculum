@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-00-04 [P] — URDF/xacro của robot với đầy đủ frame cảm biến; xây dựng và trực quan hóa cây TF</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-00-04-p--urdfxacro-của-robot-với-đầy-đủ-frame-cảm-biến-xây-dựng-và-trực-quan-hóa-cây-tf">LAB-00-04 [P] — URDF/xacro của robot với đầy đủ frame cảm biến; xây dựng và trực quan hóa cây TF</h1>
+<blockquote>
+<p><strong>Module:</strong> M00 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/0.2-hinh-hoc-3d-va-nhom-lie-gioi-thieu.html">0.2</a>, <a href="../lessons/0.5-quy-uoc-frame.html">0.5</a>, <a href="../lessons/0.6-nen-tang-ros-2.html">0.6</a> · <strong>Thời lượng:</strong> 4–6 giờ · <strong>Giao CM0:</strong> gói mô tả robot + cây TF</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Viết mô hình <code>xacro</code>/URDF mô-đun hóa cho robot của bạn với hình học va chạm/footprint chính xác và đầy đủ các khung tọa độ cảm biến (gồm cả khung quang học camera); kiểm tra cây TF bằng <code>tf2_tools</code> <em>(tích lũy vào Dự án P02)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Viết URDF/xacro cho robot của bạn (đúng Platform Profile) với <code>base_link</code> chọn có chủ đích, mọi cảm biến có frame và extrinsic danh định; chạy <code>robot_state_publisher</code>, xem trong RViz2, xuất cây TF, và <strong>kiểm chứng tự động</strong> cây hợp lệ (một gốc, mỗi frame một cha, không vòng, frame quang học đúng REP-103). Đối chiếu số với tính toán tay ở LAB-00-01.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền (P-DD / P-SS / P-AK / P-OM / P-LG)</em></td>
+</tr>
+<tr>
+<td><code>base_link</code> đặt tại</td>
+<td><em>điền: tâm trục bánh / trục sau (Ackermann) / tâm thân (chân)…</em> và lý do</td>
+</tr>
+<tr>
+<td>Cảm biến</td>
+<td><em>liệt kê: LiDAR, IMU, camera, GNSS… với vị trí/hướng so với <code>base_link</code></em></td>
+</tr>
+<tr>
+<td>Ubuntu / ROS 2</td>
+<td>24.04 / Jazzy (hoặc 24.04 / Jazzy)</td>
+</tr>
+<tr>
+<td>Gói</td>
+<td><code>xacro</code>, <code>robot_state_publisher</code>, <code>joint_state_publisher_gui</code>, <code>rviz2</code>, <code>tf2_tools</code>, <code>liburdfdom-tools</code> (đều có trong <code>env/</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Chỉ cần máy đã dựng bằng <code>env/</code> (có RViz2 qua WSLg hoặc X). Số đo vị trí cảm biến: thước, hoặc bản vẽ cơ khí của nhà sản xuất. Phần 6.8 đối chiếu với robot thật là tùy chọn.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">source</span><span class="w"> </span>/opt/ros/jazzy/setup.bash
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/slam_ws/src<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/slam_ws/src
+ros2<span class="w"> </span>pkg<span class="w"> </span>create<span class="w"> </span>--build-type<span class="w"> </span>ament_cmake<span class="w"> </span>--license<span class="w"> </span>Apache-2.0<span class="w"> </span>my_robot_description
+mkdir<span class="w"> </span>-p<span class="w"> </span>my_robot_description/<span class="o">{</span>urdf,launch,rviz,config<span class="o">}</span>
+</code></pre>
+<p>Thêm vào <code>my_robot_description/CMakeLists.txt</code> (trước <code>ament_package()</code>):</p>
+<pre><code><span class="nb">install</span><span class="p">(</span><span class="s">DIRECTORY</span><span class="w"> </span><span class="s">urdf</span><span class="w"> </span><span class="s">launch</span><span class="w"> </span><span class="s">rviz</span><span class="w"> </span><span class="s">config</span><span class="w"> </span><span class="s">DESTINATION</span><span class="w"> </span><span class="s">share/</span><span class="o">${</span><span class="nv">PROJECT_NAME</span><span class="o">}</span><span class="p">)</span>
+</code></pre>
+<p>và trong <code>package.xml</code>: <code>&lt;exec_depend&gt;xacro&lt;/exec_depend&gt;</code>, <code>&lt;exec_depend&gt;robot_state_publisher&lt;/exec_depend&gt;</code>, <code>&lt;exec_depend&gt;joint_state_publisher_gui&lt;/exec_depend&gt;</code>, <code>&lt;exec_depend&gt;rviz2&lt;/exec_depend&gt;</code>.</p>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<ul>
+<li><code>platform/profile.yaml</code> và <code>platform/profile-sheet.md</code> (footprint, cảm biến, extrinsic).</li>
+<li>Bản vẽ/đo thực tế của robot. <strong>Ghi nguồn và độ bất định</strong> của từng số (ví dụ &quot;đo bằng thước, ±5 mm&quot;).</li>
+<li>Ví dụ URDF tham khảo đã xuất: <code>implementations/lab-00-04/example/my_robot.urdf</code>.</li>
+</ul>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Quyết định thiết kế trước khi viết.</strong> Điền vào ghi chú:</p>
+<ol>
+<li><code>base_link</code> ở đâu và vì sao (bài 0.5, mục 4.2): Ackermann ở trục sau; vi sai/skid-steer ở tâm trục bánh hoặc tâm hình học; chân ở tâm thân.</li>
+<li>Có <code>base_footprint</code> không (khuyến nghị cho địa hình nghiêng và robot chân).</li>
+<li>Danh sách frame và tên: chữ thường, gạch dưới (<code>lidar_link</code>, <code>imu_link</code>, <code>gnss_link</code>, <code>camera_link</code>, <code>camera_optical_frame</code>).</li>
+<li>Khớp <strong>động</strong> nào có (bánh <code>continuous</code>, góc lái <code>revolute</code> cho Ackermann, chân cho P-LG) và khớp nào là <code>fixed</code>.</li>
+</ol>
+<p><strong>Bước 2 — Viết xacro.</strong> Tạo <code>urdf/my_robot.urdf.xacro</code>, tách theo mô-đun nếu hợp lý (<code>lidar.xacro</code>, <code>imu.xacro</code>…). Yêu cầu tối thiểu:</p>
+<ul>
+<li><code>base_link</code> là link không hình học; thân (<code>chassis</code>) gắn bằng joint <code>fixed</code>.</li>
+<li>Tham số hóa bằng <code>xacro:property</code>: kích thước thân, bán kính bánh, track, vị trí từng cảm biến (<strong>giá trị khớp <code>platform/profile.yaml</code></strong>).</li>
+<li>Mỗi cảm biến một link + một joint <code>fixed</code> từ <code>base_link</code> (hoặc link cha đã định) với <code>origin xyz rpy</code> danh định.</li>
+<li>Camera: có cả <code>camera_link</code> (x tiến, y trái, z lên) và <code>camera_optical_frame</code> với <code>rpy=&quot;-1.5707963 0 -1.5707963&quot;</code> so với <code>camera_link</code>.</li>
+<li>Theo profile: bánh (<code>continuous</code>) cho P-DD/P-SS/P-OM; khớp lái <code>revolute</code> + bánh cho P-AK; thân + chân đơn giản hóa (hoặc link thân duy nhất) cho P-LG.</li>
+<li>Quán tính và va chạm hợp lý (cần cho Gazebo ở M03; dùng khối hộp/hình trụ đơn giản).</li>
+</ul>
+<p>Khung gợi ý có trong bài 0.6, mục 4.8.</p>
+<p><strong>Bước 3 — Xuất, kiểm cú pháp và kiểm cây.</strong></p>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/slam_ws/src/my_robot_description/urdf
+xacro<span class="w"> </span>my_robot.urdf.xacro<span class="w"> </span>&gt;<span class="w"> </span>/tmp/my_robot.urdf
+check_urdf<span class="w"> </span>/tmp/my_robot.urdf<span class="w">                     </span><span class="c1"># cú pháp URDF và cây link</span>
+urdf_to_graphviz<span class="w"> </span>/tmp/my_robot.urdf<span class="w"> </span>/tmp/my_robot<span class="w"> </span><span class="c1"># vẽ đồ thị link/joint ra PDF</span>
+python3<span class="w"> </span>~/curriculum/00-foundations/implementations/lab-00-04/urdf_check.py<span class="w"> </span>/tmp/my_robot.urdf<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--require<span class="w"> </span>base_link<span class="w"> </span>lidar_link<span class="w"> </span>imu_link<span class="w"> </span>gnss_link<span class="w"> </span>camera_link<span class="w"> </span>camera_optical_frame
+</code></pre>
+<p><code>urdf_check.py</code> phải in <code>KẾT QUẢ: ĐẠT</code> và in biến đổi <code>base_link → frame</code> cho từng frame yêu cầu. Chạy <code>python3 test_urdf_check.py</code> (trong thư mục lab) để thấy các lỗi mà nó bắt: hai cha, hai gốc, vòng, optical sai.</p>
+<p><strong>Bước 4 — Launch và RViz2.</strong> Tạo <code>launch/display.launch.py</code>:</p>
+<pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ament_index_python.packages</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_package_share_directory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch</span><span class="w"> </span><span class="kn">import</span> <span class="n">LaunchDescription</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch.substitutions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch_ros.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch_ros.parameter_descriptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParameterValue</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">generate_launch_description</span><span class="p">():</span>
+    <span class="n">pkg</span> <span class="o">=</span> <span class="n">get_package_share_directory</span><span class="p">(</span><span class="s1">'my_robot_description'</span><span class="p">)</span>
+    <span class="n">xacro_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">pkg</span><span class="p">,</span> <span class="s1">'urdf'</span><span class="p">,</span> <span class="s1">'my_robot.urdf.xacro'</span><span class="p">)</span>
+    <span class="n">robot_description</span> <span class="o">=</span> <span class="n">ParameterValue</span><span class="p">(</span><span class="n">Command</span><span class="p">([</span><span class="s1">'xacro '</span><span class="p">,</span> <span class="n">xacro_file</span><span class="p">]),</span> <span class="n">value_type</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">LaunchDescription</span><span class="p">([</span>
+        <span class="n">Node</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="s1">'robot_state_publisher'</span><span class="p">,</span> <span class="n">executable</span><span class="o">=</span><span class="s1">'robot_state_publisher'</span><span class="p">,</span>
+             <span class="n">parameters</span><span class="o">=</span><span class="p">[{</span><span class="s1">'robot_description'</span><span class="p">:</span> <span class="n">robot_description</span><span class="p">}]),</span>
+        <span class="n">Node</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="s1">'joint_state_publisher_gui'</span><span class="p">,</span> <span class="n">executable</span><span class="o">=</span><span class="s1">'joint_state_publisher_gui'</span><span class="p">),</span>
+        <span class="n">Node</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="s1">'rviz2'</span><span class="p">,</span> <span class="n">executable</span><span class="o">=</span><span class="s1">'rviz2'</span><span class="p">),</span>
+    <span class="p">])</span>
+</code></pre>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/slam_ws<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install<span class="w"> </span>--packages-select<span class="w"> </span>my_robot_description
+<span class="nb">source</span><span class="w"> </span>install/setup.bash
+ros2<span class="w"> </span>launch<span class="w"> </span>my_robot_description<span class="w"> </span>display.launch.py
+</code></pre>
+<p>Trong RViz2: <code>Fixed Frame = base_link</code>; thêm <code>RobotModel</code> (Description Topic <code>/robot_description</code>) và <code>TF</code> (bật tên frame). Kéo các thanh trượt khớp động và quan sát TF thay đổi. Lưu cấu hình thành <code>rviz/display.rviz</code> và sửa launch để dùng <code>-d</code>.</p>
+<p><strong>Bước 5 — Cây TF.</strong></p>
+<pre><code>ros2<span class="w"> </span>run<span class="w"> </span>tf2_tools<span class="w"> </span>view_frames<span class="w">            </span><span class="c1"># tạo frames_&lt;thời gian&gt;.pdf</span>
+ros2<span class="w"> </span>topic<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>/tf_static<span class="w"> </span>--once
+ros2<span class="w"> </span>run<span class="w"> </span>tf2_ros<span class="w"> </span>tf2_echo<span class="w"> </span>base_link<span class="w"> </span>lidar_link
+</code></pre>
+<p>Đối chiếu: mỗi frame đúng một cha; không có frame mồ côi; tên khớp <code>header.frame_id</code> mà driver cảm biến sẽ dùng (kiểm tra trong cấu hình driver thật).</p>
+<p><strong>Bước 6 — Đối chiếu số với LAB-00-01.</strong> Chọn ít nhất hai cảm biến (LiDAR, IMU). Bằng thư viện SE(3) của bạn, tính <code>ᴸT_I</code> (LiDAR ← IMU) từ extrinsic trong <code>profile</code>, rồi so với:</p>
+<pre><code>ros2<span class="w"> </span>run<span class="w"> </span>tf2_ros<span class="w"> </span>tf2_echo<span class="w"> </span>lidar_link<span class="w"> </span>imu_link<span class="w">     </span><span class="c1"># tf2 tính ngược/hợp thành</span>
+</code></pre>
+<p>Hai kết quả phải trùng ≤ 1e−6 (translation) và ≤ 1e−6 rad (rotation). Tính tay một điểm cố định trong thế giới nhìn từ <code>lidar_link</code> khi robot ở <code>(x, y, yaw)</code> bất kỳ (giả lập bằng <code>static_transform_publisher</code> cho <code>map → base_link</code>) và so với <code>tf2</code> biến đổi điểm.</p>
+<p><strong>Bước 7 — Nhất quán với Platform Profile và Nav2.</strong> Kiểm tra: (a) footprint trong URDF (<code>collision</code> hoặc <code>chassis</code>) khớp <code>footprint</code> trong <code>profile.yaml</code> (kích thước, điểm tham chiếu); (b) mọi <code>xacro:property</code> có đơn vị mét/radian và trùng nguồn với profile (ghi một nguồn sự thật: hoặc xacro đọc YAML, hoặc ghi chú rõ chỗ phải đồng bộ thủ công); (c) <code>base_link</code> đúng như đã quyết định ở bước 1. Sai ở đây sẽ gây lỗi âm thầm về footprint/costmap ở M03.</p>
+<p><strong>Bước 8 — (Tùy chọn) Robot thật.</strong> Đo lại vị trí LiDAR/IMU trên robot, so với <code>origin</code> trong URDF; chênh lệch &gt; 1 cm hoặc &gt; 1° cần ghi vào <code>platform/calibration/</code> và đánh dấu &quot;chưa hiệu chuẩn&quot; (hiệu chuẩn chính thức ở M02, T2).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Gói <code>my_robot_description</code> build và <code>ros2 launch ... display.launch.py</code> hiển thị robot và cây TF.</li>
+<li><code>urdf_check.py</code> đạt; <code>check_urdf</code> đạt; <code>view_frames</code> cho cây đúng ý.</li>
+<li>Các số <code>tf2_echo</code> khớp tính toán bằng thư viện SE(3) của bạn.</li>
+<li>Ghi chú ≤ 1 trang: quyết định vị trí <code>base_link</code> và các lỗi bạn gặp khi dựng cây.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URDF hợp lệ</td>
+<td><code>check_urdf</code>, <code>urdf_check.py</code></td>
+<td>0 lỗi</td>
+<td></td>
+</tr>
+<tr>
+<td>Frame có đúng một cha, không vòng</td>
+<td><code>urdf_check.py</code>, <code>view_frames</code></td>
+<td>100%</td>
+<td></td>
+</tr>
+<tr>
+<td>Frame bắt buộc (LiDAR, IMU, GNSS, camera…)</td>
+<td><code>--require</code></td>
+<td>đủ theo profile</td>
+<td></td>
+</tr>
+<tr>
+<td>Sai khác <code>tf2_echo</code> vs tính tay (LAB-00-01)</td>
+<td>2 cảm biến, 3 điểm thử</td>
+<td>translation ≤ 1e−6 m, rotation ≤ 1e−6 rad</td>
+<td></td>
+</tr>
+<tr>
+<td>Footprint URDF vs profile</td>
+<td>So kích thước/điểm tham chiếu</td>
+<td>khớp ≤ 1 mm</td>
+<td></td>
+</tr>
+<tr>
+<td>(Robot thật) sai lệch extrinsic đo vs URDF</td>
+<td>Thước/bản vẽ</td>
+<td>báo cáo (mm, độ)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RViz2 <code>No transform from [x] to [Fixed Frame]</code></td>
+<td><code>robot_state_publisher</code> chưa chạy hoặc <code>Fixed Frame</code> sai</td>
+<td>Kiểm tra node, <code>ros2 topic list</code>, đặt <code>Fixed Frame = base_link</code></td>
+</tr>
+<tr>
+<td>Robot đen/không hiện</td>
+<td>Chưa đặt <code>Description Topic</code>, QoS <code>RobotModel</code></td>
+<td>Chọn <code>/robot_description</code>, Durability <code>Transient Local</code></td>
+</tr>
+<tr>
+<td><code>xacro</code> lỗi <code>undefined macro/property</code></td>
+<td>Thiếu <code>xmlns:xacro</code> hoặc <code>xacro:include</code> sai đường dẫn</td>
+<td>Dùng <code>$(find my_robot_description)</code>; kiểm tra thứ tự khai báo</td>
+</tr>
+<tr>
+<td><code>check_urdf</code>: <code>Failed to find root link</code> / nhiều gốc</td>
+<td>Có link không nối với <code>base_link</code></td>
+<td><code>urdf_check.py</code> chỉ ra link mồ côi</td>
+</tr>
+<tr>
+<td>Cảm biến &quot;nằm sai chỗ&quot; trong RViz</td>
+<td>Đảo trục, đơn vị mm thay m, rpy bằng độ</td>
+<td>Kiểm tra <code>origin xyz</code> (m) và <code>rpy</code> (rad); đối chiếu <code>tf2_echo</code></td>
+</tr>
+<tr>
+<td>Camera point cloud xoay lạ</td>
+<td>Dùng <code>camera_link</code> thay <code>camera_optical_frame</code></td>
+<td>Gắn dữ liệu vào frame quang học</td>
+</tr>
+<tr>
+<td><code>colcon build</code> xong nhưng launch không thấy file</td>
+<td>Thiếu <code>install(DIRECTORY ...)</code></td>
+<td>Thêm vào <code>CMakeLists.txt</code>, build lại</td>
+</tr>
+<tr>
+<td>Hai robot/khai báo cùng tên frame xung đột</td>
+<td>Không dùng <code>frame_prefix</code>/namespace</td>
+<td>Đặt <code>frame_prefix</code> hoặc namespace (bài 0.5)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Gói <code>my_robot_description</code> (URDF/xacro, launch, rviz) trong <code>platform/urdf/</code> hoặc workspace của bạn, kèm cách build.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>view_frames</code> (PDF/ảnh) và ảnh RViz2 có <code>RobotModel</code> + <code>TF</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Kết quả <code>check_urdf</code>, <code>urdf_check.py</code> và bảng mục 8.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú quyết định <code>base_link</code>/frame và bảng extrinsic (kèm độ bất định) trong <code>platform/profile-sheet.md</code> (mục 4).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Báo cáo ngắn ở <code>reports/</code> ghi phiên bản OS, ROS 2 và gói đã dùng.</li>
+</ul>
+
+</body>
+</html>

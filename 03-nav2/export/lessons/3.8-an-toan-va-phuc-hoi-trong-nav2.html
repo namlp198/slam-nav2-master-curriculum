@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 3.8 — An toàn và phục hồi trong Nav2</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-38--an-toàn-và-phục-hồi-trong-nav2">Bài 3.8 — An toàn và phục hồi trong Nav2</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, tính vùng an toàn 2 giờ, LAB-03-07 và LAB-03-06 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 3.8 · <strong>Bài trước:</strong> <a href="../../../02-lidar-visual-lio/export/lessons/2.2-anh-huong-cua-nen-tang-len-cam-bien.html">2.2</a>, <a href="3.2-costmap.html">3.2</a>, <a href="3.4-dieu-khien-cuc-bo.html">3.4</a>, <a href="3.6-behavior-tree.html">3.6</a>, <a href="3.7-bo-chuyen-lenh-chuyen-dong-motion-command-adapter.html">3.7</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-03-06.html">LAB-03-06</a>, <a href="../labs/LAB-03-07.html">LAB-03-07</a></p>
+</blockquote>
+<blockquote>
+<p><strong>Phạm vi và giới hạn.</strong> Bài này dạy kỹ thuật phần mềm điều hướng an toàn: tính vùng dừng, cấu hình Collision Monitor, phục hồi và khởi động lại có kiểm soát. <strong>Nó không phải thiết kế an toàn chức năng được chứng nhận.</strong> Stack Nav2 và ROS 2 không đạt cấp an toàn chức năng; mọi ứng dụng có người hoặc rủi ro nghiêm trọng cần dừng khẩn <strong>phần cứng độc lập</strong> và đánh giá rủi ro theo tiêu chuẩn áp dụng (ví dụ họ ISO 13849, IEC 61508, hoặc tiêu chuẩn riêng cho xe tự hành). Giáo trình xử lý phần cứng ở track T1.</p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Điều hướng tốt vẫn thất bại: cảm biến bỏ sót, người bước ra từ khuất tầm nhìn, nền trơn, lệnh trễ, tiến trình treo. Câu hỏi an toàn không phải &quot;tránh vật cản như thế nào&quot; (đó là việc của costmap và controller, bài 3.2 và 3.4), mà là <strong>&quot;khi tất cả những thứ đó sai, điều gì ngăn robot gây hại?&quot;</strong>. Câu trả lời là <strong>nhiều lớp độc lập</strong>, mỗi lớp giả định lớp trên đã hỏng.</p>
+<p>Bài này gom bốn việc: (1) <strong>Collision Monitor</strong>: lớp bảo vệ độc lập quanh đầu ra Nav2, hoạt động trên dữ liệu cảm biến thô; (2) <strong>giới hạn tốc độ theo vùng</strong> và quãng dừng, để vùng an toàn đủ lớn; (3) <strong>dừng khẩn</strong> phía phần mềm và vị trí của nó so với phần cứng; (4) <strong>phục hồi và khởi động lại có kiểm soát</strong>: hành vi nào thực hiện được và an toàn trên nền tảng, cách phát hiện kẹt, xử lý goal thất bại, và vì sao &quot;tự thử lại mọi thứ&quot; là nguy hiểm.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả mô hình nhiều lớp bảo vệ và vị trí của từng lớp (costmap, controller, Collision Monitor, adapter watchdog, E-stop phần cứng).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính quãng dừng <code>s_stop(v)</code> từ độ trễ và giảm tốc đo được; suy ra kích thước vùng dừng, giảm tốc và tiếp cận.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cấu hình Collision Monitor: đa giác/vòng tròn, nguồn dữ liệu, hành động <code>stop</code>/<code>slowdown</code>/<code>limit</code>/<code>approach</code>, <code>min_points</code>, <code>source_timeout</code>; hiểu đánh đổi báo động giả và bỏ sót.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân tích ngân sách trễ đầu-cuối từ cảm biến đến dừng thực tế và đo nó.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dùng speed filter và giới hạn tốc độ theo vùng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân loại hành vi phục hồi theo nền tảng: cái nào không an toàn hoặc không thực hiện được; kiểm tra va chạm cho phục hồi.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế phát hiện kẹt, xử lý goal thất bại, dừng an toàn và khởi động lại có kiểm soát.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt dừng khẩn phần mềm với E-stop phần cứng và nêu giới hạn của phần mềm.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 2.2 (vùng mù, ghost, trễ cảm biến), 3.2 (costmap, voxel), 3.4 (controller, giới hạn gia tốc), 3.6 (BT, recovery), 3.7 (adapter, watchdog).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-các-lớp-bảo-vệ-độc-lập">4.1 Các lớp bảo vệ độc lập</h3>
+<pre><code> lớp 1  Quy hoạch tránh vật cản      costmap toàn cục + planner           (chậm, 1 Hz; vật cản đã biết)
+ lớp 2  Tránh cục bộ                  costmap cục bộ + controller          (10–50 Hz; vật cản mới)
+ lớp 3  Collision Monitor            cảm biến thô → dừng/giảm tốc          (độc lập với planner/controller)
+ lớp 4  Adapter + watchdog            giới hạn cứng, timeout, FSM          (gần cơ cấu; chống lệnh hỏng)
+ lớp 5  E-stop / bumper PHẦN CỨNG     cắt nguồn/phanh                       (độc lập hoàn toàn với phần mềm) — track T1
+</code></pre>
+<p>Nguyên tắc: <strong>các lớp càng sâu càng đơn giản, nhanh và độc lập</strong>. Lớp 3 không dùng costmap (có thể lỗi/cũ), không dùng đường đi của planner, không phụ thuộc BT; nó chỉ xem <em>vùng trước mặt robot có điểm cảm biến hay không</em>. Lớp 5 không dùng ROS. Không lớp nào được &quot;tin&quot; lớp trên đã thành công.</p>
+<h3 id="42-quãng-dừng-và-vùng-an-toàn">4.2 Quãng dừng và vùng an toàn</h3>
+<p>Khi lệnh dừng được phát tại <code>t = 0</code> với vận tốc <code>v</code>, robot đi thêm:</p>
+<pre><code> s_stop(v) = v · τ  +  v² / (2·d)
+</code></pre>
+<ul>
+<li><code>τ</code> = <strong>tổng độ trễ</strong> từ lúc vật cản xuất hiện đến lúc robot bắt đầu giảm tốc (mục 4.5).</li>
+<li><code>d</code> = <strong>giảm tốc thực tế đạt được</strong> của <em>cả chuỗi</em> (phanh/động cơ, mặt sàn, <strong>và giới hạn giảm tốc của Velocity Smoother/adapter</strong>, vì Collision Monitor xuất <code>cmd_vel = 0</code> ngay nhưng các tầng sau có thể làm trơn).</li>
+</ul>
+<p><strong>Ví dụ số</strong> (đo thật phải thay cho các giá trị này):</p>
+<table>
+<thead>
+<tr>
+<th><code>v</code> (m/s)</th>
+<th><code>τ</code> (s)</th>
+<th><code>d</code> (m/s²)</th>
+<th><code>s_stop</code> (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5</td>
+<td>0.15</td>
+<td>0.5</td>
+<td>0.325</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>0.15</td>
+<td>1.0</td>
+<td>0.65</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>0.20</td>
+<td>1.0</td>
+<td>1.43</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>0.20</td>
+<td>1.5</td>
+<td>1.73</td>
+</tr>
+</tbody>
+</table>
+<p>Quãng dừng tăng <strong>bậc hai</strong> theo <code>v</code>: gấp đôi tốc độ gấp ~4 lần phần phanh. Hệ quả thiết kế:</p>
+<ol>
+<li><strong>Đặt tốc độ tối đa theo tầm nhìn và quãng dừng:</strong> <code>v_max</code> sao cho <code>s_stop(v_max) + lề ≤ tầm cảm biến đáng tin</code>. Ví dụ LiDAR tin cậy tới 5 m nhưng người bước ra từ khuất tầm nhìn ở 2 m: <code>v_max</code> phải thấp để <code>s_stop</code> ≤ 2 m trừ lề.</li>
+<li><strong>Vùng dừng (stop polygon)</strong> phía trước phải <strong>dài hơn <code>s_stop(v)</code></strong> cộng khoảng chiếm của thân robot tới điểm tham chiếu và lề. Nếu vùng cố định, chọn theo <code>v_max</code>; nếu muốn linh hoạt, dùng <strong>nhiều vùng theo tốc độ</strong> (<code>VelocityPolygon</code>, hoặc lệnh <code>limit</code>).</li>
+<li><strong>Vùng giảm tốc (slowdown):</strong> bao quanh vùng dừng, kéo dài tới <code>s_stop(v) + quãng giảm tốc mong muốn</code>. Vào vùng này robot giảm tốc theo <code>slowdown_ratio</code> để khi gặp vật cản đã chậm.</li>
+<li><strong>Vùng tiếp cận (approach):</strong> thay vì kích thước cố định, tính theo <em>thời gian tới va chạm</em>: mô phỏng lệnh hiện tại phía trước và bảo đảm <code>t_va_chạm ≥ time_before_collision</code>; tốc độ cho phép xấp xỉ <code>v ≤ d_vật/t_tc</code>. Ví dụ vật cản cách 1.0 m và <code>t_tc = 2 s</code> ⇒ <code>v ≤ 0.5 m/s</code>.</li>
+<li><strong>Hướng khác:</strong> lùi cần vùng riêng (nhiều robot không có cảm biến sau); <strong>quay</strong> quét hai bên: khi <code>ω</code> lớn, góc thân phía trước quét lệch ngang; vùng cần phình theo hướng quay hoặc dùng vòng tròn bán kính <code>r_circ</code>.</li>
+</ol>
+<h3 id="43-collision-monitor">4.3 Collision Monitor</h3>
+<p>Collision Monitor (<code>nav2_collision_monitor</code>) là một node <strong>lifecycle</strong> nằm giữa đầu ra Nav2 và robot, độc lập với planner/controller:</p>
+<pre><code> cmd_vel_smoothed (từ Velocity Smoother)  ─┐
+ nguồn cảm biến: /scan, /points, Range     ─┼─► collision_monitor ──► cmd_vel (tới adapter)
+ TF: sensor → base → odom                   ─┘     ▲ đa giác vùng (stop / slowdown / limit / approach)
+</code></pre>
+<p><strong>Cấu hình.</strong> Một danh sách <strong>polygon</strong> (các đối tượng) và danh sách <strong>nguồn</strong> (observation sources). Mỗi polygon có: <code>type</code> (<code>polygon</code> với <code>points</code>, <code>circle</code> với <code>radius</code>, hoặc loại phụ thuộc vận tốc ở bản mới), <code>action_type</code>, <code>min_points</code>, <code>visualize</code>, <code>enabled</code>. Mỗi nguồn có <code>type</code> (<code>scan</code>, <code>pointcloud</code>, <code>range</code>, …), <code>topic</code>, <code>min_height</code>/<code>max_height</code> (point cloud), <code>obstacles_angle_min/max</code> (scan). Các tham số chung: <code>base_frame_id</code>, <code>odom_frame_id</code>, <code>cmd_vel_in_topic</code>, <code>cmd_vel_out_topic</code>, <code>transform_tolerance</code>, <code>source_timeout</code>, <code>base_shift_correction</code>, <code>stop_pub_timeout</code>. Tên đúng theo bản bạn.</p>
+<p><strong>Bốn kiểu hành động:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Hành động</th>
+<th>Hiệu ứng</th>
+<th>Dùng cho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stop</code></td>
+<td><code>cmd_vel_out = 0</code> nếu vùng có ≥ <code>min_points</code> điểm</td>
+<td>Vùng dừng gần</td>
+</tr>
+<tr>
+<td><code>slowdown</code></td>
+<td>Nhân vận tốc với <code>slowdown_ratio</code> (&lt; 1)</td>
+<td>Vùng giảm tốc</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>Giới hạn <code>linear_limit</code>, <code>angular_limit</code> khi có vật trong vùng</td>
+<td>Hạn chế tốc độ gần người/vật</td>
+</tr>
+<tr>
+<td><code>approach</code></td>
+<td>Tính tốc độ tối đa sao cho thời gian tới va chạm ≥ <code>time_before_collision</code> (mô phỏng với <code>simulation_time_step</code>), dựa trên hình học vùng (thường là footprint)</td>
+<td>Tiếp cận tốc độ tương thích vật cản</td>
+</tr>
+</tbody>
+</table>
+<p>Ba thuộc tính quan trọng:</p>
+<ol>
+<li><strong>Tuyệt đối trên đầu ra:</strong> lệnh vào tới monitor luôn bị cắt ở đây dù planner nói gì; nhưng nó <strong>chỉ giảm/hủy</strong> lệnh, không đẩy robot ra khỏi vùng nguy hiểm (không biết chạy lùi). Nếu robot đã nằm trong vùng dừng (ví dụ người bước vào sát), monitor giữ <code>0</code> mãi. Cần quy trình ra (hạ vùng tạm thời, hoặc lệnh tay) và BT biết trạng thái này (topic trạng thái của monitor).</li>
+<li><strong>Chỉ tin dữ liệu &quot;tươi&quot;:</strong> nếu một nguồn không cập nhật trong <code>source_timeout</code>, monitor mặc định coi là <strong>lỗi</strong> và dừng (hoặc bỏ qua tùy tham số); bạn phải chọn phản ứng đúng với an toàn.</li>
+<li><strong><code>min_points</code></strong> giảm báo động giả do nhiễu (một điểm lẻ), đổi lại có thể bỏ sót vật mỏng/nhỏ: chọn theo mật độ điểm thật ở khoảng cách vùng (LiDAR 0.25° ở 1 m: khoảng 4.4 mm/tia; ở 5 m: 22 mm/tia: vật 5 cm cho ~2 điểm ở 5 m).</li>
+</ol>
+<p><strong>Chọn nguồn:</strong></p>
+<ul>
+<li>LiDAR 2D (một mặt phẳng) bỏ sót vật thấp/treo, và có &quot;tường ma&quot; khi chúc đầu (bài 2.2): lọc sàn, <code>min_height</code>; thêm camera/LiDAR 3D/siêu âm cho vật khác độ cao.</li>
+<li>Dùng cảm biến <strong>khác</strong> với cảm biến chính của SLAM nếu có thể (độc lập lỗi chung).</li>
+<li>Mỗi nguồn cần TF đúng và <strong>độ trễ đo được</strong> (mục 4.5).</li>
+</ul>
+<h3 id="44-báo-động-giả-và-bỏ-sót">4.4 Báo động giả và bỏ sót</h3>
+<p>Vùng quá rộng hoặc <code>min_points</code> quá thấp: robot dừng vì bụi, mưa, phản xạ (báo động giả), &quot;kẹt&quot; ở lối hẹp. Vùng quá hẹp: bỏ sót. Đây là bài toán <strong>đánh đổi hai loại lỗi</strong>, giống một phép phân loại: không có điểm hoạt động hoàn hảo. Cách xử lý có kỷ luật:</p>
+<ol>
+<li>Đo <strong>phân bố nhiễu</strong> khi robot đứng yên ở môi trường điển hình (bao nhiêu điểm ma trong vùng/giây).</li>
+<li>Chọn vùng và <code>min_points</code> để báo động giả ở tốc độ vận hành dưới ngân sách (ví dụ ≤ 1 lần dừng giả/giờ), đo bằng chạy dài.</li>
+<li>Chọn <strong>ca xấu nhất</strong> (vật nhỏ nhất cần phát hiện, tốc độ cao nhất) và kiểm tra bằng thí nghiệm (mục 4.5).</li>
+<li>Với vùng hẹp (kho, cửa): <code>enabled</code> theo vùng bằng costmap filter/binary filter, hoặc giảm tốc trước khi vào.</li>
+</ol>
+<h3 id="45-ngân-sách-trễ-đầu-cuối">4.5 Ngân sách trễ đầu-cuối</h3>
+<p><code>τ</code> trong <code>s_stop</code> là tổng các thành phần. Ví dụ ngân sách (đo thật để thay):</p>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Trường hợp xấu nhất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LiDAR 10 Hz: vật xuất hiện ngay sau quét</td>
+<td>100 ms</td>
+</tr>
+<tr>
+<td>Xử lý/driver và truyền (DDS, TF)</td>
+<td>10 ms</td>
+</tr>
+<tr>
+<td>Collision Monitor (50 Hz)</td>
+<td>20 ms</td>
+</tr>
+<tr>
+<td>Truyền tới adapter</td>
+<td>5 ms</td>
+</tr>
+<tr>
+<td>Adapter + vòng điều khiển cơ cấu</td>
+<td>20 ms</td>
+</tr>
+<tr>
+<td>Trễ cơ cấu/động cơ đến giảm tốc thực</td>
+<td>80 ms</td>
+</tr>
+<tr>
+<td><strong>Tổng <code>τ</code></strong></td>
+<td><strong>≈ 235 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Với <code>τ = 0.235 s</code>, <code>d = 1.0 m/s²</code>: <code>s_stop(1.0 m/s) = 0.235 + 0.5 = 0.735 m</code>; <code>s_stop(1.5) ≈ 1.48 m</code> (với <code>d = 1.0</code>), <code>s_stop(0.5, d=0.5) ≈ 0.37 m</code>.</p>
+<p><strong>Cách đo</strong> (LAB-03-07), mỗi bước có dấu thời gian chung (một đồng hồ):</p>
+<ol>
+<li>Đặt vật cản chuẩn xuất hiện đột ngột (tấm bìa rơi/đẩy vào) hoặc dùng mô phỏng spawn vật tại <code>t0</code> đã biết.</li>
+<li>Ghi lại <code>t1</code> = thời điểm <code>cmd_vel_out</code> đầu tiên bằng 0 (hoặc giảm) tại monitor; <code>t2</code> = thời điểm vận tốc đo (odometry/mocap) về 0; và khoảng cách đi thêm <code>s</code>.</li>
+<li><code>τ_monitor = t1 − t0</code>, <code>τ_tổng = t_bắt đầu giảm tốc − t0</code>; so với ngân sách.</li>
+<li>Lặp ≥ 20 lần ở mỗi tốc độ; báo cáo <strong>phân vị 95–99 và tối đa</strong>, không chỉ trung bình (bài 2.6).</li>
+<li>Đối chiếu <code>s</code> đo được với <code>s_stop</code> tính; nếu <code>s</code> &gt; <code>s_stop</code>, sửa <code>τ</code> hoặc <code>d</code>.</li>
+</ol>
+<p>Vùng dừng sai thường do dùng <code>d</code> theo datasheet (phanh tối đa) thay vì theo giới hạn giảm tốc đang cài ở smoother/adapter.</p>
+<h3 id="46-giới-hạn-tốc-độ-và-speed-filter">4.6 Giới hạn tốc độ và speed filter</h3>
+<p>Giảm <code>v</code> là cách rẻ nhất giảm <code>s_stop</code> (bậc hai). Công cụ:</p>
+<ul>
+<li><strong>Giới hạn tốc độ động</strong> (<code>speed_limit</code> topic): đặt phần trăm hoặc tuyệt đối cho controller/smoother.</li>
+<li><strong>Speed filter</strong> (costmap filter, bài 3.2): đọc mặt nạ; vùng có giá trị đặt giới hạn tốc độ khi robot ở trong vùng (hành lang người đi bộ, khúc quanh khuất, cửa, bề mặt trơn).</li>
+<li><strong>Giới hạn theo trạng thái:</strong> pin yếu, tải, mất định vị (hiệp phương sai lớn), mặt sàn ướt: adapter/monitor giảm <code>v_max</code>.</li>
+<li><strong>Giới hạn theo vật cản:</strong> <code>limit</code>/<code>approach</code> trong monitor.</li>
+</ul>
+<p>Giới hạn tốc độ nên <strong>liên tục</strong> (không bậc thang) và có độ trễ trễ (hysteresis) để tránh chớp. Ghi mọi nguồn giới hạn vào bảng (một &quot;nguồn thật&quot; cho mỗi loại; bài 3.4).</p>
+<h3 id="47-dừng-khẩn-phần-mềm-so-với-phần-cứng">4.7 Dừng khẩn: phần mềm so với phần cứng</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dừng khẩn phần mềm</th>
+<th>E-stop phần cứng (T1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cơ chế</td>
+<td>Topic <code>/estop</code>, dịch vụ, cờ trong FSM adapter; lệnh <code>0</code></td>
+<td>Mạch ngắt nguồn động cơ/phanh/STO độc lập MCU/PC</td>
+</tr>
+<tr>
+<td>Phụ thuộc</td>
+<td>Nguồn điện logic, OS, ROS, adapter</td>
+<td>Chỉ phần cứng an toàn</td>
+</tr>
+<tr>
+<td>Độ tin cậy</td>
+<td>Phụ thuộc phần mềm chạy đúng</td>
+<td>Thiết kế để an toàn khi lỗi (fail-safe)</td>
+</tr>
+<tr>
+<td>Dùng cho</td>
+<td>Dừng có kiểm soát, tắt từ xa, tích hợp với hệ thống cấp cao</td>
+<td>Mọi nguy hiểm liên quan đến người/tài sản</td>
+</tr>
+<tr>
+<td>Giới hạn</td>
+<td>Không dựa vào nó để bảo vệ người</td>
+<td>Tốn thiết kế điện/cơ</td>
+</tr>
+</tbody>
+</table>
+<p>Thiết kế phần mềm tốt: (1) E-stop phần mềm là <strong>chốt (latch)</strong>: sau khi kích hoạt, chỉ thoát bằng thao tác rõ ràng, không tự nhả; (2) có <strong>ưu tiên cao nhất</strong> trong mux lệnh (bài 3.7); (3) <strong>mọi nút bấm E-stop phần cứng báo ngược</strong> lên phần mềm (trạng thái <code>ESTOP</code>) để Nav2/BT không tiếp tục &quot;điều hướng&quot; robot đã bị cắt nguồn; (4) khi E-stop phần cứng nhả, phần mềm <strong>không tự chạy lại</strong>, yêu cầu reset có xác nhận.</p>
+<h3 id="48-hành-vi-phục-hồi-cái-nào-dùng-được">4.8 Hành vi phục hồi: cái nào dùng được?</h3>
+<p>Nav2 có các hành vi: <strong>xóa costmap</strong>, <code>Spin</code>, <code>BackUp</code>, <code>Wait</code>, <code>DriveOnHeading</code>, <code>AssistedTeleop</code>. Mỗi hành vi là <em>chuyển động hoặc thay đổi trạng thái</em>, nên có điều kiện an toàn riêng:</p>
+<table>
+<thead>
+<tr>
+<th>Hành vi</th>
+<th>Rủi ro</th>
+<th>Điều kiện</th>
+<th>Nền tảng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Xóa costmap</td>
+<td>Xóa nhầm vật cản thật (nếu cảm biến mù tạm thời)</td>
+<td>Chỉ khi <code>Collision Monitor</code> còn hoạt động; không xóa khi robot đang chuyển động mạnh</td>
+<td>Mọi profile</td>
+</tr>
+<tr>
+<td><code>Wait</code></td>
+<td>Không</td>
+<td>—</td>
+<td>Mọi profile</td>
+</tr>
+<tr>
+<td><code>Spin</code></td>
+<td>Quét <code>r_circ</code> va chạm; trượt; hao mòn</td>
+<td>Không gian xung quanh trống (kiểm tra bằng costmap/monitor); tốc độ thấp</td>
+<td>P-DD, P-OM; thận trọng với P-SS; <strong>không</strong> với P-AK; P-LG tùy chế độ</td>
+</tr>
+<tr>
+<td><code>BackUp</code></td>
+<td>Không có cảm biến sau; vật cản phía sau</td>
+<td>Cảm biến/vùng an toàn phía sau, tốc độ lùi thấp</td>
+<td>Cần cảm biến sau; Ackermann: lùi thẳng/đường kiểm tra</td>
+</tr>
+<tr>
+<td><code>DriveOnHeading</code></td>
+<td>Tương tự <code>BackUp</code></td>
+<td>Kiểm tra va chạm đường thẳng</td>
+<td>Tùy nền tảng</td>
+</tr>
+<tr>
+<td><code>AssistedTeleop</code></td>
+<td>Người điều khiển từ xa</td>
+<td>Giám sát; giới hạn tốc độ</td>
+<td>Tùy ứng dụng</td>
+</tr>
+</tbody>
+</table>
+<p>Các hành vi chuyển động của Behavior Server <strong>mô phỏng trước</strong> (tham số như <code>simulate_ahead_time</code>) và hủy nếu va chạm trên costmap cục bộ; nhưng costmap không thấy vật ngoài tầm cảm biến hoặc bên dưới/trên mặt phẳng LiDAR. Vì vậy mỗi hành vi chuyển động phải có <strong>lớp 3 và 4</strong> vẫn bật. Với nền tảng không thực hiện được (Ackermann quay tại chỗ), <strong>xóa khỏi cây BT</strong>, đừng để chúng &quot;thất bại im lặng&quot; (bài 3.6).</p>
+<h3 id="49-phát-hiện-kẹt-và-xử-lý-goal-thất-bại">4.9 Phát hiện kẹt và xử lý goal thất bại</h3>
+<p><strong>Kẹt (stuck):</strong> robot nhận lệnh nhưng không tiến. Tín hiệu:</p>
+<ul>
+<li><strong>Progress checker</strong> (bài 3.4): không di chuyển ≥ <code>required_movement_radius</code> trong <code>movement_time_allowance</code>.</li>
+<li><strong>Điều kiện <code>IsStuck</code></strong> (BT): vận tốc đo thấp trong khi lệnh cao liên tục (<code>|v_cmd| &gt; ngưỡng</code>, <code>|v_meas| &lt; ngưỡng</code> trong N s).</li>
+<li><strong>Dao động:</strong> đổi dấu vận tốc nhiều lần trong cửa sổ ngắn (<code>Oscillation</code> critic hoặc kiểm tra riêng).</li>
+<li><strong>Dòng động cơ cao, odometry đứng:</strong> phía driver/adapter.</li>
+</ul>
+<p>Phân biệt <strong>kẹt do cản trở</strong> (monitor giữ <code>0</code>, người đứng trước mặt: <em>không phải lỗi</em>, hãy chờ) và <strong>kẹt do hệ thống</strong> (costmap sai, controller lỗi). Đừng phục hồi bằng chuyển động khi lý do là vùng dừng của monitor đang bị kích hoạt.</p>
+<p><strong>Goal thất bại:</strong> các nguyên nhân có cấu trúc (không có đường, controller thất bại, mất định vị, mất TF, tắc, mất pin). Quy trình xử lý:</p>
+<pre><code> thất bại ──► phân loại nguyên nhân (mã lỗi action, trạng thái giám sát)
+          ├─ tạm thời (vật động, ô ma)     → thử lại có giới hạn (xóa costmap, chờ, lập lại)
+          ├─ vật cản/thiết bị              → chờ có thời hạn → báo người vận hành
+          ├─ mất định vị/TF/cảm biến       → DỪNG, không phục hồi bằng chuyển động; yêu cầu định vị lại (bài 4.1)
+          └─ lỗi hệ thống / vượt ngân sách → dừng an toàn, trạng thái FAULT, ghi log đầy đủ, báo
+</code></pre>
+<p><strong>Nguyên tắc:</strong> <em>khi mất khả năng cảm nhận (định vị, cảm biến), dừng; đừng cố điều hướng bằng chuyển động mù.</em> Mỗi lần thử lại phải <strong>được giới hạn</strong> (số lần, thời gian) và <strong>ghi lý do</strong> (bài 3.6 mục 4.4).</p>
+<h3 id="410-dừng-an-toàn-và-khởi-động-lại-có-kiểm-soát">4.10 Dừng an toàn và khởi động lại có kiểm soát</h3>
+<ol>
+<li><strong>Dừng an toàn (safe stop):</strong> giảm tốc có kiểm soát đến 0 (không tắt cơ cấu đột ngột nếu không cần; không dừng giữa lối đi mà chặn đường khẩn cấp nếu tránh được), giữ phanh, báo trạng thái.</li>
+<li><strong>Điều kiện khởi động lại:</strong> (a) nguyên nhân gốc đã giải quyết/xác nhận; (b) định vị hợp lệ (hiệp phương sai dưới ngưỡng, bài 4.1); (c) TF liên tục, cảm biến &quot;tươi&quot;; (d) vùng an toàn trống hoặc có người xác nhận; (e) E-stop đã nhả và có xác nhận của người vận hành (nếu mức rủi ro đòi).</li>
+<li><strong>Khởi động mềm:</strong> áp slew từ 0, tốc độ thấp trong ít giây đầu hoặc quãng đầu; kiểm tra <code>v_cmd</code> và <code>v_meas</code> khớp (cơ cấu hoạt động).</li>
+<li><strong>Chống lặp:</strong> nếu thất bại lặp lại trong cùng vùng ≥ N lần, <strong>không thử nữa</strong>; đánh dấu vùng (keepout tạm hoặc báo người) và chuyển tác vụ khác.</li>
+<li><strong>Ghi lại:</strong> ghi bag/ảnh chụp trạng thái tại thời điểm lỗi để hồi quy (T3).</li>
+</ol>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> LiDAR/Range/Camera ──► [lọc sàn, tự lọc] ──► collision_monitor ◄── cmd_vel_smoothed (velocity_smoother)
+                                                    │ cmd_vel (đã cắt/giảm)
+                                                    ▼
+ /estop_hw (nút phần cứng) ──► adapter FSM ◄─ /estop_sw ──► mux ưu tiên ──► adapter ──► driver
+        ▲                                                         │ watchdog
+        └──────────── phản hồi trạng thái ◄────────────────────────┘
+ giám sát: /collision_monitor_state, /diagnostics, BT log, bag tại thời điểm lỗi
+</code></pre>
+<p>Khối cấu hình tối thiểu (Collision Monitor; tên tham số tham khảo, xác minh theo bản):</p>
+<pre><code><span class="nt">collision_monitor</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ros__parameters</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">base_frame_id</span><span class="p">:</span><span class="w"> </span><span class="s">"base_link"</span>
+<span class="w">    </span><span class="nt">odom_frame_id</span><span class="p">:</span><span class="w"> </span><span class="s">"odom"</span>
+<span class="w">    </span><span class="nt">cmd_vel_in_topic</span><span class="p">:</span><span class="w"> </span><span class="s">"cmd_vel_smoothed"</span>
+<span class="w">    </span><span class="nt">cmd_vel_out_topic</span><span class="p">:</span><span class="w"> </span><span class="s">"cmd_vel"</span>
+<span class="w">    </span><span class="nt">transform_tolerance</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.2</span>
+<span class="w">    </span><span class="nt">source_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">    </span><span class="nt">stop_pub_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.0</span>
+<span class="w">    </span><span class="nt">polygons</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"StopZone"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"SlowZone"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">StopZone</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"polygon"</span>
+<span class="w">      </span><span class="nt">points</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0.55</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.30</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.55</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">-0.30</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">-0.30</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">-0.30</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">-0.30</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.30</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># từ s_stop(v_max) + footprint + lề</span>
+<span class="w">      </span><span class="nt">action_type</span><span class="p">:</span><span class="w"> </span><span class="s">"stop"</span>
+<span class="w">      </span><span class="nt">min_points</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="w">      </span><span class="nt">visualize</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">SlowZone</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"polygon"</span>
+<span class="w">      </span><span class="nt">points</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">1.20</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.45</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1.20</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">-0.45</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">-0.30</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">-0.45</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">-0.30</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.45</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">action_type</span><span class="p">:</span><span class="w"> </span><span class="s">"slowdown"</span>
+<span class="w">      </span><span class="nt">slowdown_ratio</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.4</span>
+<span class="w">      </span><span class="nt">min_points</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="w">      </span><span class="nt">visualize</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">observation_sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"scan"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">scan</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="s">"scan"</span><span class="p p-Indicator">,</span><span class="nt"> topic</span><span class="p">:</span><span class="w"> </span><span class="s">"scan"</span><span class="w"> </span><span class="p p-Indicator">}</span>
+</code></pre>
+<p>Mỗi giá trị trên phải có <strong>lý do</strong> trong bảng tham số (ví dụ &quot;0.55 = 0.30 phần thân phía trước + 0.20 phần phanh ở 0.5 m/s + 0.05 lề&quot;). Quy trình chuẩn của T1: <strong>đo quãng dừng</strong> ở 3–4 tốc độ, tính vùng, kiểm chứng bằng thí nghiệm, ghi lại.</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>s_stop = v·τ + v²/(2d)</code></td>
+<td>Quãng dừng</td>
+<td><code>d</code> thật nhỏ hơn (sàn trơn, tải nặng); <code>τ</code> bị đánh giá thấp (jitter, tải CPU)</td>
+</tr>
+<tr>
+<td><code>τ = Σ</code> các thành phần trễ</td>
+<td>Ngân sách trễ</td>
+<td>Quên cơ cấu/tầng smoother; lấy trung bình thay vì xấu nhất</td>
+</tr>
+<tr>
+<td>Vùng dừng ≥ <code>s_stop(v_max)</code> + lề</td>
+<td>Dừng trước khi chạm</td>
+<td>Tốc độ vượt <code>v_max</code> (do lỗi, độ dốc); cảm biến mù</td>
+</tr>
+<tr>
+<td><code>v ≤ d_vật / t_tc</code> (approach)</td>
+<td>Tốc độ tương thích vật cản</td>
+<td>Vật di chuyển nhanh; ước lượng khoảng cách sai</td>
+</tr>
+<tr>
+<td>Cảm biến thấy vật trong vùng</td>
+<td>Collision Monitor bắt được</td>
+<td>Vật thấp/treo/kính/mỏng; ngoài mặt phẳng</td>
+</tr>
+<tr>
+<td>Các lớp độc lập về lỗi</td>
+<td>Nhiều lớp thật sự bảo vệ</td>
+<td>Lỗi chung (cùng cảm biến, cùng nguồn, cùng OS)</td>
+</tr>
+<tr>
+<td>E-stop phần cứng độc lập phần mềm</td>
+<td>Dừng bảo đảm</td>
+<td>E-stop đi qua MCU/PC (không độc lập)</td>
+</tr>
+<tr>
+<td>Thử lại có giới hạn</td>
+<td>Không vòng lặp vô hạn</td>
+<td>Phục hồi chuyển động khi mất định vị</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Quãng dừng thường ngắn; vùng chữ nhật hoặc tròn; <code>Spin</code> thường hợp lệ nhưng kiểm tra <code>r_circ</code> và vật xung quanh; thêm vùng lùi nếu có <code>BackUp</code>.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Phanh/trượt kéo dài quãng dừng và thay đổi theo mặt sàn: đo trên mọi bề mặt dùng; quay tại chỗ có thể va thân vào vật gần: vùng tròn; hạn chế <code>Spin</code>; nguy cơ odometry sai sau phục hồi bằng chuyển động.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Quãng dừng dài (khối lượng, tốc độ); vùng dừng theo tốc độ (nhiều vùng), phía sau thường mù; <strong>không</strong> <code>Spin</code>; <code>BackUp</code> chỉ với cảm biến sau; vùng quét theo cung quay (không chỉ hình chữ nhật).</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Chuyển động ngang: vùng đối xứng/tròn, vùng riêng theo hướng <code>vy</code>; hiệu năng phanh theo hướng khác nhau; kiểm tra va chạm cho phục hồi dịch ngang.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Quãng dừng phụ thuộc dáng đi và có thể có &quot;chuyển tiếp dừng&quot; (không dừng tức thì); API có lệnh dừng riêng/tư thế an toàn; ngã là chế độ lỗi; khi mất cảm biến hoặc định vị: dừng/đứng yên theo tư thế an toàn thay vì tiếp tục đi; phục hồi chuyển động qua API cần kiểm tra chế độ.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit:</p>
+<ul>
+<li><code>nav2_collision_monitor/</code> (<code>collision_monitor_node.cpp</code>: <code>processStopSlowdownLimit</code>, <code>processApproach</code>, cách gộp nhiều polygon; <code>polygon.cpp</code>, <code>circle.cpp</code>, <code>velocity_polygon.cpp</code>; <code>scan.cpp</code>, <code>pointcloud.cpp</code>, <code>range.cpp</code>; <code>source.cpp</code>: kiểm tra <code>source_timeout</code>).</li>
+<li><code>nav2_velocity_smoother/</code>, <code>nav2_costmap_2d/costmap_filters/</code> (speed filter, keepout, binary), <code>nav2_behaviors/</code> (<code>spin.cpp</code>, <code>back_up.cpp</code>, <code>drive_on_heading.cpp</code>, <code>timed_behavior.hpp</code>, mô phỏng va chạm; <code>wait.cpp</code>), <code>nav2_behavior_tree/plugins/condition/is_stuck_condition.cpp</code>, <code>nav2_controller/plugins/simple_progress_checker.cpp</code>.</li>
+<li>Tìm: cách monitor tính điểm trong polygon (kiểm tra điểm-trong-đa-giác); ngưỡng <code>min_points</code>; ứng xử khi nguồn hết hạn; nơi <code>Spin</code> gọi kiểm tra va chạm; nơi <code>IsStuck</code> giữ lịch sử odometry.</li>
+<li>Tài liệu: Nav2 Collision Monitor tutorial/Configuration Guide, &quot;Setting Up Speed Filter&quot;, tài liệu ISO 13849/IEC 61508 ở mức khái niệm (để biết ranh giới của phần mềm này).</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot dừng không rõ lý do</td>
+<td>Vùng dừng kích hoạt (nhiễu, tường ma, thân robot)</td>
+<td><code>visualize</code>, trạng thái monitor, điểm trong vùng</td>
+</tr>
+<tr>
+<td>Robot chạm vật dù monitor bật</td>
+<td>Vùng quá ngắn so với <code>s_stop</code>; trễ; vật ngoài mặt phẳng</td>
+<td>Đo <code>s_stop</code> và <code>τ</code>; thêm cảm biến</td>
+</tr>
+<tr>
+<td>Robot chạy tiếp khi cảm biến ngừng</td>
+<td><code>source_timeout</code> bỏ qua; nguồn chết không báo</td>
+<td>Cấu hình timeout; giám sát tần số cảm biến</td>
+</tr>
+<tr>
+<td>Kẹt vĩnh viễn trong vùng dừng</td>
+<td>Vật/người sát; monitor không cho thoát</td>
+<td>Quy trình thoát (tay, vùng tạm); BT nhận biết trạng thái</td>
+</tr>
+<tr>
+<td>Báo động giả liên tục</td>
+<td><code>min_points</code> thấp, bụi/mưa/ghost, vùng rộng</td>
+<td>Phân tích điểm; lọc; chỉnh vùng</td>
+</tr>
+<tr>
+<td>Phục hồi <code>Spin</code> va thân vào vật</td>
+<td>Costmap không thấy; vùng tròn nhỏ</td>
+<td>Thêm kiểm tra; giảm phạm vi; cảm biến phụ</td>
+</tr>
+<tr>
+<td>Robot lùi vào vật phía sau</td>
+<td>Không cảm biến sau; <code>BackUp</code> bật</td>
+<td>Loại <code>BackUp</code> hoặc thêm cảm biến/vùng sau</td>
+</tr>
+<tr>
+<td>Phục hồi lặp lại vô hạn</td>
+<td>Không có giới hạn/ngân sách</td>
+<td>Đặt giới hạn; trạng thái FAULT</td>
+</tr>
+<tr>
+<td>Robot tự chạy lại sau E-stop</td>
+<td>Không chốt E-stop/không yêu cầu reset</td>
+<td>Sửa FSM; kiểm thử ca hỏng</td>
+</tr>
+<tr>
+<td>Quãng dừng đo &gt; tính toán</td>
+<td><code>d</code> thực nhỏ hơn; smoother làm trơn; trễ lớn</td>
+<td>Đo từng thành phần; dùng ngân sách trễ</td>
+</tr>
+<tr>
+<td>Mất định vị mà robot vẫn điều hướng</td>
+<td>Không có điều kiện chặn theo hiệp phương sai</td>
+<td>Thêm điều kiện BT và giới hạn tốc độ (bài 4.1)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> An toàn điều hướng dựa trên nhiều lớp độc lập: costmap/planner, costmap/controller, Collision Monitor trên dữ liệu thô, adapter với watchdog, E-stop phần cứng. Quãng dừng <code>s_stop = v·τ + v²/(2d)</code> (tăng bậc hai theo <code>v</code>) quyết định kích thước vùng dừng/giảm tốc; <code>τ</code> là tổng trễ đo ở trường hợp xấu nhất và <code>d</code> là giảm tốc của cả chuỗi (gồm smoother). Collision Monitor với <code>stop/slowdown/limit/approach</code>, <code>min_points</code>, <code>source_timeout</code> bảo vệ độc lập với planner nhưng chỉ cắt lệnh, không đẩy robot ra, và đánh đổi báo động giả với bỏ sót. Giới hạn tốc độ theo vùng và theo trạng thái rẻ và hiệu quả. E-stop phần mềm là chốt và báo ngược; không thay E-stop phần cứng. Hành vi phục hồi phải hợp lệ và có kiểm tra va chạm; mất cảm nhận thì dừng chứ không &quot;điều hướng mù&quot;; thử lại có giới hạn; khởi động lại có điều kiện, mềm và được ghi lại.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Tính <code>s_stop</code> cho <code>v = 1.2 m/s</code>, <code>τ = 0.25 s</code>, <code>d = 0.8 m/s²</code>. Vùng dừng phía trước (từ <code>base_link</code>) cần dài bao nhiêu nếu thân kéo đến 0.35 m phía trước và lề 0.1 m?</li>
+<li>Collision Monitor xuất <code>0</code> ngay, nhưng adapter chỉ giảm tốc <code>d_max = 0.6 m/s²</code>. Ảnh hưởng đến <code>s_stop</code> thế nào? Bạn sửa ở đâu?</li>
+<li>Lập ngân sách trễ cho hệ thống của bạn (từng thành phần, xấu nhất) và nêu cách đo mỗi thành phần.</li>
+<li>LiDAR 2D 0.25°, vật cần phát hiện rộng 5 cm. Có bao nhiêu điểm ở 1 m, 3 m, 6 m? Chọn <code>min_points</code> và biện luận.</li>
+<li>Thiết kế quy trình đo <code>s_stop(v)</code> ở ba tốc độ: thiết bị, số lần lặp, xử lý số liệu, tiêu chí chấp nhận.</li>
+<li>Robot P-AK dùng cây BT mặc định. Liệt kê các hành vi phải sửa/xóa, thay thế và điều kiện an toàn của từng cái.</li>
+<li>Phân biệt &quot;kẹt do hệ thống&quot; và &quot;kẹt do vật/người&quot;. Điều kiện nào trong BT/giám sát phân biệt chúng, và hành động tương ứng?</li>
+<li>Thiết kế FSM khởi động lại sau E-stop phần cứng: điều kiện, thao tác người, kiểm tra tự động, và tốc độ ban đầu.</li>
+<li>Vì sao không dùng costmap làm nguồn duy nhất cho dừng khẩn? Nêu hai chế độ lỗi chung (common-cause) giữa costmap và Collision Monitor và cách giảm.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào ghi chú bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Tài liệu Nav2: Collision Monitor, Speed Filter, Keepout Filter, Behavior Server, &quot;Configuration Guide&quot;.</li>
+<li>Macenski et al. — <em>The Marathon 2: A Navigation System</em> (phần phục hồi và an toàn).</li>
+<li>ISO 13849-1, IEC 61508, ISO 3691-4 (xe công nghiệp tự hành), ISO 10218 (robot công nghiệp): đọc để biết ranh giới của phần mềm này và khi nào cần kỹ sư an toàn.</li>
+<li>Murphy — <em>Introduction to AI Robotics</em> (kiến trúc phản ứng, lớp phản xạ); Siciliano et al. — chương về tránh va chạm.</li>
+<li>Tài liệu hãng về E-stop/STO của bộ điều khiển động cơ và robot chân.</li>
+</ul>
+
+</body>
+</html>

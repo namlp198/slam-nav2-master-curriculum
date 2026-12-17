@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 2.1 — Cơ bản về LiDAR</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-21--cơ-bản-về-lidar">Bài 2.1 — Cơ bản về LiDAR</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Thời lượng gợi ý:</strong> 6–8 giờ (đọc 2 giờ, bài tập 1 giờ, LAB-02-01 3–5 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 2.1 · <strong>Bài trước:</strong> <a href="../../../01-estimation-slam-math/export/lessons/1.5-mo-hinh-imu-va-preintegration.html">1.5</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.7-scan-matching.html">1.7</a>, <a href="../../../00-foundations/export/lessons/0.2-hinh-hoc-3d-va-nhom-lie-gioi-thieu.html">0.2</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-02-01.html">LAB-02-01</a>, <a href="../labs/LAB-02-05.html">LAB-02-05</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Mọi thuật toán SLAM LiDAR ở M01 giả định rằng một scan là một tập điểm đo <strong>tại cùng một thời điểm</strong>, trong <strong>một hệ tọa độ đã biết</strong>, với <strong>nhiễu có đặc tính biết trước</strong>. Cả ba giả định đều sai ở một mức nào đó trên robot thật: LiDAR quay mất 100 ms để quét hết một vòng trong khi robot vẫn chạy; vị trí cảm biến so với <code>base_link</code> chưa bao giờ chính xác tuyệt đối; và kính, bề mặt đen, mưa, bụi làm điểm biến mất hoặc xuất hiện sai chỗ.</p>
+<p>Bài này dựng <strong>mô hình đo của LiDAR</strong> đủ chính xác để biết khi nào dữ liệu đáng tin, đọc được một point cloud (các trường, timestamp từng điểm, hệ tọa độ), bù méo do chuyển động (deskew), và hiểu hai loại hiệu chuẩn mà mọi hệ LIO phụ thuộc vào (extrinsic và thời gian). Phần lớn lỗi &quot;SLAM không chạy&quot; ở M02 thực ra là lỗi dữ liệu LiDAR ở đây, không phải lỗi thuật toán.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính tầm từ thời gian bay, độ phân giải thời gian cần cho sai số tầm cho trước, và khoảng cách giữa hai điểm liền kề ở một tầm cho trước.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt LiDAR cơ khí quay, trạng thái rắn (MEMS/flash/OPA) và quét không lặp lại; nêu hệ quả lên SLAM.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đọc <code>sensor_msgs/LaserScan</code> và <code>PointCloud2</code>: trường, <code>ring</code>, timestamp từng điểm, hệ tọa độ, và nhận ra khi nào timestamp là tuyệt đối hay tương đối.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dẫn xuất và cài đặt deskew với giả định vận tốc không đổi hoặc nội suy từ IMU/odometry; ước lượng độ lớn của méo.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ước lượng sai số điểm do sai extrinsic và do lệch thời gian cho kịch bản cụ thể.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dự đoán ảnh hưởng của mưa, sương mù, bụi, kính, bề mặt đen, thực vật; chọn biện pháp giảm nhẹ.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.2 (phép biến đổi SE(3), hệ tọa độ, TF), 0.5 (quy ước frame, TF), 0.6 (ROS 2: message, QoS, thời gian).</li>
+<li>Bài 1.5 (mô hình IMU) và 1.7 (scan matching), vì deskew dùng IMU/odometry và scan matching là người tiêu thụ dữ liệu.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-đo-thời-gian-bay-tof-và-tầm">4.1 Đo thời gian bay (ToF) và tầm</h3>
+<p>LiDAR phát xung laser (thường 905 nm hoặc 1550 nm) và đo thời gian <code>Δt</code> đến khi nhận phản xạ:</p>
+<pre><code>r = c · Δt / 2          (c ≈ 2.998·10⁸ m/s)
+</code></pre>
+<p>Ví dụ: vật ở 10 m cho <code>Δt = 2·10/c ≈ 66.7 ns</code>. Để sai số tầm 1 cm cần phân giải thời gian <code>2·0.01/c ≈ 66.7 ps</code>; vì vậy mạch đo thời gian (TDC) và độ rộng xung quyết định độ chính xác tầm (thường vài cm cho LiDAR giá rẻ, ~1–3 cm cho loại công nghiệp; <strong>đọc datasheet</strong>, vì con số này được định nghĩa khác nhau giữa nhà sản xuất: 1σ hay tối đa, trên bề mặt phản xạ bao nhiêu phần trăm).</p>
+<p>Phương trình LiDAR (dạng đơn giản) cho công suất thu:</p>
+<pre><code>P_r ∝ P_t · ρ · cos(α) / r² · exp(−2 κ r)
+</code></pre>
+<p>với <code>ρ</code> hệ số phản xạ bề mặt, <code>α</code> góc tới (so với pháp tuyến), <code>κ</code> hệ số suy giảm của môi trường. Ba hệ quả thực tế:</p>
+<ol>
+<li><strong>Tầm phát hiện phụ thuộc bề mặt.</strong> Khi <code>P_r</code> phải vượt một ngưỡng, tầm tối đa tỉ lệ <code>≈ √(ρ cos α)</code> (bỏ qua suy giảm khí quyển): bề mặt đen <code>ρ ≈ 5 %</code> so với tường trắng <code>ρ ≈ 90 %</code> cho tầm bằng <code>√(0.05/0.9) ≈ 0.24</code> lần. Datasheet ghi tầm &quot;tại 10 % phản xạ&quot; hoặc &quot;tại 80 %&quot;: đừng so sánh hai số khác chuẩn.</li>
+<li><strong>Góc tới lớn làm mất điểm.</strong> Ở góc lướt (<code>α → 90°</code>) công suất phản xạ về cảm biến rất nhỏ; sàn nhà ở xa và tường song song với tia thường thưa điểm.</li>
+<li><strong>Suy giảm theo tầm</strong> <code>exp(−2κr)</code>: xem 4.7.</li>
+</ol>
+<h3 id="42-kiểu-quét">4.2 Kiểu quét</h3>
+<table>
+<thead>
+<tr>
+<th>Kiểu</th>
+<th>Cơ chế</th>
+<th>Đặc điểm cho SLAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cơ khí quay (spinning)</td>
+<td>Gương hoặc cả khối quay; 1 hoặc nhiều kênh dọc</td>
+<td>FoV ngang 360°, mẫu quét đều và lặp lại; tuổi thọ cơ khí, nhạy rung; méo quay rõ trong một vòng</td>
+</tr>
+<tr>
+<td>Trạng thái rắn: MEMS/gương dao động, flash, OPA</td>
+<td>Quét/chiếu không có phần quay lớn</td>
+<td>FoV thường hẹp (60–120°); gọn, rẻ; cần nhiều đơn vị để phủ 360°; mẫu quét có thể không đều</td>
+</tr>
+<tr>
+<td>Quét không lặp lại (ví dụ họ Livox, kiểu hoa hồng/rosette)</td>
+<td>Mẫu quét thay đổi theo thời gian, phủ dần FoV</td>
+<td>Mật độ phủ tăng theo thời gian tích lũy (hàng chục–trăm ms); không có khái niệm &quot;ring&quot;; thuật toán dựa feature theo ring (LOAM gốc) không dùng được, cần phương pháp dựa điểm/mặt phẳng trực tiếp (FAST-LIO, KISS-ICP)</td>
+</tr>
+</tbody>
+</table>
+<p>Quét không lặp lại có hệ quả: &quot;một scan&quot; là cửa sổ thời gian do bạn chọn (ví dụ 100 ms), không phải một vòng quét tự nhiên; độ phủ trong cửa sổ ngắn thưa hơn so với cùng cửa sổ của LiDAR quay.</p>
+<h3 id="43-thông-số-tầm-phân-giải-fov-tốc-độ-vùng-mù">4.3 Thông số: tầm, phân giải, FoV, tốc độ, vùng mù</h3>
+<ul>
+<li><strong>Tầm tối thiểu <code>r_min</code></strong> và <strong>vùng mù</strong>: trong khoảng <code>r &lt; r_min</code> điểm bị cắt hoặc sai (xung thu chồng xung phát). Vật nằm trong vùng mù (nhô ra từ thân robot, chân, dây) không bao giờ thấy.</li>
+<li><strong>Phân giải góc</strong> <code>Δθ</code>: khoảng cách ngang giữa hai tia liền kề ở tầm <code>r</code> là <code>s ≈ r·Δθ</code>. Ví dụ <code>Δθ = 0.25°</code> (4.36 mrad): ở 10 m <code>s = 4.4 cm</code>. LiDAR 1024 cột/vòng (<code>Δθ = 0.35°</code>) ở 20 m cho <code>s = 12.3 cm</code>. Theo chiều dọc: 64 kênh trải 45° (bước ≈ <code>0.71°</code>) cho <code>s ≈ 25 cm</code> ở 20 m. Vật nhỏ hơn <code>s</code> có thể lọt giữa hai tia; mật độ điểm giảm theo <code>1/r²</code> trên bề mặt, nên điểm thưa dần ở xa.</li>
+<li><strong>FoV</strong> ngang/dọc: quyết định có thấy mặt đất gần, trần, vật thấp. LiDAR 3D 360° nhưng dọc ±15° sẽ không thấy sàn trong bán kính <code>h / tan 15°</code> quanh robot (cảm biến cao <code>h = 0.8 m</code> ⇒ vùng mù hình phễu bán kính <code>≈ 3 m</code>).</li>
+<li><strong>Tốc độ quét</strong> <code>f_s</code> (thường 10 hoặc 20 Hz): một scan kéo dài <code>T_s = 1/f_s</code>, là cửa sổ gây méo (4.5).</li>
+<li><strong>Số điểm/giây</strong>: ví dụ 64 kênh × 1024 cột × 10 Hz = 655 360 điểm/s; quyết định băng thông (xem bài 2.5 và M06 về DDS) và chi phí tính toán.</li>
+<li><strong>Echo/return mode:</strong> nhiều LiDAR trả về echo mạnh nhất, đầu tiên hoặc cuối cùng; cây, lưới, mưa có nhiều echo. Ghi lại chế độ đang dùng trong báo cáo hiệu chuẩn.</li>
+</ul>
+<h3 id="44-lidar-2d-so-với-3d">4.4 LiDAR 2D so với 3D</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>2D (một mặt phẳng)</th>
+<th>3D (nhiều kênh hoặc quét 3D)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Message</td>
+<td><code>sensor_msgs/LaserScan</code></td>
+<td><code>sensor_msgs/PointCloud2</code></td>
+</tr>
+<tr>
+<td>Cấu trúc</td>
+<td>Mảng <code>ranges[]</code>, góc từ <code>angle_min</code> bước <code>angle_increment</code></td>
+<td>Danh sách điểm với các trường <code>x,y,z,intensity,...</code></td>
+</tr>
+<tr>
+<td>Thông tin</td>
+<td>Mặt cắt ngang tại chiều cao cảm biến</td>
+<td>Hình học 3D, mặt đất, trần, độ dốc</td>
+</tr>
+<tr>
+<td>Nhạy với pitch/roll</td>
+<td><strong>Rất nhạy</strong>: nghiêng 2° ⇒ tia ngang chạm sàn ở <code>h/sin 2°</code> (xem 2.2)</td>
+<td>Hình học vẫn hợp lệ; cần bù tư thế</td>
+</tr>
+<tr>
+<td>Giá và tải tính</td>
+<td>Thấp</td>
+<td>Cao hơn 1–2 bậc</td>
+</tr>
+<tr>
+<td>SLAM điển hình</td>
+<td>slam_toolbox, Cartographer 2D</td>
+<td>FAST-LIO2, LIO-SAM, KISS-ICP</td>
+</tr>
+</tbody>
+</table>
+<p>Mỗi tia 2D chuyển thành điểm: <code>x = r cos(θ_i)</code>, <code>y = r sin(θ_i)</code> với <code>θ_i = angle_min + i·angle_increment</code>. Điểm có <code>r</code> là <code>inf</code>, <code>NaN</code>, hoặc ngoài <code>[range_min, range_max]</code> là không hợp lệ (không phải &quot;không có vật&quot;): phải phân biệt &quot;không phản xạ&quot; (kính, ngoài tầm) với &quot;có tường rất xa&quot;.</p>
+<h3 id="45-point-cloud-timestamp-từng-điểm-và-metadata">4.5 Point cloud, timestamp từng điểm và metadata</h3>
+<p><code>PointCloud2</code> mô tả bố cục byte bằng <code>fields[]</code>. Các trường thường gặp: <code>x,y,z</code> (float32), <code>intensity</code>, <code>ring</code> (chỉ số kênh dọc), và <strong>thời gian từng điểm</strong> (tên khác nhau theo driver: ví dụ <code>t</code>, <code>time</code>, <code>timestamp</code>, <code>offset_time</code>; đơn vị ns hoặc giây; có thể là <strong>offset so với đầu scan</strong> hoặc <strong>thời gian tuyệt đối</strong>). Đây là nơi sai nhiều nhất: <strong>luôn kiểm tra</strong> tên trường, kiểu dữ liệu, đơn vị và gốc thời gian trong tài liệu driver và bằng dữ liệu thật (LAB-02-01).</p>
+<p>Quy ước cần ghi lại cho mỗi cảm biến:</p>
+<ul>
+<li><code>header.stamp</code> của message là thời điểm <strong>đầu scan</strong>, <strong>cuối scan</strong> hay giữa? (khác nhau giữa driver; sai một nửa chu kỳ = 50 ms ở 10 Hz).</li>
+<li><code>header.frame_id</code> là hệ cảm biến hay hệ đã biến đổi sẵn?</li>
+<li>Thứ tự điểm: theo ring/cột (organized, <code>height &gt; 1</code>) hay phẳng (unorganized, <code>height = 1</code>)? Có điểm NaN giữ chỗ không (<code>is_dense</code>)?</li>
+<li>Điểm đã được driver deskew chưa? (một số LiDAR hoặc firmware làm sẵn; nếu làm hai lần sẽ bị sai).</li>
+</ul>
+<h3 id="46-méo-do-chuyển-động-và-deskew">4.6 Méo do chuyển động và deskew</h3>
+<p>Một scan quay mất <code>T_s</code> (ví dụ 100 ms). Điểm thứ <code>i</code> đo ở thời điểm <code>t_i ∈ [t_0, t_0 + T_s]</code> khi robot ở tư thế <code>T(t_i)</code>, nhưng thuật toán muốn tất cả điểm trong <strong>cùng một hệ</strong> (thường hệ tại cuối hoặc đầu scan). Kích thước méo:</p>
+<ul>
+<li>Tịnh tiến: robot 1 m/s ⇒ dịch 10 cm trong một scan.</li>
+<li>Quay: tốc độ góc <code>ω = 90°/s</code> ⇒ quay 9° (0.157 rad) trong 100 ms; điểm ở tầm 10 m dịch ngang <code>r·Δφ ≈ 1.57 m</code> giữa đầu và cuối scan. Tường thẳng bị uốn cong, góc phòng bị &quot;cắt&quot;. Đây là nguyên nhân thường gặp nhất của bản đồ mờ khi robot quay.</li>
+</ul>
+<p><strong>Deskew</strong> biến đổi từng điểm về hệ tại thời điểm tham chiếu <code>t_ref</code> (ví dụ cuối scan):</p>
+<pre><code>p_ref(i) = T(t_ref)⁻¹ · T(t_i) · p_i
+</code></pre>
+<p>trong đó <code>T(t)</code> là tư thế của LiDAR tại thời điểm <code>t</code> trong một hệ cố định, nội suy từ nguồn chuyển động:</p>
+<ol>
+<li><strong>Vận tốc không đổi</strong> (không có IMU): lấy <code>ΔT</code> giữa hai scan liên tiếp, gán <code>T(t) = Exp( s(t) · Log(ΔT) )</code> với <code>s = (t − t_0)/T_s</code>. Đơn giản nhưng sai khi tăng/giảm tốc, quay gấp.</li>
+<li><strong>Nội suy từ odometry/IMU:</strong> tư thế tại các mốc <code>t_k</code> đã biết; nội suy <strong>tịnh tiến tuyến tính</strong> và <strong>quay bằng SLERP</strong>:
+<code>R(t) = R_k · Exp( s · Log(R_kᵀ R_{k+1}) )</code>, <code>p(t) = (1−s) p_k + s p_{k+1}</code>, <code>s = (t − t_k)/(t_{k+1} − t_k)</code>.</li>
+<li><strong>Tích phân IMU từng điểm</strong> (FAST-LIO2, bài 2.5): lan truyền ngược từ cuối scan, dùng gyro/accel giữa các mẫu IMU; chính xác nhất khi ngoại tham số và lệch thời gian đã hiệu chuẩn.</li>
+</ol>
+<p>Tư thế LiDAR trong hệ cố định gồm cả ngoại tham số: <code>T_W_L(t) = T_W_B(t) · T_B_L</code> (<code>B</code> là <code>base_link</code>, <code>L</code> là hệ LiDAR). Nếu nguồn chuyển động cho <code>T_W_B</code>, phải nhân <code>T_B_L</code> trước khi deskew điểm đo trong hệ <code>L</code>, và dùng cùng ngoại tham số đó ở đầu và cuối: <code>T_L_ref←L_i = (T_W_L(t_ref))⁻¹ T_W_L(t_i)</code>.</p>
+<p><strong>Thuật toán</strong> (mỗi điểm <code>i</code>, thời điểm <code>t_i</code>):</p>
+<pre><code>1. Lấy T_W_L(t_i) và T_W_L(t_ref) bằng nội suy (ở trên).
+2. D = T_W_L(t_ref)⁻¹ · T_W_L(t_i)
+3. p&#x27;_i = D · p_i
+</code></pre>
+<p>Chú ý: nếu driver cung cấp <code>t_i</code> là <strong>offset</strong> tính từ <code>header.stamp</code> thì <code>t_i = stamp_đầu + offset</code>; nếu <code>header.stamp</code> là cuối scan thì <code>t_i = stamp − (T_s − offset)</code> hoặc tương đương. Chọn sai gốc sẽ làm méo <strong>tệ hơn</strong> không deskew.</p>
+<p>Với LiDAR 2D cơ khí quay, <code>LaserScan</code> có <code>time_increment</code> (thời gian giữa hai tia) và <code>scan_time</code>; <code>t_i = stamp_đầu + i·time_increment</code>. Nhiều driver 2D không điền <code>time_increment</code>; khi đó deskew phải suy ra từ <code>scan_time</code>.</p>
+<h3 id="47-ảnh-hưởng-môi-trường-và-bề-mặt">4.7 Ảnh hưởng môi trường và bề mặt</h3>
+<p>Hệ số suy giảm <code>κ</code> (m⁻¹) trong <code>exp(−2κr)</code> thay đổi theo thời tiết. Quy tắc Koschmieder cho một ước lượng thô theo tầm nhìn xa <code>V</code>: <code>κ ≈ 3.912 / V</code> (ở bước sóng nhìn thấy; hiệu ứng ở 905/1550 nm khác và phụ thuộc kích thước giọt; coi đây là cỡ độ lớn). Ví dụ sương mù <code>V = 50 m</code>: <code>κ ≈ 0.078 m⁻¹</code>; tín hiệu hai chiều đến vật ở 30 m giảm còn <code>exp(−2·0.078·30) ≈ 0.9 %</code>, tức mất gần hết công suất, nên tầm hiệu dụng sụp xuống mức vài chục mét dù datasheet ghi 100+ m.</p>
+<table>
+<thead>
+<tr>
+<th>Hiện tượng</th>
+<th>Triệu chứng trên dữ liệu</th>
+<th>Nguyên nhân</th>
+<th>Biện pháp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mưa, tuyết, sương</td>
+<td>Điểm nhiễu rải ngẫu nhiên gần cảm biến, intensity thấp; tầm giảm</td>
+<td>Phản xạ từ giọt/hạt; suy giảm</td>
+<td>Lọc outlier theo bán kính (radius outlier), lọc theo intensity; dùng echo cuối; giảm kỳ vọng tầm</td>
+</tr>
+<tr>
+<td>Bụi, khói, hơi nước</td>
+<td>Đám điểm &quot;ma&quot; di động trước robot</td>
+<td>Hạt lơ lửng phản xạ</td>
+<td>Lọc động theo thời gian; không đưa vào bản đồ; cảnh báo ở tầng an toàn</td>
+</tr>
+<tr>
+<td>Kính, gương, mặt nước</td>
+<td>Tường kính &quot;biến mất&quot; hoặc xuất hiện vật phản chiếu phía sau kính</td>
+<td>Xuyên qua (kính) hoặc phản xạ gương</td>
+<td>Thêm vật cản khác (siêu âm, camera), vùng cấm trong bản đồ, chỉnh tay bản đồ</td>
+</tr>
+<tr>
+<td>Bề mặt đen/hấp thụ</td>
+<td>Mất điểm, tầm ngắn bất thường</td>
+<td><code>ρ</code> thấp</td>
+<td>Chấp nhận tầm giảm; kết hợp cảm biến khác</td>
+</tr>
+<tr>
+<td>Bề mặt bóng</td>
+<td>Điểm bão hòa intensity, nhiễu tầm</td>
+<td>Phản xạ gương cục bộ</td>
+<td>Kiểm tra bằng dữ liệu thật</td>
+</tr>
+<tr>
+<td>Thực vật (cỏ, bụi, tán lá)</td>
+<td>Điểm không ổn định, nhiều echo, pháp tuyến nhiễu</td>
+<td>Bề mặt xốp, chuyển động do gió</td>
+<td>Voxel lớn hơn, lọc mặt phẳng kém, không dựa vào scan matching điểm–mặt phẳng ở vùng cây</td>
+</tr>
+<tr>
+<td>Pixel hỗn hợp (mixed pixels)</td>
+<td>Điểm &quot;bắc cầu&quot; giữa hai bề mặt ở mép vật</td>
+<td>Chùm tia chạm hai bề mặt, lấy tầm trung bình</td>
+<td>Lọc &quot;shadow&quot; theo góc tới (LaserScan shadow filter), loại điểm có <code>α</code> lớn</td>
+</tr>
+<tr>
+<td>Ánh nắng, LiDAR khác</td>
+<td>Nhiễu/điểm ma theo hướng cố định</td>
+<td>Nhiễu quang học</td>
+<td>Chọn cảm biến có lọc; tách rời nhiều LiDAR</td>
+</tr>
+</tbody>
+</table>
+<h3 id="48-hiệu-chuẩn-extrinsic-và-thời-gian">4.8 Hiệu chuẩn extrinsic và thời gian</h3>
+<p><strong>Extrinsic</strong> <code>T_B_L ∈ SE(3)</code> cho vị trí và hướng của LiDAR so với <code>base_link</code> (hoặc IMU). Sai số góc <code>δφ</code> gây sai số điểm <code>r·δφ</code>: lệch 0.5° ở tầm 20 m cho <code>20 · 0.00873 = 17.5 cm</code>. Với LIO còn có extrinsic LiDAR–IMU (bài 2.5): sai góc làm lệch hướng trọng lực và tích phân IMU. Cách xác định: đo cơ khí (thô, vài cm/độ), CAD, và <strong>hiệu chuẩn từ dữ liệu</strong> (bài 2.5, LAB-02-05).</p>
+<p><strong>Thời gian</strong> có hai thành phần: <strong>lệch gốc</strong> (clock offset giữa máy tính và cảm biến) và <strong>độ trễ cố định</strong> (đóng gói, truyền). Sai số điểm ≈ <code>|v|·δt</code> cho tịnh tiến và <code>ω·r·δt</code> cho quay: <code>δt = 20 ms</code> ở <code>v = 1 m/s</code> cho 2 cm; ở <code>ω = 1 rad/s</code> điểm tầm 10 m lệch <code>1·10·0.02 = 20 cm</code>. Nên cần ≤ vài ms cho LIO. Đồng bộ phần cứng/PTP xem 2.5.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> LiDAR ──UDP──► driver (ouster_ros / velodyne / hesai / livox / rplidar / sick_scan ...)
+                   │  /scan (LaserScan) hoặc /points (PointCloud2, trường x y z intensity ring t)
+                   ▼
+        tiền xử lý: lọc tầm [r_min, r_max], loại NaN, tự lọc thân (bài 2.2), outlier
+                   ▼
+        deskew (cần: t_i từng điểm + nguồn chuyển động: IMU/odometry/TF)
+                   ▼
+        voxel downsample ─► SLAM / LIO (bài 2.4, 2.5)
+
+ TF: base_link ─(T_B_L tĩnh)→ lidar_link ;  odom → base_link (động)
+ Thời gian: stamp driver (clock cảm biến / PTP / host) → phải cùng miền thời gian với IMU và TF
+</code></pre>
+<p>Các lưu ý ROS 2:</p>
+<ul>
+<li>Driver LiDAR thường dùng QoS <code>SensorData</code> (best effort, depth nhỏ); subscriber mặc định <code>Reliable</code> sẽ <strong>không nhận gì</strong> (bài 0.6). Kiểm tra bằng <code>ros2 topic info -v</code>.</li>
+<li>Băng thông: 655 k điểm/s × 16–32 byte ≈ 10–21 MB/s mỗi LiDAR; ghi bag và truyền qua DDS cần chú ý (M06).</li>
+<li><code>message_filters</code>/<code>tf2</code> cần <code>header.stamp</code> nhất quán; xem <code>use_sim_time</code> khi phát lại bag.</li>
+<li>Dùng <code>rviz2</code> hiển thị theo <code>Intensity</code> hoặc <code>Ring</code>, tắt &quot;Decay time&quot; khi kiểm tra một scan.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r = cΔt/2</code></td>
+<td>Tầm từ thời gian bay</td>
+<td>Echo nhiều, kính, mixed pixels</td>
+</tr>
+<tr>
+<td><code>s ≈ rΔθ</code></td>
+<td>Khoảng cách giữa tia liền kề</td>
+<td>Bề mặt nghiêng lớn: khoảng cách trên bề mặt <code>s/cos α</code></td>
+</tr>
+<tr>
+<td><code>P_r ∝ ρcosα/r²·e^{−2κr}</code></td>
+<td>Tầm phát hiện phụ thuộc bề mặt và thời tiết</td>
+<td>Datasheet đo ở điều kiện chuẩn</td>
+</tr>
+<tr>
+<td><code>p_ref = T(t_ref)⁻¹T(t_i)p_i</code></td>
+<td>Deskew</td>
+<td>Gốc thời gian sai; nội suy tư thế sai; chuyển động không trơn trong 1 scan</td>
+</tr>
+<tr>
+<td><code>T_W_L = T_W_B · T_B_L</code></td>
+<td>Tư thế LiDAR từ tư thế thân</td>
+<td>Extrinsic sai; thân biến dạng/treo (bài 2.2)</td>
+</tr>
+<tr>
+<td>Sai số điểm do extrinsic góc <code>≈ rδφ</code></td>
+<td>Độ nhạy theo tầm</td>
+<td>Không tuyến tính khi góc lớn</td>
+</tr>
+<tr>
+<td>Một scan = cùng thời điểm</td>
+<td>Giả định ngầm của ICP</td>
+<td>Robot chuyển động nhanh, scan dài</td>
+</tr>
+<tr>
+<td>Không điểm = không vật</td>
+<td>Giả định ngầm khi dựng bản đồ</td>
+<td>Kính, bề mặt đen, ngoài tầm, vùng mù</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Quay tại chỗ nhanh gây méo yaw lớn nhất (ví dụ <code>90°/s</code> ở 10 m ⇒ 1.57 m); luôn deskew khi quay. 2D LiDAR phổ biến, nhạy pitch/roll nhẹ khi phanh.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Quay trượt cho <code>ω</code> lớn và rung; gyro/odometry khó dùng để deskew nếu trượt bánh, nên ưu tiên IMU.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Tốc độ cao (vài m/s) ⇒ tịnh tiến 20–50 cm trong một scan; deskew bắt buộc. Rung và pitch khi phanh. LiDAR 3D để thấy mặt đường và lề.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Di chuyển ngang (holonomic): khi dùng odometry nội suy phải đủ 3 DoF phẳng; scan 2D vẫn có méo theo mọi hướng.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Thân dao động theo dáng đi (pitch/roll vài độ ở ~2 Hz): 3° ở 10 m dịch 52 cm; deskew bằng IMU là bắt buộc, LiDAR 2D thường không đủ.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repository, nhánh, commit đã đọc vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>ouster-ros</strong> / <strong>ouster_example</strong>: cách tạo trường <code>t</code>, <code>reflectivity</code>, <code>ring</code>; cờ <code>timestamp_mode</code> (TIME_FROM_INTERNAL_OSC, TIME_FROM_PTP, TIME_FROM_ROS_TIME...).</li>
+<li><strong>velodyne_driver / velodyne_pointcloud</strong>: trường <code>time</code> (offset giây trong scan), <code>ring</code>.</li>
+<li><strong>livox_ros_driver2</strong> (và định dạng <code>CustomMsg</code> với <code>offset_time</code>).</li>
+<li><strong>KISS-ICP</strong> (<code>kiss_icp/core/deskew.py</code> hoặc tương đương): deskew vận tốc không đổi; <strong>FAST-LIO</strong> (<code>preprocess.cpp</code>, <code>IMU_Processing.hpp::UndistortPcl</code>): deskew từng điểm bằng IMU.</li>
+<li><strong>laser_filters</strong> (ROS): <code>LaserScanBoxFilter</code>, <code>ScanShadowsFilter</code>, <code>LaserScanRangeFilter</code>.</li>
+<li><code>sensor_msgs/LaserScan.msg</code>, <code>sensor_msgs/PointCloud2.msg</code>, <code>sensor_msgs_py.point_cloud2</code>.</li>
+</ul>
+<p>Với mỗi driver, ghi lại bằng chứng (dòng mã hoặc tài liệu): gốc thời gian của <code>header.stamp</code>, đơn vị và gốc của timestamp từng điểm.</p>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ros2 topic echo</code> không ra gì dù cảm biến chạy</td>
+<td>Lệch QoS (Reliable ↔ best effort)</td>
+<td><code>ros2 topic info -v</code>, đặt QoS <code>SensorData</code></td>
+</tr>
+<tr>
+<td>Tường cong/&quot;cắt góc&quot; khi robot quay</td>
+<td>Chưa deskew, hoặc gốc thời gian từng điểm sai</td>
+<td>Vẽ scan khi quay; thử bật/tắt deskew; kiểm tra <code>t_min</code>, <code>t_max</code> của scan có ≈ <code>T_s</code></td>
+</tr>
+<tr>
+<td>Deskew làm bản đồ tệ hơn</td>
+<td>Đảo dấu, offset tính theo cuối thay vì đầu, đơn vị ns/s nhầm</td>
+<td>In <code>t_max − t_min</code> (phải ≈ 0.1 s); thử đảo dấu <code>s</code></td>
+</tr>
+<tr>
+<td>Sàn xuất hiện như tường ở phía trước (2D)</td>
+<td>Cảm biến nghiêng hoặc robot pitch</td>
+<td>Xem điểm theo thời gian khi tăng/giảm tốc; đo góc nghiêng</td>
+</tr>
+<tr>
+<td>Điểm ma cố định gần cảm biến</td>
+<td>Thân robot, dây, chân trong FoV</td>
+<td>Vẽ scan khi robot đứng yên; thêm tự lọc (bài 2.2)</td>
+</tr>
+<tr>
+<td>Tầm hiệu dụng ngắn hơn datasheet</td>
+<td>Bề mặt đen/mưa/góc lướt/echo mode</td>
+<td>Đo tầm trên bề mặt chuẩn (tường trắng)</td>
+</tr>
+<tr>
+<td>Bản đồ bị lệch hướng đều theo khoảng cách</td>
+<td>Extrinsic góc sai</td>
+<td>Quay tại chỗ và xem tường phẳng; hiệu chuẩn (bài 2.5)</td>
+</tr>
+<tr>
+<td>Timestamp điểm nhảy giữa các scan</td>
+<td>Driver cuộn vòng (wrap) hoặc đổi gốc</td>
+<td>Vẽ <code>t</code> theo chỉ số điểm; kiểm tra tính đơn điệu</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> LiDAR đo <code>r = cΔt/2</code>; chất lượng điểm phụ thuộc bề mặt, góc tới, tầm và thời tiết. Phân giải góc quyết định khoảng cách giữa tia (<code>rΔθ</code>), FoV và <code>r_min</code> quyết định vùng mù. Point cloud cần đọc cẩn thận: trường, <code>ring</code>, timestamp từng điểm và gốc thời gian. Do một scan kéo dài ~100 ms, robot chuyển động làm méo scan; deskew đưa mọi điểm về một hệ tham chiếu bằng nội suy tư thế (SLERP + tuyến tính) hoặc tích phân IMU. Sai extrinsic và sai thời gian gây sai số điểm tỉ lệ với tầm và vận tốc, nên cả hai phải được hiệu chuẩn và kiểm tra.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Vật ở 25 m: <code>Δt</code> là bao nhiêu? Cần phân giải thời gian bao nhiêu để sai số tầm 2 cm?</li>
+<li>LiDAR 2D <code>Δθ = 0.5°</code>. Vật nhỏ rộng 5 cm có chắc bị thấy ở 6 m không? Ở khoảng cách nào chắc chắn bị bỏ sót?</li>
+<li>Robot quay <code>45°/s</code> và tịnh tiến 1.5 m/s, scan 10 Hz. Ước lượng độ dịch cuối scan của điểm ở 15 m do (a) quay, (b) tịnh tiến. Cái nào trội?</li>
+<li>Một driver cho timestamp từng điểm là offset ns tính từ <strong>cuối</strong> scan (giá trị âm hoặc dương?). Viết công thức <code>t_i</code> tuyệt đối. Điều gì xảy ra nếu bạn xử lý như offset từ đầu?</li>
+<li>Viết giả mã deskew bằng SLERP cho điểm <code>i</code> với hai tư thế đã biết tại <code>t_k</code> và <code>t_{k+1}</code>.</li>
+<li>Bề mặt có <code>ρ = 10 %</code> so với <code>ρ = 80 %</code>: tỉ lệ tầm phát hiện (bỏ suy giảm)? Thêm sương <code>κ = 0.05 m⁻¹</code>: tầm 20 m còn bao nhiêu phần công suất so với không sương?</li>
+<li>Gắn LiDAR lệch yaw 1° so với giả định trong TF. Điểm ở 30 m lệch bao nhiêu? Làm sao phát hiện từ dữ liệu chứ không từ đo cơ khí?</li>
+<li>Một camera lệch thời gian 30 ms so với LiDAR, robot quay <code>0.5 rad/s</code>, điểm ở 10 m: sai số góc và sai số vị trí bao nhiêu?</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>02-lidar-visual-lio/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Tài liệu và datasheet của LiDAR bạn dùng: mục <em>range</em>, <em>minimum range</em>, <em>angular resolution</em>, <em>timestamp format</em>.</li>
+<li>Tài liệu ROS 2: <code>sensor_msgs/LaserScan</code>, <code>sensor_msgs/PointCloud2</code>, REP 103 (hệ tọa độ), REP 105 (khung tọa độ).</li>
+<li>Zhang &amp; Singh — <em>LOAM: Lidar Odometry and Mapping in Real-time</em> (xử lý méo chuyển động).</li>
+<li>Xu et al. — <em>FAST-LIO2</em> (lan truyền ngược để deskew).</li>
+<li>Vizzo et al. — <em>KISS-ICP</em> (deskew vận tốc không đổi).</li>
+<li>Hướng dẫn hiệu chuẩn nhà sản xuất cho LiDAR của bạn và tài liệu về <code>ros2_ouster</code>/<code>velodyne</code>/<code>livox_ros_driver2</code>.</li>
+</ul>
+
+</body>
+</html>

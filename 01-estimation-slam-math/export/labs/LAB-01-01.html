@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-01-01 — Cài đặt cập nhật occupancy grid 2D bằng log-odds</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-01-01--cài-đặt-cập-nhật-occupancy-grid-2d-bằng-log-odds">LAB-01-01 — Cài đặt cập nhật occupancy grid 2D bằng log-odds</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Loại:</strong> Lõi · <strong>Bài liên quan:</strong> <a href="../lessons/1.8-bieu-dien-ban-do.html">1.8</a>, <a href="../lessons/1.1-phat-bieu-bai-toan-slam.html">1.1</a> · <strong>Thời lượng:</strong> 3–4 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Cài đặt bộ lập bản đồ lưới chiếm chỗ 2D dùng thuật toán dò tia Bresenham và kẹp ngưỡng log-odds <em>(tích lũy vào Dự án P03)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Tự cài đặt lưới chiếm dụng 2D: Bresenham, mô hình cảm biến nghịch đảo, cập nhật log-odds có cắt ngưỡng, tích hợp scan LiDAR theo tư thế, và xuất dữ liệu kiểu <code>nav_msgs/OccupancyGrid</code>. Đo ảnh hưởng của xác suất hit/miss, của cắt ngưỡng (thích nghi với vật động) và của <strong>sai số tư thế</strong> (tường dày) lên bản đồ.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền (lab không phụ thuộc phần cứng; chọn độ phân giải theo kích thước robot của profile)</em></td>
+</tr>
+<tr>
+<td>OS / Python</td>
+<td>Ubuntu 24.04, Python ≥ 3.10, chỉ thư viện chuẩn (matplotlib tùy chọn để vẽ)</td>
+</tr>
+<tr>
+<td>ROS 2</td>
+<td>Không bắt buộc. Phần 6.7 (tùy chọn) dùng Jazzy + <code>slam_toolbox</code>/bag từ LAB-00-05</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Không cần phần cứng. Máy phát triển bất kỳ, hoặc môi trường WSL2 của <code>env/</code>.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/curriculum/01-estimation-slam-math/implementations/lab-01-01<span class="w">   </span><span class="c1"># test_grid.py đã có sẵn</span>
+<span class="c1"># Bạn tạo grid.py trong thư mục này; test là đặc tả nghiệm thu.</span>
+python3<span class="w"> </span>test_grid.py<span class="w"> </span>-v
+</code></pre>
+<p>Chỉ xem <code>../reference/lab-01-01/grid.py</code> sau khi tự làm và có số đo.</p>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p>Scan tổng hợp do <code>room_scan()</code> trong test (phòng vuông 6 m × 6 m); scan tự sinh trong các thí nghiệm (tường có cửa, vật động). Tùy chọn: bag LiDAR của bạn (LAB-00-05).</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đặc tả API</strong> (<code>grid.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logodds(p)</code>, <code>prob(l)</code></td>
+<td>Chuyển xác suất ↔ log-odds</td>
+</tr>
+<tr>
+<td><code>bresenham(c0, r0, c1, r1)</code></td>
+<td>Danh sách ô <code>(cột, hàng)</code> từ đầu đến cuối, gồm cả hai đầu; đảo đầu cuối cho thứ tự ngược</td>
+</tr>
+<tr>
+<td><code>Grid(width, height, res, origin, p_hit, p_miss, l_min, l_max)</code></td>
+<td><code>l[hàng][cột]</code> khởi tạo 0; thuộc tính <code>l_occ</code>, <code>l_free</code></td>
+</tr>
+<tr>
+<td><code>Grid.world_to_cell(x, y)</code></td>
+<td><code>(cột, hàng)</code> hoặc <code>None</code> nếu ngoài lưới (dùng <code>floor</code>)</td>
+</tr>
+<tr>
+<td><code>Grid.update_cell(c, r, inc)</code></td>
+<td>Cộng <code>inc</code> rồi kẹp trong <code>[l_min, l_max]</code></td>
+</tr>
+<tr>
+<td><code>Grid.integrate_ray / integrate_scan</code></td>
+<td>Ô trước điểm cuối nhận <code>l_free</code>; ô cuối nhận <code>l_occ</code> nếu có phản xạ; tia không phản xạ (inf hoặc ≥ <code>max_range</code>) chỉ có &quot;miss&quot;</td>
+</tr>
+<tr>
+<td><code>Grid.prob_at(c, r)</code></td>
+<td>Xác suất của ô</td>
+</tr>
+<tr>
+<td><code>Grid.to_msg_data(occ_thresh, free_thresh)</code></td>
+<td>Mảng phẳng <code>−1/0/100</code> theo <code>hàng*rộng + cột</code>; ô chưa quan sát (<code>l = 0</code>) là <code>−1</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bước 2 — Chạy test.</strong> <code>python3 test_grid.py -v</code> phải qua toàn bộ. Kiểm tra bằng tay ví dụ bài 1.8: ba lần hit từ <code>p = 0.5</code> cho <code>l = 2.54</code>, <code>p = 0.927</code>.</p>
+<p><strong>Bước 3 — Quét phòng và vẽ.</strong> Tích hợp 1, 3, 10 scan giống nhau từ gốc tọa độ vào lưới 100×100 (5 cm). In bản đồ ASCII (<code>#</code> chiếm, <code>.</code> trống, <code> </code> chưa biết) hoặc <code>matplotlib.imshow</code>. Mô tả khác biệt giữa 1 và 10 scan.</p>
+<p><strong>Bước 4 — Tham số hit/miss.</strong> Với <code>p_hit ∈ {0.55, 0.7, 0.9}</code> và <code>p_miss ∈ {0.3, 0.4, 0.49}</code>: đếm số scan cần để một ô tường vượt 0.65 và một ô trống xuống dưới 0.35. Giải thích bằng công thức log-odds. Lập bảng.</p>
+<p><strong>Bước 5 — Cắt ngưỡng và vật động.</strong> Mô phỏng một người đứng cách LiDAR 2 m trong 30 scan, rồi rời đi (ô đó trở lại là trống) trong các scan sau. Với <code>l_max ∈ {1.0, 3.5, 10, +∞}</code>: đếm <strong>số scan sau khi người rời đi</strong> cho tới khi ô đó xuống dưới 0.35. Vẽ <code>l(t)</code>. Chọn <code>l_max</code> cho kịch bản của profile bạn (AMR kho có người đi lại) và biện luận.</p>
+<p><strong>Bước 6 — Sai số tư thế gây tường dày.</strong> Tích hợp 50 scan của phòng vuông, mỗi scan có tư thế bị nhiễu <code>σ_xy ∈ {0, 0.02, 0.05, 0.10}</code> m và <code>σ_θ ∈ {0, 0.5°, 1°}</code>. Đo <strong>độ dày tường</strong> (số ô chiếm theo phương vuông góc với tường, ngưỡng 0.65) và số ô &quot;ma&quot; ngoài tường. Kết luận: độ phân giải hợp lý so với sai số SLAM (bài 1.8, mục 4.4).</p>
+<p><strong>Bước 7 — Xuất <code>OccupancyGrid</code> (tùy chọn ROS 2).</strong> Dùng <code>to_msg_data</code> để công bố <code>/map</code> (QoS transient local, bài 0.5) từ một node <code>rclpy</code> đọc <code>/scan</code> và TF; hiển thị trên RViz. So sánh với bản đồ của <code>slam_toolbox</code> trên cùng bag (chênh lệch ô chiếm/trống).</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Test qua toàn bộ; ví dụ 0.927 và <code>⌈3.5/0.405⌉ = 9</code> lần miss khớp.</li>
+<li>Bản đồ phòng rõ nét sau vài scan; bảng tham số hit/miss giải thích được số scan cần thiết.</li>
+<li>Đồ thị <code>l(t)</code> cho thấy <code>l_max</code> lớn làm &quot;vết ma&quot; tồn tại lâu hơn.</li>
+<li>Tường dày tăng theo sai số tư thế; có khuyến nghị độ phân giải.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test <code>test_grid.py</code></td>
+<td>Chạy toàn bộ</td>
+<td>9/9 qua</td>
+<td></td>
+</tr>
+<tr>
+<td>Cập nhật log-odds</td>
+<td>Ví dụ bài 1.8: 3 hit</td>
+<td><code>p = 0.927 ± 0.001</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Số &quot;miss&quot; để lật ô bão hòa</td>
+<td>Bước 5 với <code>l_max = 3.5</code></td>
+<td>9</td>
+<td></td>
+</tr>
+<tr>
+<td>Số scan để ô tường &gt; 0.65</td>
+<td>Bước 4, <code>p_hit = 0.7</code></td>
+<td>báo cáo cho từng cặp</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ dày tường theo <code>σ_xy</code></td>
+<td>Bước 6</td>
+<td>báo cáo bảng, tăng theo σ</td>
+<td></td>
+</tr>
+<tr>
+<td>Thời gian tích hợp scan</td>
+<td><code>time.perf_counter()</code> 360 tia, 100×100</td>
+<td>báo cáo (ms/scan)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tia không chạm tường dù có điểm trả về</td>
+<td>Nhầm <code>row/col</code> hoặc <code>origin</code></td>
+<td>In <code>world_to_cell</code> của vài điểm đã biết</td>
+</tr>
+<tr>
+<td>Bản đồ lật/đối xứng</td>
+<td>Trục <code>y</code> lưới ngược hướng với thế giới</td>
+<td>Giữ <code>hàng = floor((y − oy)/res)</code>; chỉ lật khi vẽ</td>
+</tr>
+<tr>
+<td>Ô tường bị &quot;miss&quot; làm giảm xác suất</td>
+<td>Cập nhật miss cả ô cuối</td>
+<td>Chỉ ô cuối nhận hit; trước đó nhận miss</td>
+</tr>
+<tr>
+<td>Bresenham lệch một ô ở tia dốc</td>
+<td>Làm tròn khác nhau giữa hai nửa mặt phẳng</td>
+<td>Dùng nhánh theo trục lớn (<code>dc ≥ dr</code>) và sai số tích lũy</td>
+</tr>
+<tr>
+<td><code>p</code> luôn 0.5</td>
+<td>Quên cộng vào <code>l[r][c]</code>, hoặc hit/miss cùng giá trị</td>
+<td>Kiểm tra <code>l_occ &gt; 0 &gt; l_free</code></td>
+</tr>
+<tr>
+<td>Vết ma không biến mất</td>
+<td><code>l_max</code> quá lớn, không quét &quot;miss&quot;</td>
+<td>Hạ <code>l_max</code>; kiểm tra tia xuyên qua ô</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>grid.py</code> và kết quả <code>python3 test_grid.py -v</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng bước 4 và 6, đồ thị bước 5, bản đồ minh họa (ASCII hoặc ảnh).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang trong <code>01-estimation-slam-math/notes/</code>: chọn <code>p_hit</code>, <code>p_miss</code>, <code>l_max</code>, độ phân giải cho profile của bạn và lý do.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> (Tùy chọn) node ROS 2 công bố <code>/map</code> và ảnh RViz.</li>
+</ul>
+
+</body>
+</html>

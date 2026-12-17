@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1.1 — Phát biểu bài toán SLAM</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-11--phát-biểu-bài-toán-slam">Bài 1.1 — Phát biểu bài toán SLAM</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Thời lượng gợi ý:</strong> 5–6 giờ (đọc 2 giờ, tự dẫn xuất và bài tập 3 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 1.1 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.3-xac-suat-va-uoc-luong.html">0.3</a>, <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a> · <strong>Bài tiếp theo:</strong> <a href="1.2-loc-bayes.html">1.2</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Robot cần bản đồ để định vị, và cần định vị để xây bản đồ. Nếu biết chính xác tư thế, dựng bản đồ chỉ là ghép các phép đo lại (<em>mapping với tư thế đã biết</em>). Nếu có sẵn bản đồ, ước lượng tư thế là <em>localization</em>. SLAM xử lý trường hợp <strong>không có cả hai</strong>: tư thế quá khứ và bản đồ đều là ẩn số, và sai số của cái này làm sai cái kia.</p>
+<p>Hệ quả thực tế: odometry trôi (bài 0.4), phép đo bản đồ bị đặt sai chỗ, và khi robot quay lại nơi cũ, hai bản đồ &quot;của cùng một chỗ&quot; không chồng khít. Bài này đặt bài toán một cách chính xác (biến, mô hình, loại SLAM), chỉ ra vì sao nó khó (bất định tăng, hướng không quan sát được, liên kết dữ liệu), và đặt tên cho các hướng giải mà các bài sau triển khai: lọc (1.2), làm mượt/đồ thị (1.4, 1.6).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết được mô hình chuyển động và mô hình quan sát của SLAM, xác định đâu là biến, đâu là tham số, đâu là dữ liệu.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân biệt SLAM trực tuyến (filtering) và full SLAM (smoothing), nêu ưu nhược điểm.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích vì sao bất định tăng không giới hạn nếu không có loop closure, và vì sao bản đồ trông &quot;đẹp&quot; vẫn có thể sai.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đếm số bậc tự do, chỉ ra các hướng không quan sát được (gauge) và hệ quả với covariance, Hessian.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả bài toán liên kết dữ liệu và cách gating bằng khoảng cách Mahalanobis.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân loại một hệ SLAM cụ thể (2D LiDAR, LIO, visual-inertial) theo biểu diễn, back end và giả định.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.2 (SE(2)/SE(3)), 0.3 (Bayes, Gauss, covariance, lan truyền bất định), 0.4 (odometry và covariance).</li>
+<li>Xác suất có điều kiện, độc lập có điều kiện.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học">4. Giải thích toán học</h2>
+<h3 id="41-biến-mô-hình-và-dữ-liệu">4.1 Biến, mô hình và dữ liệu</h3>
+<p>Ký hiệu: <code>x_k</code> là tư thế robot tại thời điểm <code>k</code> (ví dụ <code>SE(2)</code> hoặc <code>SE(3)</code>), <code>m</code> là bản đồ (tập landmark <code>l_1…l_M</code>, lưới chiếm dụng, hoặc đám mây điểm), <code>u_k</code> là điều khiển/odometry, <code>z_k</code> là quan sát.</p>
+<pre><code>Mô hình chuyển động:   x_k = f(x_{k−1}, u_k) + w_k,       w_k ~ N(0, Q_k)
+Mô hình quan sát:      z_k = h(x_k, m) + v_k,            v_k ~ N(0, R_k)
+</code></pre>
+<p>Đây là hai mô hình đã gặp ở bài 0.3; khác biệt duy nhất là <code>h</code> phụ thuộc vào <strong>bản đồ chưa biết</strong> <code>m</code>. Ví dụ: LiDAR 2D đo khoảng cách và góc tới landmark <code>l_j</code>: <code>h = (‖l_j − p_k‖, atan2(·) − θ_k)</code>; scan matching đo biến đổi tương đối giữa hai tư thế.</p>
+<p>Hai bài toán suy luận:</p>
+<pre><code>SLAM trực tuyến (online/filtering):   p(x_k, m | z_{1:k}, u_{1:k})       — chỉ tư thế hiện tại + bản đồ
+Full SLAM (smoothing):                p(x_{0:k}, m | z_{1:k}, u_{1:k})   — toàn bộ quỹ đạo + bản đồ
+</code></pre>
+<p>Hậu nghiệm của full SLAM phân rã (giả định Markov và nhiễu độc lập):</p>
+<pre><code>p(x_{0:k}, m | z, u) ∝ p(x_0) ∏_k p(x_k | x_{k−1}, u_k) · ∏_k p(z_k | x_k, m)
+</code></pre>
+<p>Lấy <code>−log</code> và với nhiễu Gauss, ta được bài toán <strong>bình phương tối thiểu phi tuyến</strong> (MAP, bài 0.3 mục 4.5):</p>
+<pre><code>x*_{0:K}, m* = argmin  ‖x_0 − x̄_0‖²_{P_0} + Σ_k ‖x_k − f(x_{k−1}, u_k)‖²_{Q_k} + Σ_k ‖z_k − h(x_k, m)‖²_{R_k}
+</code></pre>
+<p>Đây chính là <em>factor graph</em> ở bài 1.4: mỗi số hạng là một factor.</p>
+<h3 id="42-lọc-và-làm-mượt">4.2 Lọc và làm mượt</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Lọc (filtering)</th>
+<th>Làm mượt (smoothing)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ước lượng</td>
+<td><code>p(x_k, m ∣ z_{1:k})</code></td>
+<td><code>p(x_{0:k}, m ∣ z_{1:k})</code></td>
+</tr>
+<tr>
+<td>Tư thế quá khứ</td>
+<td>Bị <strong>marginalize</strong> (loại bỏ)</td>
+<td>Giữ, được tinh chỉnh khi có thông tin mới</td>
+</tr>
+<tr>
+<td>Tuyến tính hóa</td>
+<td>Một lần, tại thời điểm cập nhật (không sửa lại)</td>
+<td>Lặp lại nhiều lần quanh nghiệm mới</td>
+</tr>
+<tr>
+<td>Bộ nhớ/tính toán</td>
+<td>Gọn (kích thước trạng thái cố định hoặc tăng theo bản đồ)</td>
+<td>Tăng theo quỹ đạo; cần cấu trúc thưa</td>
+</tr>
+<tr>
+<td>Ví dụ</td>
+<td>EKF-SLAM, particle filter (FastSLAM), ESKF/IEKF trong LIO</td>
+<td>Pose graph, bundle adjustment, iSAM2, cửa sổ trượt</td>
+</tr>
+</tbody>
+</table>
+<p>Marginalize tư thế cũ trong EKF-SLAM làm ma trận covariance <strong>đặc</strong> (mọi landmark tương quan với nhau qua sai số tư thế), kích thước <code>(3+2M)²</code> và chi phí cập nhật <code>O(M²)</code>. Smoothing giữ thông tin dưới dạng <strong>thưa</strong> (ma trận thông tin <code>JᵀΩJ</code>, bài 1.4), nên mở rộng tốt hơn. Đó là lý do hầu hết SLAM hiện đại có back end là tối ưu đồ thị, còn front end/odometry thường là bộ lọc.</p>
+<h3 id="43-vì-sao-slam-khó">4.3 Vì sao SLAM khó</h3>
+<p><strong>(a) Bất định tăng.</strong> Với odometry thuần túy, mỗi bước thêm nhiễu. Ví dụ 1D: <code>x_k = x_{k−1} + u_k + w_k</code>, <code>w_k ~ N(0, σ²)</code> ⇒ <code>Var(x_k) = k σ²</code>; sau 100 bước với <code>σ = 0.05 m</code>, <code>σ_x = 0.5 m</code>. Với hướng, sai số vị trí tăng nhanh hơn do nhân với khoảng cách (hình &quot;quả chuối&quot;, bài 0.4 mục 4.9). Quan sát landmark đã biết <strong>làm giảm</strong> bất định; landmark mới chỉ chuyển bất định của tư thế sang landmark.</p>
+<p><strong>(b) Tương quan giữa tư thế và bản đồ.</strong> Sai số tư thế khi quan sát landmark <code>l_j</code> đi vào vị trí ước lượng của <code>l_j</code>. Hai landmark quan sát từ cùng tư thế có sai số <strong>tương quan mạnh</strong>: sai số <em>tương đối</em> giữa chúng nhỏ dù sai số <em>tuyệt đối</em> của cả hai lớn. Một bản đồ vì vậy có thể &quot;đúng về hình dạng cục bộ&quot; mà &quot;sai về vị trí toàn cục&quot;. Đó là một lý do bản đồ trông hợp lý nhưng định vị vẫn sai. Bỏ qua tương quan (coi landmark độc lập) làm bộ lọc <strong>quá tự tin</strong>.</p>
+<p><strong>(c) Hướng không quan sát được (gauge freedom).</strong> Chỉ có phép đo tương đối (odometry, scan matching, quan sát landmark từ tư thế robot) thì <strong>không có gì neo</strong> bản đồ vào thế giới: cả quỹ đạo và bản đồ có thể được tịnh tiến/quay mà mọi sai số thặng dư không đổi.</p>
+<pre><code>Số ẩn (2D, N tư thế, M landmark điểm):  3N + 2M
+Hướng không quan sát được (gauge):       3   (tịnh tiến x, y và quay θ toàn cục)
+3D (tư thế SE(3), landmark điểm):         6N + 3M, gauge 6
+</code></pre>
+<p>Hệ quả: ma trận <code>JᵀΩJ</code> <strong>thiếu hạng 3 (2D) hoặc 6 (3D)</strong>, bất định tuyệt đối của tư thế đầu tiên là vô hạn nếu không cho tiên nghiệm. Cách xử lý: <em>neo</em> (đặt tiên nghiệm chặt cho <code>x_0</code>, hoặc cố định), hoặc dùng solver chịu suy biến (LM, thêm <code>λI</code>). Khi có GNSS/RTK hoặc bản đồ đã biết, gauge bị neo bởi dữ liệu.</p>
+<p>Thêm vào đó, <strong>không quan sát được theo hoàn cảnh</strong>: hành lang thẳng (không có ràng buộc dọc hành lang), IMU thuần (không quan sát được yaw tuyệt đối và vị trí tuyệt đối), camera đơn (không quan sát được tỉ lệ) — xem bài 1.7 và M04.</p>
+<p><strong>(d) Liên kết dữ liệu.</strong> Quan sát nào ứng với landmark nào? Sai liên kết là lỗi <strong>nặng nhất và khó phục hồi</strong> của SLAM: một loop closure sai kéo cả bản đồ biến dạng (bài 1.6). Với landmark định danh (AprilTag) bài toán dễ; với đặc trưng/điểm LiDAR phải suy luận.</p>
+<p><strong>(e) Phi tuyến và đa cực trị.</strong> <code>f</code> và <code>h</code> phi tuyến (có <code>sin</code>, <code>cos</code>, quay), tuyến tính hóa đúng chỉ khi gần nghiệm. Khởi tạo tệ dẫn tới cực tiểu cục bộ (đặc biệt scan matching).</p>
+<p><strong>(f) Môi trường động và không tĩnh.</strong> Giả định &quot;bản đồ tĩnh&quot; bị vi phạm bởi người, xe, cửa; phép đo thuộc vật động làm sai liên kết và bản đồ.</p>
+<h3 id="44-liên-kết-dữ-liệu-và-gating">4.4 Liên kết dữ liệu và gating</h3>
+<p>Với đặc trưng điểm, ứng viên liên kết giữa quan sát <code>z</code> và landmark <code>l_j</code> được kiểm định bằng <strong>innovation</strong>:</p>
+<pre><code>ν = z − h(x̂, l̂_j),     S = H P Hᵀ + R,     d² = νᵀ S⁻¹ ν  ~ χ²_m   (m = chiều của z)
+</code></pre>
+<p>Chấp nhận nếu <code>d² &lt; γ</code>, <code>γ</code> là ngưỡng χ² (bài 0.3, mục 4.2): <code>γ = 5.99</code> (95%, <code>m = 2</code>), <code>9.21</code> (99%, <code>m = 2</code>). Nếu nhiều ứng viên cùng qua cổng, chọn <code>argmin d²</code> (nearest neighbor) hoặc dùng tối ưu toàn cục (Hungarian, JCBB). Cổng quá hẹp ⇒ bỏ sót (landmark bị tạo trùng); quá rộng ⇒ liên kết sai. Cổng chỉ đúng khi <code>P</code> và <code>R</code> đúng: <strong>bộ lọc quá tự tin làm cổng quá hẹp và chối bỏ đúng những quan sát có thể sửa nó</strong>, vòng xoáy phân kỳ (bài 1.9).</p>
+<p>Với scan LiDAR dày, liên kết ngầm trong scan matching (điểm gần nhất, bài 1.7) và loop closure bằng nhận dạng địa điểm (place recognition) thay thế gating đặc trưng.</p>
+<h3 id="45-phân-loại-hệ-slam">4.5 Phân loại hệ SLAM</h3>
+<table>
+<thead>
+<tr>
+<th>Trục</th>
+<th>Lựa chọn thường gặp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cảm biến</td>
+<td>LiDAR 2D/3D, camera (mono/stereo/RGB-D), IMU, bánh/chân, GNSS</td>
+</tr>
+<tr>
+<td>Bản đồ</td>
+<td>Lưới chiếm dụng, đám mây điểm/voxel, landmark, bản đồ độ cao, TSDF (bài 1.8)</td>
+</tr>
+<tr>
+<td>Front end</td>
+<td>Scan matching, feature tracking, odometry quán tính</td>
+</tr>
+<tr>
+<td>Back end</td>
+<td>Lọc (EKF/ESKF/IEKF, particle) hoặc tối ưu đồ thị (pose graph, BA)</td>
+</tr>
+<tr>
+<td>Loop closure</td>
+<td>Không có / theo hình học / theo nhận dạng địa điểm</td>
+</tr>
+<tr>
+<td>Trạng thái ẩn</td>
+<td>Tư thế robot + (tùy chọn) bias IMU, hiệu chuẩn, tỉ lệ</td>
+</tr>
+</tbody>
+</table>
+<p>Ví dụ: <em>SLAM Toolbox</em> (2D): front end correlative scan matching, back end pose graph (Ceres), loop closure bằng scan matching quét rộng. <em>FAST-LIO2</em>: front end là IEKF (LiDAR + IMU), bản đồ ikd-tree, chưa có loop closure; thêm loop closure bằng module ngoài (M02). <em>Cartographer</em>: submap, scan matching, pose graph tối ưu bằng nhánh cận.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
+<pre><code> cảm biến (LiDAR, IMU, camera, bánh) ──► front end (odometry / scan matching / theo dõi đặc trưng)
+                                           │  ràng buộc tương đối, tư thế tăng dần (u_k, z_k)
+                                           ▼
+                     back end: lọc (1.2) hoặc tối ưu đồ thị (1.4, 1.6)  ◄── loop closure (nhận dạng địa điểm + kiểm tra hình học)
+                                           │
+                                           ▼
+                        tư thế + covariance, bản đồ (1.8)  ──► TF `map → odom`, /map, /pose
+</code></pre>
+<p>Trong ROS 2 (bài 0.5): front end công bố <code>odom → base_link</code> mượt, back end công bố <code>map → odom</code> có thể nhảy khi loop closure sửa quỹ đạo. Nav2 chỉ nhìn thấy hai frame đó, vì vậy chất lượng SLAM chuyển thành chất lượng điều hướng qua độ liên tục của <code>odom</code> và độ đúng của <code>map</code>.</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p(x_{0:k}, m ∣ z, u) ∝ p(x_0) ∏ p(x_k∣x_{k−1}, u_k) ∏ p(z_k∣x_k, m)</code></td>
+<td>Phân rã full SLAM</td>
+<td>Quan sát tương quan theo thời gian (nhiễu có màu), hiệu chuẩn sai</td>
+</tr>
+<tr>
+<td>Nhiễu Gauss, trắng</td>
+<td>Quy về bình phương tối thiểu</td>
+<td>Outlier, liên kết sai, nhiễu nhiều đỉnh</td>
+</tr>
+<tr>
+<td>Giả định Markov</td>
+<td>Trạng thái đủ để dự đoán</td>
+<td>Bias IMU, hiệu chuẩn thay đổi chưa đưa vào trạng thái</td>
+</tr>
+<tr>
+<td>Bản đồ tĩnh</td>
+<td>Quan sát nhất quán theo thời gian</td>
+<td>Môi trường động, cửa, người</td>
+</tr>
+<tr>
+<td><code>d² = νᵀS⁻¹ν ∼ χ²</code></td>
+<td>Gating</td>
+<td><code>P</code>/<code>R</code> sai, tuyến tính hóa tệ</td>
+</tr>
+<tr>
+<td>Gauge: <code>rank(JᵀΩJ) = dim − 3</code> (2D)</td>
+<td>Chỉ có thông tin tương đối</td>
+<td>Có neo (GNSS, bản đồ có sẵn) thì đủ hạng</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Odometry tốt trong nhà; SLAM 2D LiDAR + pose graph đủ; gauge neo bằng <code>map</code> đầu tiên.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Odometry bánh/xích kém về yaw: phụ thuộc IMU và scan matching nhiều hơn; liên kết dữ liệu và loop closure quan trọng hơn vì trôi nhanh.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Chuyển động mượt, tốc độ cao hơn: scan bị méo do chuyển động (cần bù, M02); loop closure ở đường lớn dễ gặp lặp lại (đường giống nhau).</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Odometry ngang kém; <code>vy</code> bất định cao; scan matching đảm nhiệm nhiều hơn.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Thân dao động và nghiêng: cần SE(3), IMU quan trọng (LIO), odometry chân trôi khi chân trượt; mô hình 2D dễ sai trên dốc/cầu thang.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Đọc lướt (không cần hiểu hết) và ghi lại: repo, nhánh, commit, đường gọi chính (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>slam_toolbox</strong> (<code>karto_slam_toolbox.cpp</code>, <code>slam_toolbox_common.cpp</code>): luồng nhận scan → scan matching → thêm node vào pose graph → loop closure → tối ưu bằng Ceres.</li>
+<li><strong>Cartographer</strong> (<code>pose_graph_2d.cc</code>): submap, ràng buộc nội bộ/giữa các submap, tối ưu.</li>
+<li><strong>FAST-LIO</strong> (<code>laserMapping.cpp</code>): vòng lặp IEKF với IMU và LiDAR.</li>
+<li>Điền bảng 4.5 cho từng hệ.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bản đồ &quot;bị gấp&quot;/hai bản sao của một hành lang</td>
+<td>Loop closure thất bại hoặc sai liên kết</td>
+<td>Quỹ đạo trước/sau tối ưu; kiểm tra điểm tương đồng nơi chốn</td>
+</tr>
+<tr>
+<td>Bản đồ trượt dọc hành lang thẳng</td>
+<td>Hướng không quan sát được (suy biến hình học)</td>
+<td>Trị riêng của Hessian scan matching (bài 1.7)</td>
+</tr>
+<tr>
+<td>Bản đồ đẹp nhưng định vị lệch so với ground truth</td>
+<td>Sai số toàn cục tương quan, thiếu neo</td>
+<td>ATE so với ground truth (T3); thêm neo</td>
+</tr>
+<tr>
+<td>Phân kỳ sau khi bộ lọc &quot;quá tự tin&quot;</td>
+<td><code>Q</code>/<code>R</code> quá nhỏ, cổng gating chối bỏ phép đo đúng</td>
+<td>NEES/NIS (bài 1.9); tăng nhiễu</td>
+</tr>
+<tr>
+<td>Hai landmark trùng nhau trong bản đồ</td>
+<td>Cổng quá hẹp hoặc liên kết bỏ sót</td>
+<td>Thống kê <code>d²</code>; nới cổng có kiểm soát</td>
+</tr>
+<tr>
+<td>Bản đồ có vật &quot;ma&quot;</td>
+<td>Vật động đã được ghi vào bản đồ</td>
+<td>Lọc vật động, mô hình chiếm dụng có suy giảm (bài 1.8)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> SLAM là suy luận đồng thời tư thế và bản đồ từ chuyển động và quan sát có nhiễu. Online SLAM là lọc, full SLAM là làm mượt; full SLAM với nhiễu Gauss là bình phương tối thiểu phi tuyến trên một đồ thị thưa. Bài toán khó vì bất định tích lũy, tư thế và bản đồ tương quan, có hướng không quan sát được (gauge, suy biến hình học), liên kết dữ liệu và phi tuyến. Sai liên kết và quá tự tin là hai chế độ lỗi nguy hiểm nhất.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Viết hậu nghiệm full SLAM cho một robot 2D đi 3 bước và quan sát 1 landmark từ mỗi tư thế. Có bao nhiêu biến và bao nhiêu factor? Số hướng không quan sát được là bao nhiêu?</li>
+<li>Một EKF-SLAM có <code>M = 500</code> landmark 2D. Kích thước ma trận covariance và chi phí một cập nhật là bao nhiêu? Vì sao không dùng được cho <code>M = 10⁵</code>?</li>
+<li>Robot đi 100 bước, mỗi bước <code>σ = 0.05 m</code> theo <code>x</code> (1D). Tính <code>σ_x</code> cuối. Nếu thêm quan sát tuyệt đối <code>σ = 0.2 m</code> ở bước 100, <code>σ_x</code> mới là bao nhiêu? (Gợi ý: hợp nhất hai Gauss, bài 0.3 mục 4.3.)</li>
+<li>Giải thích vì sao hai landmark ở cạnh nhau có sai số tương đối nhỏ nhưng sai số tuyệt đối lớn. Vì sao bỏ qua tương quan này là nguy hiểm?</li>
+<li>Với <code>m = 2</code>, ngưỡng gating 99% là bao nhiêu? Nếu <code>P</code> bị đặt nhỏ gấp 4 lần so với thực tế, tỉ lệ quan sát đúng bị loại ra sao?</li>
+<li>Điền bảng 4.5 cho SLAM Toolbox, FAST-LIO2 và một hệ visual-inertial (ORB-SLAM3 hoặc VINS-Fusion).</li>
+<li>Cho ví dụ môi trường mà mọi phương pháp scan matching đều không quan sát được một hướng, nêu hướng đó và một cách bổ sung thông tin.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>01-estimation-slam-math/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Thrun, Burgard, Fox — <em>Probabilistic Robotics</em>, chương 10–13 (EKF-SLAM, FastSLAM, GraphSLAM).</li>
+<li>Cadena et al. — <em>Past, Present, and Future of SLAM</em> (IEEE T-RO, 2016).</li>
+<li>Durrant-Whyte &amp; Bailey — <em>Simultaneous Localisation and Mapping</em> (Parts I &amp; II).</li>
+<li>Barfoot — <em>State Estimation for Robotics</em>, chương 8–9.</li>
+</ul>
+
+</body>
+</html>

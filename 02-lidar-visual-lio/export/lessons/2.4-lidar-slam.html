@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 2.4 — LiDAR SLAM</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-24--lidar-slam">Bài 2.4 — LiDAR SLAM</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 3 giờ, bài tập 2 giờ, LAB-02-03 và LAB-02-04 mỗi lab 3–5 giờ)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 2.4 · <strong>Bài trước:</strong> <a href="../../../01-estimation-slam-math/export/lessons/1.6-slam-dua-tren-do-thi.html">1.6</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.7-scan-matching.html">1.7</a>, <a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">1.8</a>, <a href="2.1-co-ban-ve-lidar.html">2.1</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-02-03.html">LAB-02-03</a>, <a href="../labs/LAB-02-04.html">LAB-02-04</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Bài 1.6 cho khung chung (pose graph) và bài 1.7 cho khối xây dựng (scan matching). Bài này ghép chúng thành <strong>hệ thống LiDAR SLAM hoàn chỉnh</strong>: front end ước lượng chuyển động từ scan, back end sửa trôi bằng loop closure và tối ưu toàn cục, và bản đồ được giữ ở dạng dùng được (lưới 2D cho Nav2, cloud/voxel map 3D cho định vị).</p>
+<p>Ba câu hỏi thiết kế chi phối mọi hệ thống: (1) khớp <strong>scan–scan</strong> hay <strong>scan–map</strong>? (2) dùng <strong>đặc trưng</strong> (cạnh/mặt phẳng) hay <strong>điểm trực tiếp</strong>? (3) nhận ra nơi đã đến bằng cách nào và kiểm chứng ra sao để không chèn loop closure sai (bài 1.6 §4.6)? Bài này trả lời chúng bằng các hệ thống cụ thể và đưa ra tiêu chí chọn theo môi trường: có cấu trúc (hành lang, nhà kho) hay không có cấu trúc (rừng, đồng ruộng, hầm mỏ).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> So sánh scan-to-scan, scan-to-submap và scan-to-map về độ trôi, chi phí, độ vững.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả LiDAR odometry dựa đặc trưng (LOAM: độ cong, cạnh, mặt) và dựa điểm trực tiếp (KISS-ICP: voxel map, ngưỡng thích nghi); nêu khi nào chọn cái nào.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích nhận dạng địa điểm bằng Scan Context (descriptor, khoảng cách, ring key) và chuỗi kiểm chứng trước khi nhận loop closure.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả cấu trúc SLAM 2D submap (Cartographer) và SLAM đồ thị keyframe (slam_toolbox).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích tại sao drift, suy biến, môi trường không cấu trúc và vật động ảnh hưởng LiDAR SLAM; liên hệ với trị riêng <code>AᵀA</code> (bài 1.7).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính drift theo phần trăm quãng đường và liên hệ với ATE/RPE (bài 2.6).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chạy SLAM Toolbox (LAB-02-03) và KISS-ICP/FAST-LIO2 (LAB-02-04); diễn giải kết quả.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 1.4 (tối ưu phi tuyến, robust), 1.6 (pose graph, loop closure), 1.7 (ICP, NDT, CSM, suy biến), 1.8 (bản đồ lưới), 2.1 (deskew, mô hình LiDAR), 0.6 (ROS 2).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-scan-to-scan-scan-to-submap-scan-to-map">4.1 Scan-to-scan, scan-to-submap, scan-to-map</h3>
+<table>
+<thead>
+<tr>
+<th>Cách</th>
+<th>Mô tả</th>
+<th>Ưu</th>
+<th>Nhược</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scan-to-scan</strong></td>
+<td>Khớp scan <code>k</code> với scan <code>k−1</code></td>
+<td>Rẻ, đơn giản, không cần bản đồ</td>
+<td>Lỗi tích lũy nhanh: mỗi bước thêm nhiễu, drift tỉ lệ <code>√N</code> hoặc tuyến tính theo số bước; scan thưa/hẹp ⇒ khớp kém</td>
+</tr>
+<tr>
+<td><strong>Scan-to-submap</strong></td>
+<td>Khớp với bản đồ cục bộ ghép từ <code>m</code> scan gần nhất (cửa sổ trượt)</td>
+<td>Nhiều điểm, ổn định hơn, giảm nhiễu; chi phí vừa</td>
+<td>Bản đồ cục bộ mang lỗi quá khứ (đã &quot;đông cứng&quot;)</td>
+</tr>
+<tr>
+<td><strong>Scan-to-map</strong></td>
+<td>Khớp với bản đồ toàn cục (voxel map, cây KD cập nhật)</td>
+<td>Ít drift nhất khi bản đồ đúng; dùng được cả khi định vị trên bản đồ có sẵn</td>
+<td>Bộ nhớ, chi phí cập nhật; nếu bản đồ sai (loop closure sai) thì sai lan rộng</td>
+</tr>
+</tbody>
+</table>
+<p>Nguyên lý: khớp với <strong>nhiều dữ liệu hơn</strong> cho ràng buộc tốt hơn và nhiễu trung bình hóa. Odometry LiDAR ngày nay gần như luôn dùng scan-to-submap hoặc scan-to-map với bản đồ voxel nhẹ.</p>
+<p><strong>Drift</strong> là sai số tích lũy của odometry: nếu mỗi bước (dài <code>ℓ</code>) có sai số hướng độc lập <code>σ_θ</code>, sai số hướng sau <code>N = L/ℓ</code> bước là <code>σ_θ√N</code> (bước ngẫu nhiên) còn sai số vị trí tăng nhanh hơn tuyến tính theo <code>L</code>; thực tế các LiDAR odometry tốt cho drift cỡ phần trăm quãng đường hoặc nhỏ hơn trong môi trường giàu cấu trúc (đọc số liệu trong bài báo như <strong>thứ tự độ lớn</strong>, không phải cam kết). Drift <strong>hướng</strong> quan trọng nhất: sai 1° ở đầu quãng đường 100 m cho lệch <code>100·0.0175 = 1.75 m</code> ở cuối.</p>
+<h3 id="42-lidar-odometry-dựa-đặc-trưng-họ-loam">4.2 LiDAR odometry dựa đặc trưng (họ LOAM)</h3>
+<p>Ý tưởng: không dùng mọi điểm mà chọn <strong>điểm có hình học đáng tin</strong>. Với điểm <code>X_i</code> trong scan, <code>S</code> là tập lân cận cùng ring, độ cong:</p>
+<pre><code>c = ( 1 / (|S| · ‖X_i‖) ) · ‖ Σ_{j∈S, j≠i} ( X_i − X_j ) ‖
+</code></pre>
+<p><code>c</code> lớn ⇒ <strong>điểm cạnh</strong> (góc tường, cột); <code>c</code> nhỏ ⇒ <strong>điểm mặt phẳng</strong> (tường, sàn). Loại điểm có phản xạ song song tia, điểm gần biên vùng bị che, điểm có lân cận bị che. Sau đó:</p>
+<ul>
+<li>Khớp điểm cạnh với <strong>đường</strong> (khoảng cách điểm–đường thẳng từ hai điểm cạnh gần nhất) và điểm mặt với <strong>mặt phẳng</strong> (khoảng cách điểm–mặt từ ba điểm gần nhất); mỗi cặp cho một phần dư; giải bằng Gauss–Newton/LM (bài 1.4, 1.7).</li>
+<li>Hai tầng: odometry nhanh scan-to-scan (10 Hz) và lập bản đồ chậm scan-to-map (1 Hz) hiệu chỉnh.</li>
+</ul>
+<p><strong>Điều kiện áp dụng:</strong> LiDAR quay có ring đều (Velodyne/Ouster/Hesai); thuật toán dựa vào lân cận cùng ring để tính độ cong. LiDAR không lặp lại hoặc có ring thưa kém hơn. Phiên bản hiện đại (LeGO-LOAM, LIO-SAM) giữ ý tưởng cạnh/mặt, thêm phân đoạn mặt đất và cụm.</p>
+<p><strong>Ưu điểm:</strong> ít điểm ⇒ nhanh; mạnh trong cảnh có nhiều góc/mặt. <strong>Nhược:</strong> nhạy tham số trích đặc trưng, môi trường mịn (hầm tròn, đồng) ít điểm đặc trưng; cần ring.</p>
+<h3 id="43-lidar-odometry-điểm-trực-tiếp-họ-kiss-icp-fast-lio">4.3 LiDAR odometry điểm trực tiếp (họ KISS-ICP, FAST-LIO)</h3>
+<p>Dùng (gần như) mọi điểm sau lấy mẫu voxel, không trích đặc trưng; khớp <strong>điểm–điểm</strong> (KISS-ICP) hoặc <strong>điểm–mặt phẳng cục bộ</strong> (FAST-LIO, GICP). Quy trình KISS-ICP (rút gọn):</p>
+<pre><code>1. Hiệu chỉnh méo (deskew) bằng vận tốc không đổi từ tư thế trước.
+2. Lấy mẫu voxel hai lần: một cho khớp (thô hơn), một cho cập nhật bản đồ.
+3. Khởi tạo T_pred = T_{k−1} · (T_{k−2}⁻¹ T_{k−1})        (mô hình vận tốc không đổi)
+4. Ngưỡng ghép thích nghi τ: chỉ ghép điểm trong bán kính τ.
+5. ICP point-to-point với robust kernel → ΔT.
+6. T_k = T_pred · ΔT; cập nhật τ từ độ lệch mô hình; chèn scan đã biến đổi vào voxel map.
+</code></pre>
+<p><strong>Ngưỡng thích nghi:</strong> <code>τ = 3σ</code> với <code>σ² = (1/N)·Σ δ_i²</code>, <code>δ_i</code> là <strong>độ lệch mô hình</strong> (khoảng cách giữa tư thế dự đoán và tư thế ICP, quy ra mét tại tầm cực đại: kết hợp tịnh tiến và quay, <code>δ ≈ ‖Δt‖ + 2 r_max sin(Δθ/2)</code>). Khi robot chuyển động hợp mô hình (đều), <code>σ</code> nhỏ ⇒ ghép chặt, chính xác; khi chuyển động bất ngờ, <code>σ</code> lớn ⇒ ghép rộng, giữ được hội tụ. Cách này thay hàng loạt tham số cảnh bằng một ngưỡng tự điều chỉnh.</p>
+<p><strong>Bản đồ voxel hash</strong> (bài 1.7 §4.8): mỗi voxel giữ ≤ <code>K</code> điểm, chèn/truy vấn <code>O(1)</code>, xóa voxel ngoài bán kính để bộ nhớ bị chặn. Phù hợp với LiDAR không lặp lại và cloud không có ring.</p>
+<p><strong>So sánh:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tiêu chí</th>
+<th>Đặc trưng (LOAM)</th>
+<th>Điểm trực tiếp (KISS-ICP, FAST-LIO)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đầu vào cần</td>
+<td>Ring đều</td>
+<td>Bất kỳ point cloud</td>
+</tr>
+<tr>
+<td>Số tham số cảnh</td>
+<td>Nhiều (ngưỡng cong, phân đoạn)</td>
+<td>Ít (voxel, ngưỡng thích nghi)</td>
+</tr>
+<tr>
+<td>Môi trường mịn/không cấu trúc</td>
+<td>Yếu (ít đặc trưng)</td>
+<td>Tốt hơn (dùng mọi điểm), nhưng vẫn cần ràng buộc đa hướng</td>
+</tr>
+<tr>
+<td>Chi phí</td>
+<td>Thấp (ít điểm)</td>
+<td>Trung bình (voxel hóa), CPU vẫn real-time</td>
+</tr>
+<tr>
+<td>Mở rộng IMU</td>
+<td>LIO-SAM (factor graph)</td>
+<td>FAST-LIO (IEKF), bài 2.5</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-loop-closure-nhận-dạng-địa-điểm">4.4 Loop closure: nhận dạng địa điểm</h3>
+<p>Odometry (kể cả scan-to-map) vẫn trôi; <strong>loop closure</strong> nhận ra rằng robot trở lại nơi đã qua và thêm ràng buộc đóng vòng vào pose graph (bài 1.6). Bài toán gồm <strong>nhận dạng</strong> (đề xuất ứng viên) và <strong>kiểm chứng</strong> (xác nhận hình học), bởi nhận dạng sai nguy hiểm hơn bỏ sót (bài 1.6 §4.6).</p>
+<p><strong>Scan Context</strong> (Kim &amp; Kim) mã hóa scan 3D thành ma trận polar <code>N_r × N_s</code>:</p>
+<pre><code>Chia không gian quanh robot: N_r vòng (ring) theo bán kính × N_s cung (sector) theo góc phương vị.
+Ô (i, j) = chiều cao z tối đa của các điểm trong ô (0 nếu rỗng).
+Ví dụ N_r = 20, N_s = 60  ⇒ ma trận 20×60 = 1200 giá trị, mỗi sector rộng 360/60 = 6°.
+</code></pre>
+<ul>
+<li><strong>Ring key:</strong> vector <code>N_r</code> chiều (mật độ/trung bình mỗi ring) <strong>bất biến theo yaw</strong>, dùng KD-tree tìm nhanh <code>K</code> ứng viên gần nhất.</li>
+<li><strong>Khoảng cách</strong> giữa hai Scan Context <code>A, B</code>: cho mọi dịch cột (tương ứng xoay yaw bội của 6°) lấy khoảng cách cosine trung bình theo cột nhỏ nhất:
+<code>d(A,B) = min_{k ∈ [0,N_s)} (1/N_s) Σ_j ( 1 − ⟨a_j, b_{(j+k) mod N_s}⟩ / (‖a_j‖‖b_{(j+k) mod N_s}‖) )</code>
+Dịch cột tối ưu <code>k*</code> cho <strong>ước lượng yaw ban đầu</strong> (độ phân giải 6°), dùng khởi tạo ICP.</li>
+<li>Ngưỡng <code>d &lt; τ_SC</code> (thường ~0.1–0.2, <strong>đặt theo dữ liệu của bạn</strong>) nhận ứng viên.</li>
+</ul>
+<p>Điểm yếu: nhạy với <strong>nhìn thấy khác nhau</strong> (đi ngược chiều: chiều cao trong sector thay đổi), thay đổi cảnh (đỗ xe), và sàn lặp (hành lang đồng đều, bãi đỗ). Các hậu duệ: Scan Context++, intensity-SC, LiDAR-Iris, STD, BEVPlace, OverlapNet... (mở rộng).</p>
+<p>Cách khác: ứng viên <strong>theo vị trí</strong> (loop closure theo khoảng cách Euclid trong pose graph hiện có: bán kính <code>R</code> quanh vị trí hiện tại và chênh lệch chỉ số đủ lớn, như LIO-SAM). Chỉ đáng tin khi drift còn nhỏ hơn <code>R</code>.</p>
+<p><strong>Kiểm chứng ứng viên</strong> (ba cổng liên tiếp, càng rẻ càng đặt trước):</p>
+<ol>
+<li><strong>Hình học:</strong> khớp ICP giữa scan hiện tại và (sub)map ở ứng viên; yêu cầu <strong>điểm khớp</strong> (fitness: trung bình khoảng cách các điểm trong ngưỡng) nhỏ và <strong>tỉ lệ điểm khớp</strong> (overlap) lớn.</li>
+<li><strong>Nhất quán với pose graph:</strong> biến đổi tương đối từ ICP không lệch quá nhiều so với dự đoán từ pose graph hiện tại (so khoảng cách Mahalanobis); loại ứng viên nằm ngoài vùng không chắc chắn.</li>
+<li><strong>Nhất quán nhóm:</strong> nhiều loop closure liên tiếp đồng thuận (PCM, bài 1.6); kernel robust (Huber/Cauchy, bài 1.4) hoặc chuyển mạch (switchable constraints).</li>
+</ol>
+<h3 id="45-tối-ưu-toàn-cục-và-cập-nhật-bản-đồ">4.5 Tối ưu toàn cục và cập nhật bản đồ</h3>
+<p>Khi nhận loop closure, thêm cạnh vào pose graph và tối ưu (Gauss–Newton/LM hoặc iSAM2, bài 1.4, 1.6). Hệ quả cho bản đồ:</p>
+<ul>
+<li><strong>Bản đồ phải được dựng lại</strong> từ các keyframe tại tư thế đã chỉnh. Mỗi keyframe giữ scan gốc (đã lọc) để ghép lại; bản đồ voxel tích lũy phải được tái tạo (chi phí tỉ lệ số keyframe).</li>
+<li>Lưới 2D được vẽ lại bằng log-odds từ scan và tư thế đã chỉnh (bài 1.8); <strong>không</strong> biến đổi bản đồ lưới mà phải dựng lại từ dữ liệu thô, hoặc dùng submap có tư thế riêng (Cartographer).</li>
+<li>Cần <strong>chọn keyframe</strong>: theo quãng đường/quay/thời gian để pose graph không phình (ví dụ mỗi 0.5–1 m hoặc 10–20°; số keyframe <code>∝</code> độ dài hành trình, không ∝ số scan).</li>
+</ul>
+<h3 id="46-hai-kiến-trúc-2d-tiêu-biểu">4.6 Hai kiến trúc 2D tiêu biểu</h3>
+<p><strong>SLAM Toolbox (đồ thị keyframe, nền Karto).</strong> Scan được khớp bằng <strong>CSM</strong> (correlative scan matching, bài 1.7 §4.5) với các scan lân cận và với lưới cục bộ; Ceres tinh chỉnh. Keyframe tạo khi di chuyển đủ (<code>minimum_travel_distance</code>, <code>minimum_travel_heading</code>). Loop closure tìm trong bán kính (<code>loop_search_maximum_distance</code>) và yêu cầu <code>loop_match_minimum_response_fine</code>. Hai chế độ: <strong>đồng bộ</strong> (xử lý mọi scan, chính xác, có thể chậm) và <strong>bất đồng bộ</strong> (bỏ scan khi bận, real-time); có chế độ định vị trên bản đồ đã lưu và lập bản đồ liên tục (lifelong). Đầu ra: <code>/map</code> (OccupancyGrid), TF <code>map → odom</code>, tuần tự hóa/serialize pose graph để tiếp tục mapping.</p>
+<p><strong>Cartographer (submap).</strong> Nhiều scan gần nhất được ghép vào một <strong>submap</strong> bằng scan matching (real-time CSM làm khởi tạo, Ceres tinh chỉnh) và khi submap hoàn thành thì &quot;đóng&quot; (không thay đổi). Pose graph có các nút submap và nút scan; <strong>constraint builder</strong> chạy nền tìm loop closure giữa scan mới và các submap cũ bằng <strong>branch-and-bound</strong> (bài 1.7), khớp toàn cục theo cận trên. Ưu điểm: lập bản đồ nhanh, 2D/3D; nhược: nhiều tham số (đọc <code>*.lua</code>), tình trạng bảo trì cần kiểm tra (mục 2.7).</p>
+<h3 id="47-cấu-trúc-và-phi-cấu-trúc">4.7 Cấu trúc và phi cấu trúc</h3>
+<ul>
+<li><strong>Có cấu trúc</strong> (hành lang, nhà kho, tòa nhà): mặt phẳng và góc rõ; point-to-plane/CSM hiệu quả; nguy cơ <strong>suy biến hành lang dài</strong> và <strong>cảnh lặp</strong> (hành lang giống nhau) gây loop closure sai.</li>
+<li><strong>Không có cấu trúc</strong> (rừng, bụi cây, đồng ruộng, đống đổ nát, mỏ): pháp tuyến nhiễu, thực vật rung theo gió, ít mặt phẳng; point-to-plane kém tin cậy ⇒ dùng voxel lớn hơn, kernel robust, hoặc GICP/NDT; bổ sung IMU (bài 2.5). Mặt đất và thân cây cho ràng buộc đứng; đồng trống thiếu ràng buộc ngang (suy biến).</li>
+<li><strong>Phát hiện suy biến</strong> tại lúc chạy: tính trị riêng của <code>AᵀA</code> (bài 1.7 §4.6) mỗi lần khớp; khi <code>λ_min</code> thấp, tăng bất định hoặc dùng nguồn khác.</li>
+<li><strong>Vật động:</strong> người, xe làm sai tương ứng; lọc bằng nhất quán thời gian (điểm không xuất hiện lại ở cùng ô voxel), trọng số robust, hoặc phân đoạn động (bài 1.8).</li>
+</ul>
+<h3 id="48-ước-lượng-drift-chất-lượng-và-giám-sát">4.8 Ước lượng drift, chất lượng và giám sát</h3>
+<p>Mỗi hệ cần các <strong>chỉ báo sức khỏe</strong> để biết lúc nào không tin kết quả: số điểm khớp, tỉ lệ inlier, <code>λ_min</code>, độ lệch so với dự đoán (<code>δ</code> ở 4.3), thời gian xử lý mỗi scan, và tư thế &quot;nhảy&quot; bất thường. Chúng là đầu vào cho tầng giám sát/an toàn (M05–M06) và quyết định trạng thái suy giảm (bảng trạng thái suy giảm của giáo trình). Drift định lượng bằng <strong>RPE tại các độ dài đoạn cố định</strong> (ví dụ 100 m, bài 2.6); ATE phụ thuộc quãng đường và có thể nhỏ khi loop closure tốt dù odometry thô trôi.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> /points (+ /imu)
+     │  tiền xử lý: lọc tầm, tự lọc (2.2), deskew (2.1), voxel
+     ▼
+ front end ───────────────────────────────────────────────┐
+   LO: scan-to-submap/map (feature hoặc điểm trực tiếp)    │ tư thế T_k, chỉ báo chất lượng
+     │                                                    ▼
+ keyframe selector ─► pose graph (nút=KF, cạnh=odometry, loop) ◄── nhận dạng địa điểm (Scan Context/vị trí)
+     │                          │                                   │  kiểm chứng ICP + nhất quán
+     │                          ▼                                   │
+     │                  tối ưu (GN/LM/iSAM2) ───────────────────────┘
+     ▼
+ bản đồ: voxel/point cloud 3D (tái dựng từ KF), OccupancyGrid 2D (bài 1.8)
+     │
+ TF: map→odom (SLAM), odom→base_link (odometry), base_link→lidar (tĩnh)
+ Dịch vụ: lưu/nạp bản đồ (map_saver, serialize), đặt lại, chế độ định vị
+</code></pre>
+<p>Điểm tích hợp Nav2: SLAM Toolbox phát <code>map→odom</code> và <code>/map</code> trực tiếp cho Nav2 (M03); <code>map_server</code> + AMCL cho định vị trên bản đồ đã lưu (M04). KISS-ICP/FAST-LIO phát odometry; để dùng với Nav2 cần lớp bản đồ lưới riêng hoặc chuyển cloud ⇒ occupancy (bài 1.8).</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Khớp scan–map thay vì scan–scan</td>
+<td>Giảm drift bằng nhiều dữ liệu</td>
+<td>Bản đồ sai, vật động đã vào bản đồ</td>
+</tr>
+<tr>
+<td><code>c = ‖Σ(X_i−X_j)‖/(|S|‖X_i‖)</code></td>
+<td>Độ cong chọn cạnh/mặt</td>
+<td>LiDAR thiếu ring; ring thưa; môi trường mịn</td>
+</tr>
+<tr>
+<td><code>τ = 3σ</code>, <code>δ ≈ ‖Δt‖+2r sin(Δθ/2)</code></td>
+<td>Ngưỡng ghép thích nghi</td>
+<td>Chuyển động bất ngờ ngay từ đầu; khởi tạo sai</td>
+</tr>
+<tr>
+<td>Scan Context: <code>d = min_k mean_j(1−cos)</code></td>
+<td>Nhận dạng địa điểm bất biến yaw</td>
+<td>Nhìn từ hướng ngược; cảnh thay đổi; cảnh lặp</td>
+</tr>
+<tr>
+<td>Loop closure đúng hoặc không có</td>
+<td>Cạnh loop đáng tin</td>
+<td>Kiểm chứng yếu ⇒ bản đồ gấp, pose graph hỏng</td>
+</tr>
+<tr>
+<td><code>λ_min(AᵀA)</code> đủ lớn</td>
+<td>Có ràng buộc mọi hướng</td>
+<td>Hành lang, đồng trống, hầm (bài 1.7)</td>
+</tr>
+<tr>
+<td>Môi trường tĩnh</td>
+<td>Không có vật động</td>
+<td>Người, xe, thảm thực vật</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Thường 2D (SLAM Toolbox/Cartographer) trong nhà; tốc độ thấp, odometry bánh tốt ngắn hạn. Quay tại chỗ nhanh làm CSM cần cửa sổ góc rộng; hành lang dài ⇒ suy biến dọc.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Odometry bánh sai khi quay trượt ⇒ khởi tạo scan matching kém; dùng IMU yaw và <code>minimum_travel_heading</code> nhỏ hơn; tăng cửa sổ tìm kiếm góc.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>3D LiDAR + LIO ngoài trời, tốc độ cao ⇒ deskew bắt buộc; đường dài hẹp (suy biến dọc); loop closure khó (đi một chiều, nhìn ngược). Ưu tiên scan-to-map với IMU.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Odometry ngang kém; scan matching tìm kiếm rộng theo <code>y</code>; loop closure tương đương P-DD.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>LiDAR 3D trên thân dao động; mặt đất/độ dốc/bậc thang là cấu trúc hữu ích; LIO (bài 2.5) gần như bắt buộc; bản đồ 3D cần chuyển thành bản đồ chi phí địa hình (M05).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>slam_toolbox</strong> (<code>src/slam_toolbox_*</code>, <code>lib/karto_sdk/src/Mapper.cpp</code>: <code>ScanMatcher::CorrelateScan</code>, <code>Mapper::TryCloseLoop</code>); tham số YAML <code>mapper_params_online_*.yaml</code>.</li>
+<li><strong>Cartographer</strong> (<code>cartographer/mapping/internal/2d/</code>, <code>constraints/constraint_builder_2d.cc</code>, <code>fast_correlative_scan_matcher_2d.cc</code>) và <code>cartographer_ros</code>.</li>
+<li><strong>KISS-ICP</strong> (<code>kiss_icp/pipeline.py</code>, <code>kiss_icp/core/threshold.py</code>: <code>AdaptiveThreshold</code>; <code>voxel_hash_map</code>), wrapper ROS 2 cùng repo (kiểm tra bản).</li>
+<li><strong>LeGO-LOAM / LOAM / LIO-SAM</strong> (<code>featureExtraction.cpp</code>, <code>mapOptmization.cpp</code>).</li>
+<li><strong>Scan Context</strong> (<code>scancontext/Scancontext.cpp</code>; tích hợp trong SC-A-LOAM, SC-LIO-SAM).</li>
+<li>Đọc bước <code>transformUpdate</code>/<code>scan2MapOptimization</code> (LIO-SAM) và đối chiếu với 4.2, 4.5.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bản đồ bị &quot;gấp&quot; hoặc có hai bản sao hành lang</td>
+<td>Loop closure sai (cảnh lặp)</td>
+<td>Xem cạnh loop trong pose graph; siết ngưỡng; PCM/robust</td>
+</tr>
+<tr>
+<td>Bản đồ trượt dọc hành lang</td>
+<td>Suy biến</td>
+<td><code>λ_min</code>; tăng weight IMU/odometry; thêm landmark</td>
+</tr>
+<tr>
+<td>Bản đồ mờ khi quay</td>
+<td>Chưa deskew; thời gian/extrinsic sai</td>
+<td>Bật deskew; kiểm chứng thời gian (bài 2.5)</td>
+</tr>
+<tr>
+<td>Drift nhiều sau vòng dài trong nhà kho</td>
+<td>Không có loop closure hoặc bị bỏ</td>
+<td>Hạ ngưỡng nhận ứng viên, kiểm tra Scan Context</td>
+</tr>
+<tr>
+<td>Mất định vị khi người đi qua</td>
+<td>Vật động ảnh hưởng ICP</td>
+<td>Lọc động, tăng robust, dùng submap lớn</td>
+</tr>
+<tr>
+<td>Độ trễ SLAM ngày càng lớn</td>
+<td>Pose graph/bản đồ phình, tối ưu toàn cục chậm</td>
+<td>Đo thời gian mỗi bước; giảm keyframe, lấy mẫu voxel</td>
+</tr>
+<tr>
+<td>Lỗi <code>map→odom</code> nhảy sau loop closure</td>
+<td>Hành vi bình thường: tối ưu cập nhật <code>map→odom</code></td>
+<td>Nav2 cần xử lý nhảy (M03); thông báo cho local planner</td>
+</tr>
+<tr>
+<td>Bản đồ lưới xuất ra có &quot;nhiễu muối tiêu&quot;</td>
+<td>Sàn/trần lọt vào 2D, nhiễu</td>
+<td>Lọc theo độ cao, chiếu gravity-aligned (bài 2.2)</td>
+</tr>
+<tr>
+<td>Chạy tốt trên dataset, hỏng trên robot</td>
+<td>Khác biệt cảm biến, thời gian, chuyển động</td>
+<td>So thống kê dữ liệu (tầm, tốc độ, ring) giữa hai nguồn</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> LiDAR SLAM = front end (odometry) + back end (pose graph, loop closure, tối ưu). Khớp scan–submap/map giảm drift so với scan–scan. Odometry dựa đặc trưng (LOAM) chọn điểm cạnh/mặt theo độ cong, nhanh nhưng cần ring và cảnh có cấu trúc; dựa điểm trực tiếp (KISS-ICP, FAST-LIO) dùng voxel map và ngưỡng thích nghi, tổng quát hơn. Loop closure cần nhận dạng (Scan Context + ring key) và <strong>kiểm chứng nhiều cổng</strong> (ICP, nhất quán đồ thị, nhóm); nhận dạng sai nguy hiểm hơn bỏ sót. Sau tối ưu phải dựng lại bản đồ từ keyframe. Hệ 2D điển hình: SLAM Toolbox (CSM + Ceres) và Cartographer (submap + branch-and-bound). Suy biến, vật động và môi trường không cấu trúc là nguyên nhân thất bại chính; theo dõi chỉ báo sức khỏe.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Một scan-to-scan odometry có sai số hướng ngẫu nhiên <code>0.1°</code> mỗi bước, bước 0.2 m. Sau 100 m (500 bước), ước lượng sai số hướng (độ) và sai số vị trí cuối nếu sai số độc lập; nếu sai số có bias (hệ thống) <code>0.02°</code> mỗi bước thì thế nào?</li>
+<li>Tính độ cong <code>c</code> cho điểm giữa của một đường thẳng và cho điểm ở góc vuông, với 5 điểm lân cận mỗi bên cách nhau 5 cm ở <code>‖X‖ = 5 m</code>. Phân loại cạnh/mặt.</li>
+<li>Cho robot 2D di chuyển 0.3 m và quay 6° trong một bước, <code>r_max = 30 m</code>. Tính <code>δ</code> theo công thức gần đúng. Ngưỡng ghép <code>τ = 3σ</code> bằng bao nhiêu nếu <code>σ</code> bằng trung bình của hai giá trị <code>δ</code> liên tiếp giống nhau?</li>
+<li>Scan Context <code>20×60</code> ở mỗi sector 6°: hai scan cùng nơi nhưng robot quay <code>48°</code> (8 sector). Dịch cột tối ưu <code>k*</code> bằng bao nhiêu? Khoảng cách <code>d</code> kỳ vọng (không nhiễu)?</li>
+<li>Thiết kế chuỗi kiểm chứng loop closure cho nhà kho có nhiều dãy kệ giống nhau; nêu ngưỡng, thứ tự cổng và chi phí.</li>
+<li>Vì sao sau loop closure phải dựng lại bản đồ lưới thay vì &quot;kéo&quot; bản đồ cũ theo tư thế mới?</li>
+<li>So sánh SLAM Toolbox và Cartographer về cách khớp scan, cách tìm loop closure và đầu ra cho Nav2.</li>
+<li>Lập danh sách chỉ báo sức khỏe mà bạn sẽ phát (topic diagnostic) cho tầng giám sát và đặt ngưỡng cho &quot;suy giảm&quot; và &quot;hỏng&quot;.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>02-lidar-visual-lio/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Zhang &amp; Singh — <em>LOAM: Lidar Odometry and Mapping in Real-time</em>; Shan &amp; Englot — <em>LeGO-LOAM</em>.</li>
+<li>Vizzo et al. — <em>KISS-ICP: In Defense of Point-to-Point ICP</em>.</li>
+<li>Kim &amp; Kim — <em>Scan Context</em>; Kim et al. — <em>Scan Context++</em>.</li>
+<li>Hess et al. — <em>Real-Time Loop Closure in 2D LIDAR SLAM</em> (Cartographer).</li>
+<li>Macenski &amp; Jambrecic — <em>SLAM Toolbox: SLAM for the dynamic world</em> (JOSS).</li>
+<li>Shan et al. — <em>LIO-SAM</em>.</li>
+<li>Lim et al. — <em>ERASOR</em> / các phương pháp loại động; Stachniss et al. — <em>Simultaneous Localization and Mapping</em> (Springer Handbook).</li>
+</ul>
+
+</body>
+</html>

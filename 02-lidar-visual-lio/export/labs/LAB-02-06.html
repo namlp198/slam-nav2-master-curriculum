@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-02-06 [P] — Ghi dataset trên robot của bạn; chạy ít nhất hai thuật toán và so sánh bằng chỉ số lặp lại được</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-02-06-p--ghi-dataset-trên-robot-của-bạn-chạy-ít-nhất-hai-thuật-toán-và-so-sánh-bằng-chỉ-số-lặp-lại-được">LAB-02-06 [P] — Ghi dataset trên robot của bạn; chạy ít nhất hai thuật toán và so sánh bằng chỉ số lặp lại được</h1>
+<blockquote>
+<p><strong>Module:</strong> M02 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/2.6-phuong-phap-danh-gia-cung-t3.html">2.6</a>, <a href="../lessons/2.4-lidar-slam.html">2.4</a>, <a href="../lessons/2.5-lidar-inertial-odometry-lio.html">2.5</a>, <a href="../lessons/2.7-cac-he-thong-tham-chieu-can-nghien-cuu.html">2.7</a>, <a href="LAB-02-04.html">LAB-02-04</a> · <strong>Thời lượng:</strong> 8–12 giờ · <strong>Giao CM2 (một phần)</strong></p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> bước 1–3 (công cụ đo thời gian chạy <code>runtime_stats.py</code>) có mã nền và test, đã chạy với lời giải tham khảo. Bước 4–8 cần robot và dữ liệu thật; <strong>chưa được tác giả chạy thử</strong>. Đây là lab <strong>[P]</strong>: phải thực hiện trên Platform Profile chính của bạn.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Thu một tập dữ liệu nhiều vòng lặp trên robot thật (<code>Mode H</code>) hoặc tuyển chọn một chuỗi thực địa thô + một chuỗi Gazebo tương ứng (<code>Mode S</code>); so sánh ít nhất hai thuật toán 3D qua tối thiểu 3 lượt chạy với đầy đủ số liệu ATE/RPE, độ dày tường phẳng và tải CPU/RAM <em>(hoàn tất Dự án P05)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Tạo <strong>dataset riêng có thể tái lập</strong> trên robot của bạn (đủ cảm biến, hiệu chuẩn, đồng bộ, ground truth hoặc thay thế được), lập danh mục trong repository; chạy <strong>≥ 2 thuật toán</strong> (ví dụ SLAM Toolbox hoặc KISS-ICP, và FAST-LIO2 hoặc LIO-SAM) với phiên bản ghim; so sánh bằng bộ chỉ số <strong>lặp lại được</strong>: ATE/RPE/drift % (công cụ LAB-02-04), chất lượng bản đồ, và <strong>thời gian chạy</strong> (độ trễ p50/p95/p99, CPU, RSS, tỉ lệ rơi, xu hướng bộ nhớ) bằng công cụ bạn cài đặt ở bước 1.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>điền; ghi rõ kiểu chuyển động, tốc độ tối đa, tải</em></td>
+</tr>
+<tr>
+<td>OS / Python</td>
+<td>Ubuntu 24.04, Python ≥ 3.10 (bước 1–3 chỉ thư viện chuẩn)</td>
+</tr>
+<tr>
+<td>ROS 2 / DDS / QoS</td>
+<td><em>Jazzy; <code>rmw_*</code>; ghi QoS khi ghi bag</em></td>
+</tr>
+<tr>
+<td>Máy tính đích</td>
+<td><em>CPU/RAM/GPU, nguồn, chế độ công suất</em></td>
+</tr>
+<tr>
+<td>Thuật toán A / B (repo, nhánh, <strong>commit</strong>)</td>
+<td><em>điền; ghim theo bài 2.7 mục 4.5</em></td>
+</tr>
+<tr>
+<td>Hiệu chuẩn (LAB-02-02, 02-05)</td>
+<td><em>phiên bản và ngày</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Robot với LiDAR (+IMU) đã hiệu chuẩn (LAB-02-05), nguồn ổn định, ổ ghi đủ băng thông (đo bằng <code>dd</code>/<code>fio</code>), vị trí thử nghiệm có phép. Nguồn ground truth: mocap, total station, RTK-GNSS, hoặc điểm mốc đo bằng thước (xem bước 4). Chuẩn bị tối thiểu <strong>một chuỗi trong nhà và một ngoài trời</strong> (giáo trình yêu cầu mỗi profile).</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>~/curriculum/02-lidar-visual-lio/implementations/lab-02-06<span class="w">      </span><span class="c1"># test_runtime_stats.py có sẵn</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>../common:../../../01-estimation-slam-math/implementations/common
+python3<span class="w"> </span>test_runtime_stats.py<span class="w"> </span>-v<span class="w">     </span><span class="c1"># bạn viết runtime_stats.py trong thư mục này</span>
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<p>Bước 1–3: dữ liệu mô phỏng nằm ngay trong <code>test_runtime_stats.py</code> (độ trễ có đuôi, luồng mất message, RSS có/không rò rỉ). Bước 4–8: dataset do bạn ghi.</p>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Đặc tả API</strong> (<code>runtime_stats.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>percentile(xs, p)</code></td>
+<td>Phân vị <code>p ∈ [0, 100]</code> có nội suy tuyến tính (giống <code>numpy.percentile</code> mặc định); độc lập thứ tự</td>
+</tr>
+<tr>
+<td><code>latency_stats(pairs)</code></td>
+<td><code>pairs = [(t_stamp_đầu_vào, t_đầu_ra)]</code> → <code>n, mean, p50, p95, p99, max</code>; <code>ValueError</code> nếu có độ trễ âm (đồng hồ không đồng bộ/ghép sai)</td>
+</tr>
+<tr>
+<td><code>rate_report(stamps, nominal_hz, gap_factor=1.5)</code></td>
+<td><code>mean_hz</code>, <code>n_gaps</code> (khoảng trống <code>&gt; gap_factor/nominal</code>), <code>max_gap</code>, <code>drop_pct</code> (số message ước tính mất so với kỳ vọng)</td>
+</tr>
+<tr>
+<td><code>trend_per_minute(t, y)</code></td>
+<td>Độ dốc bình phương tối thiểu theo phút (<code>t</code> tính bằng giây)</td>
+</tr>
+<tr>
+<td><code>leak_suspect(t, rss_mb, thresh_mb_per_min)</code></td>
+<td><code>True</code> nếu xu hướng vượt ngưỡng</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bước 2 — Chạy test</strong> đến khi qua toàn bộ (8 test). Giải thích vì sao trung bình che mất đuôi và vì sao ngưỡng rò rỉ phải phân biệt được nhiễu của RSS.</p>
+<p><strong>Bước 3 — Dùng công cụ trên dữ liệu có sẵn.</strong> Chạy <code>rate_report</code> và <code>latency_stats</code> trên log của LAB-02-05 (IMU/LiDAR) hoặc trên bag LAB-02-03. Với mỗi luồng ghi <code>mean_hz</code>, <code>n_gaps</code>, <code>p99</code>.</p>
+<p><strong>Bước 4 — Thiết kế dataset.</strong> Viết <strong>kế hoạch ghi</strong> (1 trang) trước khi ghi:</p>
+<table>
+<thead>
+<tr>
+<th>Hạng mục</th>
+<th>Yêu cầu tối thiểu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chuỗi</td>
+<td>Trong nhà: hành lang + phòng + vòng kín; ngoài trời: có loop và đoạn thiếu cấu trúc (bãi trống hoặc đường dài)</td>
+</tr>
+<tr>
+<td>Chuyển động</td>
+<td>Đứng yên 5–10 s đầu/cuối; tốc độ thường; một đoạn quay gấp/phanh gấp (theo profile); không quá nhiều người đi qua</td>
+</tr>
+<tr>
+<td>Cảm biến</td>
+<td>LiDAR, IMU (và camera nếu có); TF tĩnh; thông tin hiệu chuẩn (phiên bản)</td>
+</tr>
+<tr>
+<td>Ground truth</td>
+<td>Ưu tiên mocap/RTK/total station. Thay thế khi không có: (a) <strong>khép vòng</strong>: bắt đầu và kết thúc tại cùng điểm đánh dấu: sai khép vòng = khoảng cách đo được; (b) <strong>mốc đo</strong>: nhiều điểm đã đo bằng thước hoặc máy đo khoảng cách laser; (c) bản đồ tham chiếu quét tĩnh nếu có. Ghi sai số của mỗi nguồn (bài 2.6 mục 4.6)</td>
+</tr>
+<tr>
+<td>Siêu dữ liệu</td>
+<td><code>metadata.yaml</code>: robot/profile, cảm biến + firmware, hiệu chuẩn (commit/ngày), đồng bộ thời gian, môi trường, thời tiết, người vận hành, <code>sha256</code> của bag, giấy phép/quyền riêng tư</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bước 5 — Ghi và kiểm tra bag.</strong></p>
+<pre><code>ros2<span class="w"> </span>bag<span class="w"> </span>record<span class="w"> </span>-s<span class="w"> </span>mcap<span class="w"> </span>--max-bag-size<span class="w"> </span><span class="m">0</span><span class="w"> </span>/points<span class="w"> </span>/imu<span class="w"> </span>/tf<span class="w"> </span>/tf_static<span class="w"> </span>/clock<span class="w"> </span>&lt;topic<span class="w"> </span>GT&gt;<span class="w"> </span>&lt;topic<span class="w"> </span>diagnostics&gt;<span class="w">    </span><span class="c1"># QoS override nếu cần</span>
+ros2<span class="w"> </span>bag<span class="w"> </span>info<span class="w"> </span>&lt;bag&gt;
+sha256sum<span class="w"> </span>&lt;bag&gt;/*.mcap
+</code></pre>
+<p>Kiểm tra chất lượng <strong>ngay sau khi ghi</strong>: <code>rate_report</code> cho mỗi luồng (không có khoảng trống), có <code>/tf_static</code>, đọc thử bằng cách phát lại, kích thước và thời lượng, đĩa không nghẽn. Nếu mất message: kiểm tra băng thông ghi (ghi đa luồng/nén), QoS, CPU. Bỏ hoặc đánh dấu vùng dữ liệu hỏng.</p>
+<p><strong>Bước 6 — Lập danh mục.</strong> Thêm mục vào <code>02-lidar-visual-lio/experiments/dataset-catalog.md</code> (bảng: tên, ngày, profile, môi trường, độ dài, cảm biến, GT, vị trí lưu, <code>sha256</code>, giấy phép/quyền riêng tư, ghi chú). Dữ liệu lớn không đưa vào git; lưu ngoài kho và ghi đường dẫn/băm; cảnh báo nếu có hình ảnh người hoặc vị trí nhạy cảm.</p>
+<p><strong>Bước 7 — Chạy hai thuật toán và đo.</strong></p>
+<ol>
+<li>Chạy mỗi thuật toán <strong>≥ 5 lần</strong> trên cùng chuỗi, cùng máy, cấu hình ghim, phát lại <strong>tốc độ thực</strong> (<code>--rate 1.0</code>) có <code>--clock</code>.</li>
+<li>Quỹ đạo: xuất TUM; ATE (SE3; yaw4 nếu có IMU), RPE tại <code>Δ</code> theo bước 6 của LAB-02-04, drift %, sai khép vòng; bằng <code>traj_eval.py</code> và <code>evo</code>.</li>
+<li>Bản đồ: độ dày tường, nhất quán tại vùng đi hai lần (C2C hai lượt), (nếu có tham chiếu) C2C accuracy/completeness và F-score (bài 2.6 mục 4.7).</li>
+<li>Thời gian chạy: ghi log <code>(stamp_đầu_vào, thời điểm_đầu_ra)</code> cho mỗi scan (hoặc từ <code>header.stamp</code> của đầu ra); <code>latency_stats</code>; <code>rate_report</code> đầu ra; CPU (<code>pidstat -u -p &lt;pid&gt; 1</code>), RSS (<code>pidstat -r</code>), GPU nếu có; <code>trend_per_minute</code>/<code>leak_suspect</code> trên RSS trong ≥ 10 phút.</li>
+<li>Trạng thái: ghi những sự kiện khiến một thuật toán mất theo dõi hoặc báo suy giảm.</li>
+</ol>
+<p><strong>Bước 8 — So sánh và quyết định.</strong> Một bảng tổng hợp và hình sai số theo thời gian. Phân tích: ở đoạn nào mỗi thuật toán yếu và vì sao (bài 2.4–2.5); chi phí so với lợi ích; ba mối đe dọa tính hợp lệ; quyết định thuật toán cho profile của bạn <strong>kèm điều kiện hết hiệu lực</strong> (ví dụ &quot;nếu môi trường có hành lang &gt; 30 m thì cần ...&quot;). Đặt thành <strong>kịch bản hồi quy</strong> có thể chạy lại (T3): lệnh, phiên bản, ngưỡng chấp nhận.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Test qua toàn bộ; công cụ thời gian chạy dùng lại được ở M03–M07.</li>
+<li>Dataset ≥ 2 chuỗi (trong nhà/ngoài trời) có siêu dữ liệu và băm, đã lập danh mục.</li>
+<li>Bảng so sánh ≥ 2 thuật toán × ≥ 5 lần chạy với ATE/RPE/drift %, bản đồ và thời gian chạy; kết luận có điều kiện hết hiệu lực.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test <code>test_runtime_stats.py</code></td>
+<td>Chạy toàn bộ</td>
+<td>8/8 qua</td>
+<td></td>
+</tr>
+<tr>
+<td>Chất lượng bag</td>
+<td><code>rate_report</code> mỗi luồng</td>
+<td>không khoảng trống &gt; 2 chu kỳ; drop &lt; 0.5 %</td>
+<td></td>
+</tr>
+<tr>
+<td>Siêu dữ liệu và băm</td>
+<td>Danh mục</td>
+<td>đầy đủ, có <code>sha256</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Số lần chạy lặp</td>
+<td>Bước 7.1</td>
+<td>≥ 5 mỗi thuật toán</td>
+<td></td>
+</tr>
+<tr>
+<td>ATE/RPE/drift %</td>
+<td><code>traj_eval.py</code> và <code>evo</code></td>
+<td>trung vị + khoảng; khớp nhau &lt; 1 %</td>
+<td></td>
+</tr>
+<tr>
+<td>Độ trễ đầu-cuối</td>
+<td><code>latency_stats</code></td>
+<td>báo cáo p50/p95/p99/max; so với chu kỳ scan</td>
+<td></td>
+</tr>
+<tr>
+<td>CPU / RSS</td>
+<td><code>pidstat</code></td>
+<td>báo cáo; không rò rỉ (xu hướng &lt; ngưỡng bạn đặt)</td>
+<td></td>
+</tr>
+<tr>
+<td>Tính tái lập</td>
+<td>Người khác chạy lại từ lệnh + commit + bag</td>
+<td>cho kết quả trong khoảng đã báo</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bag có khoảng trống</td>
+<td>Ổ chậm, CPU quá tải, QoS</td>
+<td>Ghi ra ổ nhanh; nén; giảm topic; tách máy ghi</td>
+</tr>
+<tr>
+<td>Độ trễ âm</td>
+<td>Hai đồng hồ khác nhau hoặc ghép sai cặp</td>
+<td>Dùng cùng nguồn thời gian; kiểm tra khớp <code>header.stamp</code></td>
+</tr>
+<tr>
+<td>Kết quả không tái lập</td>
+<td>Phát lại nhanh hơn thực, <code>use_sim_time</code> sai, đa luồng</td>
+<td><code>--rate 1.0 --clock</code>; chạy <code>n</code> lần; ghi số luồng</td>
+</tr>
+<tr>
+<td>ATE đẹp nhưng bản đồ xấu</td>
+<td>Loop closure che trôi, lọc động kém</td>
+<td>Xem bản đồ và RPE; độ dày tường</td>
+</tr>
+<tr>
+<td>Ground truth không đủ chính xác</td>
+<td>RTK float, mất fix</td>
+<td>Chỉ đánh giá đoạn có fix; dùng khép vòng/mốc đo</td>
+</tr>
+<tr>
+<td>RSS tăng đều</td>
+<td>Bản đồ không giới hạn (hợp lệ) hoặc rò rỉ thật</td>
+<td>Phân biệt bằng giới hạn bản đồ và <code>leak_suspect</code> sau khi bản đồ bão hòa</td>
+</tr>
+<tr>
+<td>CPU &quot;thấp&quot; nhưng độ trễ lớn</td>
+<td>Chờ I/O, khóa, trễ DDS</td>
+<td>Đo từng giai đoạn; kiểm tra DDS/QoS (M06)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>runtime_stats.py</code> và kết quả <code>python3 test_runtime_stats.py -v</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Kế hoạch ghi, <code>metadata.yaml</code>, mục danh mục dataset (bước 4–6).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>version-pin.yaml</code> và lệnh chạy cho mỗi thuật toán; bảng tổng hợp (bước 7–8).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Báo cáo so sánh odometry và lập bản đồ</strong> (M02) với ATE/RPE và số liệu thời gian chạy; kịch bản hồi quy lặp lại được.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Ghi chú ≤ 1 trang: những gì bạn sẽ làm khác đi khi ghi lần sau.</li>
+</ul>
+
+</body>
+</html>

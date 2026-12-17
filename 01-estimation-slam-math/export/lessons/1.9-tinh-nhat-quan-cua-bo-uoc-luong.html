@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1.9 — Tính nhất quán của bộ ước lượng</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-19--tính-nhất-quán-của-bộ-ước-lượng">Bài 1.9 — Tính nhất quán của bộ ước lượng</h1>
+<blockquote>
+<p><strong>Module:</strong> M01 · <strong>Thời lượng gợi ý:</strong> 6–8 giờ (đọc 2 giờ, dẫn xuất 1–2 giờ, LAB-01-03 làm song song)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 1.9 · <strong>Bài trước:</strong> <a href="1.2-loc-bayes.html">1.2</a>, <a href="1.8-bieu-dien-ban-do.html">1.8</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-01-03.html">LAB-01-03</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Một bộ ước lượng không chỉ trả về giá trị <code>x̂</code> mà còn <strong>covariance <code>P</code></strong>: lời tuyên bố về độ không chắc chắn. Cổng liên kết dữ liệu (bài 1.1, 1.2), trọng số trong tối ưu (bài 1.4) và các bộ lập kế hoạch an toàn đều dựa vào <code>P</code>. Một bộ lọc có thể có sai số RMS nhỏ nhưng <code>P</code> <strong>quá nhỏ</strong> (<em>quá tự tin</em>): nó bắt đầu loại bỏ những phép đo đúng, sai số tăng, <code>P</code> vẫn nhỏ, rồi phân kỳ. Một bộ lọc <code>P</code> quá lớn thì an toàn nhưng lãng phí thông tin.</p>
+<p><strong>Tính nhất quán</strong> (consistency) nghĩa là sai số thực khớp với <code>P</code> công bố theo nghĩa thống kê. Kiểm tra nó bằng <strong>NEES</strong> (khi có ground truth) và <strong>NIS</strong> (không cần ground truth). Đây là công cụ chẩn đoán nền tảng để hiệu chỉnh <code>Q</code>, <code>R</code> (T2), quyết định thổi phồng nhiễu IMU (bài 1.5), và phát hiện lỗi khi tích hợp (T3).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Định nghĩa NEES và NIS; nêu phân phối χ² và số bậc tự do mong đợi.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính khoảng tin cậy hai phía cho NEES/NIS trung bình qua <code>N</code> lần chạy (Monte Carlo) và trung bình theo thời gian.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đọc kết quả: quá tự tin, quá thận trọng; đoán nguyên nhân (Q/R, Jacobian, tuyến tính hóa, bias, ngoại lai).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Kiểm định tính trắng của innovation (tự tương quan).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Triển khai các kiểm tra trong mô phỏng EKF/ESKF và với dữ liệu thật (LAB-01-03).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nắm các nguồn gây bất nhất quán đặc thù SLAM (tuyến tính hóa tại ước lượng, hướng không quan sát được, FEJ).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn ngưỡng cảnh báo vận hành (NIS gating, giám sát trực tuyến).</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.3 (χ², Mahalanobis, khoảng tin cậy), 1.2 (EKF/ESKF, innovation), 1.3 (sai số trên manifold, <code>⊟</code>), 1.5 (nhiễu IMU).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học">4. Giải thích toán học</h2>
+<h3 id="41-nees-sai-số-chuẩn-hóa-bình-phương-theo-kỳ-vọng">4.1 NEES: sai số chuẩn hóa bình phương theo kỳ vọng</h3>
+<p>Khi có ground truth <code>x</code> (mô phỏng, mocap, RTK):</p>
+<pre><code>e_k = x_k ⊟ x̂_k                  (sai số; trên manifold dùng ⊟, bài 1.3)
+ε_k = e_kᵀ P_k⁻¹ e_k             NEES;  nếu bộ lọc nhất quán:  ε_k ~ χ²_n,   E[ε_k] = n  (n = số chiều trạng thái)
+</code></pre>
+<p>Ví dụ: tư thế SE(2) <code>n = 3</code>, kỳ vọng <code>E[ε] = 3</code>. Một giá trị <code>ε = 25</code> (xác suất <code>P(χ²₃ &gt; 25) ≈ 1.5×10⁻⁵</code>) cho thấy <code>P</code> quá nhỏ hoặc sai số lớn bất thường.</p>
+<p><strong>Trung bình qua <code>N</code> lần chạy độc lập</strong> (cùng thời điểm <code>k</code>, nhiễu khác nhau):</p>
+<pre><code>ε̄_k = (1/N) Σ_{s=1}^{N} ε_k^{(s)},      N ε̄_k ~ χ²_{N n}
+Khoảng tin cậy hai phía (α = 0.05):   [ χ²_{Nn}(0.025)/N ,  χ²_{Nn}(0.975)/N ]
+</code></pre>
+<p>Ví dụ: <code>n = 3</code>, <code>N = 50</code> ⇒ <code>Nn = 150</code>, khoảng <code>[2.36, 3.72]</code> (kỳ vọng 3). Nếu <code>ε̄_k</code> luôn nằm trên <code>3.72</code> thì bộ lọc <strong>quá tự tin</strong>; dưới <code>2.36</code> là <strong>quá thận trọng</strong>. Khoảng thu hẹp khi tăng <code>N</code>.</p>
+<p><strong>Trung bình theo thời gian</strong> (một lần chạy dài, khi hệ thống ổn định/ergodic): <code>ε̄ = (1/K) Σ_k ε_k</code>, <code>K ε̄ ~ χ²_{Kn}</code> xấp xỉ (các mẫu liên tiếp tương quan nên khoảng thực tế rộng hơn; dùng khi không chạy được Monte Carlo).</p>
+<h3 id="42-nis-dùng-được-với-dữ-liệu-thật">4.2 NIS: dùng được với dữ liệu thật</h3>
+<p>Không cần ground truth. Innovation <code>ν_k = z_k − h(x̂⁻_k)</code>, covariance innovation <code>S_k = H P⁻ Hᵀ + R</code>:</p>
+<pre><code>η_k = ν_kᵀ S_k⁻¹ ν_k              NIS;  nếu nhất quán:  η_k ~ χ²_m,   E[η_k] = m  (m = chiều phép đo)
+</code></pre>
+<p>(Chính là <code>d²</code> của gating, bài 1.1 và 1.2.) Trung bình theo thời gian qua <code>K</code> mẫu: <code>K η̄ ~ χ²_{K m}</code>. Ví dụ <code>m = 2</code>, <code>K = 100</code>: khoảng <code>[1.63, 2.41]</code> (kỳ vọng 2). NIS <strong>không</strong> phân biệt nguyên nhân giữa <code>Q</code> và <code>R</code> hoặc mô hình; nó chỉ báo &quot;bất thường&quot;. NIS lớn kéo dài = bộ lọc không giải thích nổi phép đo (nhiễu đo hoặc <code>P</code> thấp hoặc mô hình sai); NIS nhỏ kéo dài = <code>S</code> quá lớn (quá thận trọng).</p>
+<p><strong>Hạn chế:</strong> NIS chỉ kiểm tra những gì phép đo &quot;nhìn thấy&quot;. Hướng không quan sát được (yaw tuyệt đối, vị trí tuyệt đối) có thể quá tự tin mà NIS không phát hiện; NEES với ground truth mới thấy.</p>
+<h3 id="43-đọc-kết-quả">4.3 Đọc kết quả</h3>
+<table>
+<thead>
+<tr>
+<th>NEES/NIS trung bình</th>
+<th>Nghĩa</th>
+<th>Nguyên nhân thường gặp</th>
+<th>Xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nằm trong khoảng tin cậy</td>
+<td>Nhất quán (không bác bỏ)</td>
+<td>—</td>
+<td>Giữ; theo dõi thời gian dài</td>
+</tr>
+<tr>
+<td><strong>Cao hơn</strong> khoảng</td>
+<td>Quá tự tin</td>
+<td><code>Q</code> hoặc <code>R</code> quá nhỏ; Jacobian sai; tuyến tính hóa tệ; bias chưa mô hình; ngoại lai/liên kết sai; hiệu chuẩn sai</td>
+<td>Tăng <code>Q</code>/<code>R</code>, kiểm tra Jacobian, thêm trạng thái bias, gating, hiệu chuẩn lại</td>
+</tr>
+<tr>
+<td><strong>Thấp hơn</strong> khoảng</td>
+<td>Quá thận trọng</td>
+<td><code>Q</code> hoặc <code>R</code> quá lớn (nhân quá mức an toàn)</td>
+<td>Giảm <code>Q</code>/<code>R</code>; không thổi phồng quá mức</td>
+</tr>
+<tr>
+<td>Cao ở đầu rồi hội tụ</td>
+<td>Khởi tạo <code>P₀</code> quá nhỏ</td>
+<td>Đặt <code>P₀</code> đúng với sai số khởi tạo thực</td>
+<td>Tăng <code>P₀</code></td>
+</tr>
+<tr>
+<td>Tăng dần theo thời gian</td>
+<td>Không quan sát được/trôi, mất nhất quán tích lũy</td>
+<td>Hướng không quan sát được; tuyến tính hóa tại điểm lệch (EKF-SLAM)</td>
+<td>FEJ, ESKF/IEKF, neo tuyệt đối</td>
+</tr>
+<tr>
+<td>Dao động/tăng đột biến</td>
+<td>Sự kiện (trượt bánh, nhảy GNSS, va chạm)</td>
+<td>Mô hình lỗi tạm thời</td>
+<td>Gating robust, phát hiện sự kiện, tăng <code>R</code> thích nghi</td>
+</tr>
+</tbody>
+</table>
+<p>Khoảng tin cậy chỉ cho thấy <strong>có bác bỏ</strong> nhất quán hay không, không chứng minh nó nhất quán.</p>
+<h3 id="44-kiểm-tra-innovation-trắng">4.4 Kiểm tra innovation trắng</h3>
+<p>Nếu mô hình đúng, innovation là chuỗi <strong>trắng</strong> (không tương quan theo thời gian) và trung bình 0. Tự tương quan chuẩn hóa ở độ trễ <code>τ</code>:</p>
+<pre><code>ρ(τ) = Σ_k ν̃_kᵀ ν̃_{k+τ} / Σ_k ν̃_kᵀ ν̃_k ,      ν̃_k = S_k^{−1/2} ν_k
+Với K mẫu, |ρ(τ)| nên &lt; 1.96/√K  (≈ 95%) cho mọi τ ≥ 1
+</code></pre>
+<p>Tự tương quan dương ở độ trễ nhỏ cho thấy nhiễu đo có màu hoặc <strong>mô hình chưa nắm bắt động học</strong> (bias thiếu). Kiểm định trung bình bằng <code>ν̄ ~ N(0, S/K)</code>. Cả hai nên được in ra khi dựng bộ lọc.</p>
+<h3 id="45-nguồn-bất-nhất-quán-đặc-thù-slam">4.5 Nguồn bất nhất quán đặc thù SLAM</h3>
+<ul>
+<li><strong>Tuyến tính hóa tại ước lượng đã thay đổi</strong> (EKF-SLAM, marginalization): hạng thông tin sai làm bộ lọc &quot;thấy&quot; thông tin về hướng không quan sát được (yaw/vị trí toàn cục), <code>P</code> giảm giả tạo. Cách khắc phục: <strong>First-Estimate Jacobian (FEJ)</strong> (cố định điểm tuyến tính hóa khi dùng lại một biến), observability-constrained EKF, hoặc dùng tối ưu lại (smoothing).</li>
+<li><strong>Bỏ qua tương quan</strong> giữa tư thế và landmark/giữa các keyframe liên tiếp (dùng cùng phép đo nhiều lần, &quot;đếm đôi&quot; thông tin): <code>P</code> quá nhỏ. Ví dụ: dùng một phép đo scan matching vừa làm odometry vừa làm loop closure.</li>
+<li><strong>Scan matching covariance lạc quan</strong> (bài 1.7): luôn nhân hệ số hoặc đo thực nghiệm.</li>
+<li><strong>Quá tin IMU/odometry</strong> do <code>Q</code> theo datasheet (bài 1.5): thổi phồng.</li>
+<li><strong>Loop closure sai/ngoại lai</strong> làm NEES cao đột ngột (bài 1.6).</li>
+<li><strong>Hiệu chuẩn</strong> (extrinsic, độ lệch thời gian) tạo lỗi hệ thống, không phải ngẫu nhiên.</li>
+<li><strong>Giả định Gauss</strong> với phân phối nhiều đỉnh (AMCL): NEES theo Gauss không áp dụng; dùng phương pháp khác (log-likelihood, hội tụ mẫu).</li>
+</ul>
+<h3 id="46-đánh-giá-song-song-aterpe-và-vai-trò">4.6 Đánh giá song song: ATE/RPE và vai trò</h3>
+<p>NEES/NIS kiểm tra <strong>tính trung thực của <code>P</code></strong>; <strong>ATE/RPE</strong> đo <strong>độ chính xác</strong> của <code>x̂</code> (T3, LAB-01-06). Cả hai cần: bộ lọc rất chính xác nhưng <code>P</code> sai vẫn nguy hiểm khi dùng <code>P</code> cho gating/lập kế hoạch; ngược lại <code>P</code> đúng nhưng ATE lớn nghĩa là bộ lọc &quot;biết mình sai nhưng thành thật&quot;. Khi báo cáo, in cả hai.</p>
+<pre><code>ATE (sau căn chỉnh):   sqrt( (1/K) Σ ‖ t̂_k − t_k ‖² )
+RPE (cửa sổ Δ):        sqrt( (1/K) Σ ‖ trans( (x_k⁻¹ x_{k+Δ})⁻¹ (x̂_k⁻¹ x̂_{k+Δ}) ) ‖² )
+</code></pre>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> Mô phỏng/Monte Carlo:  N lần chạy ─► {x_k, x̂_k, P_k} ─► NEES_k ─► trung bình + khoảng tin cậy ─► đồ thị
+ Hệ thật (không có ground truth): bộ lọc phát  ν_k, S_k ─► NIS_k, tự tương quan ─► /diagnostics
+                                                       ─► cảnh báo khi NIS trung bình vượt ngưỡng trượt cửa sổ
+ Có ground truth một phần (mocap/RTK): NEES cho tập con trạng thái (vị trí) ─► so với khoảng tin cậy
+</code></pre>
+<p>Nên cho bộ ước lượng phát <code>/diagnostics</code> hoặc topic riêng với NIS, số phép đo bị loại do gating, <code>eigvals(P)</code>, tỉ lệ chấp nhận; ghi vào bag để phân tích offline (bài 0.5, 0.6).</p>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ε = eᵀP⁻¹e ~ χ²_n</code></td>
+<td>NEES nhất quán</td>
+<td><code>P</code> suy biến (không quan sát được) ⇒ dùng chiều con; sai số không Gauss</td>
+</tr>
+<tr>
+<td><code>η = νᵀS⁻¹ν ~ χ²_m</code></td>
+<td>NIS nhất quán</td>
+<td>Mô hình sai, liên kết sai</td>
+</tr>
+<tr>
+<td><code>Nε̄ ~ χ²_{Nn}</code> (độc lập giữa các lần chạy)</td>
+<td>Khoảng tin cậy Monte Carlo</td>
+<td>Các lần chạy không độc lập (cùng seed, cùng dữ liệu)</td>
+</tr>
+<tr>
+<td>Innovation trắng</td>
+<td>Mô hình đủ động học</td>
+<td>Thiếu bias, nhiễu đo có màu</td>
+</tr>
+<tr>
+<td>Gauss, tuyến tính gần đúng</td>
+<td>Cơ sở lý thuyết χ²</td>
+<td>Phi tuyến mạnh, nhiều đỉnh</td>
+</tr>
+<tr>
+<td>Ground truth chính xác hơn nhiều</td>
+<td>NEES có ý nghĩa</td>
+<td>Ground truth ồn (đưa sai số vào <code>e</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Kiểm NIS của odometry bánh + IMU; đối chiếu bằng lộ trình lặp (UMBmark, bài 0.4).</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>NIS lớn khi quay nhiều (trượt): dùng <code>R</code>/<code>Q</code> thích nghi theo tốc độ quay.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>NEES vị trí cần RTK làm ground truth; kiểm tra riêng các hướng không quan sát được (yaw) khi đi thẳng.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Dị hướng: kiểm tra NEES/NIS riêng cho <code>vx</code>, <code>vy</code>, <code>wz</code>.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Rung thân làm NIS IMU lớn: đo thực tế khi robot bước, thổi phồng <code>σ_IMU</code> có kiểm chứng bằng NIS thay vì chọn tùy ý.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
+<ul>
+<li><strong>robot_localization</strong> (<code>filter_base.cpp</code>): <code>mahalanobisThreshold</code>, <code>rejection_threshold</code>; đọc cách đánh giá và loại phép đo.</li>
+<li><strong>evo</strong> (<code>evo_ape</code>, <code>evo_rpe</code>): công cụ ATE/RPE; <strong>rpg_trajectory_evaluation</strong>.</li>
+<li><strong>FilterPy</strong> (<code>filterpy.stats</code>), <strong>Bar-Shalom</strong> (sách): NEES/NIS và kiểm định.</li>
+<li><strong>FAST-LIO/IKFoM</strong>: lấy hiệp phương sai sau cập nhật và kiểm tra tính hợp lý.</li>
+<li>Cài <code>nees_nis.py</code> trong LAB-01-03 và đối chiếu với <code>scipy.stats.chi2.ppf</code>.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NEES trung bình luôn rất lớn (≥ vài lần <code>n</code>)</td>
+<td><code>Q</code> quá nhỏ, Jacobian sai, <code>P₀</code> nhỏ</td>
+<td>Kiểm Jacobian bằng sai phân hữu hạn; tăng <code>Q</code> thử</td>
+</tr>
+<tr>
+<td>NEES rất nhỏ so với <code>n</code></td>
+<td><code>Q</code>/<code>R</code> quá lớn</td>
+<td>Giảm dần, xem NEES về <code>n</code></td>
+</tr>
+<tr>
+<td>NEES đúng nhưng NIS cao</td>
+<td><code>R</code> của phép đo sai (không phải <code>Q</code>), hoặc mô hình đo sai</td>
+<td>Kiểm tra <code>R</code>; đối chiếu hiệu chuẩn cảm biến</td>
+</tr>
+<tr>
+<td>NIS đúng nhưng NEES cao</td>
+<td>Hướng không quan sát được trôi mà NIS không thấy</td>
+<td>Ground truth theo từng hướng, FEJ, neo tuyệt đối</td>
+</tr>
+<tr>
+<td>Khoảng tin cậy quá rộng</td>
+<td><code>N</code> hoặc <code>K</code> quá ít</td>
+<td>Tăng số lần chạy/độ dài</td>
+</tr>
+<tr>
+<td>Kết quả khác nhau mỗi lần chạy</td>
+<td>Seed, không tái lập</td>
+<td>Cố định seed; ghi cấu hình (T1)</td>
+</tr>
+<tr>
+<td>NEES NaN/âm</td>
+<td><code>P</code> mất xác định dương</td>
+<td>Dạng Joseph, đối xứng hóa (bài 1.2)</td>
+</tr>
+<tr>
+<td>NIS tăng sau khi có loop closure/sự kiện</td>
+<td>Ngoại lai/liên kết sai</td>
+<td>Xem thời điểm; áp gating/robust</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Tính nhất quán nghĩa là <code>P</code> công bố khớp với sai số thực. NEES <code>eᵀP⁻¹e</code> (cần ground truth) và NIS <code>νᵀS⁻¹ν</code> (không cần) đều ~ χ² với kỳ vọng bằng số chiều; trung bình qua <code>N</code> lần chạy hoặc <code>K</code> mẫu và so với khoảng tin cậy χ² cho biết quá tự tin (cao) hay quá thận trọng (thấp). Innovation phải trắng. Nguồn bất nhất quán đặc thù SLAM gồm tuyến tính hóa tại điểm thay đổi (hướng không quan sát được), đếm đôi thông tin, covariance scan matching lạc quan, ngoại lai. NEES/NIS bổ sung cho ATE/RPE, đo tính trung thực của <code>P</code> chứ không đo độ chính xác.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Cho bộ lọc tư thế SE(2) (<code>n = 3</code>), <code>N = 50</code> lần chạy. Tính khoảng tin cậy 95% của NEES trung bình (dùng <code>scipy.stats.chi2.ppf</code>) và kiểm tra giá trị 2.36 và 3.72.</li>
+<li>Một NIS với <code>m = 2</code> có trung bình <code>3.1</code> trên <code>K = 200</code> mẫu. Kết luận gì? Nguyên nhân hàng đầu? (Khoảng: <code>[χ²_{400}(0.025)/200, χ²_{400}(0.975)/200] ≈ [1.74, 2.27]</code>.)</li>
+<li>Viết hàm Python tính NEES cho SE(2) bằng <code>⊟</code> (bài 1.3); xử lý wrap góc đúng.</li>
+<li>Một bộ lọc có NEES vị trí đúng nhưng NEES yaw cao, trong khi NIS của LiDAR bình thường. Giải thích bằng khả quan sát và đề xuất xử lý.</li>
+<li>Vì sao dùng hai lần cùng một phép đo scan matching (odometry và loop closure) làm <code>P</code> quá nhỏ? Dẫn xuất bằng Gauss 1D.</li>
+<li>Dựng EKF 1D có <code>Q</code> đúng và sai (nhỏ 10 lần); chạy <code>N = 100</code> lần Monte Carlo; vẽ NEES theo thời gian cùng khoảng tin cậy.</li>
+<li>Thiết kế giám sát trực tuyến: NIS trung bình trượt cửa sổ 50, ngưỡng cảnh báo, hành động (tăng <code>R</code>, yêu cầu relocalize, dừng robot). Tỉ lệ báo giả mong muốn?</li>
+<li>So sánh ATE và NEES: trường hợp nào ATE nhỏ mà NEES lớn, và ngược lại?</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào <code>01-estimation-slam-math/notes/</code> bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Bar-Shalom, Li, Kirubarajan — <em>Estimation with Applications to Tracking and Navigation</em>, mục 5.4 (NEES/NIS).</li>
+<li>Huang, Mourikis, Roumeliotis — <em>Observability-based Rules for Designing Consistent EKF SLAM Estimators</em> (FEJ).</li>
+<li>Zhang &amp; Scaramuzza — <em>A Tutorial on Quantitative Trajectory Evaluation for Visual(-Inertial) Odometry</em> (ATE/RPE).</li>
+<li>Barfoot — <em>State Estimation for Robotics</em>, chương 4–5 (khung nhất quán, đánh giá).</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 4.8 — Quản lý bản đồ dài hạn ☆</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-48--quản-lý-bản-đồ-dài-hạn">Bài 4.8 — Quản lý bản đồ dài hạn ☆</h1>
+<blockquote>
+<p><strong>Module:</strong> M04 · <strong>Loại:</strong> Mở rộng ☆ · <strong>Thời lượng gợi ý:</strong> 6–8 giờ
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 4.8 · <strong>Bài trước:</strong> <a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">1.8</a>, <a href="../../../02-lidar-visual-lio/export/lessons/2.4-lidar-slam.html">2.4</a>, <a href="4.7-chuyen-tiep-trong-ngoai-nha-va-geo-reference-ban-do.html">4.7</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-04-09.html">LAB-04-09</a> (phần metadata/phiên bản)</p>
+</blockquote>
+<blockquote>
+<p><strong>Phạm vi.</strong> Bài mở rộng (☆): giới thiệu các vấn đề và mẫu thực hành cho bản đồ sống lâu hơn một phiên chạy. Giáo trình không có lab mã riêng cho bài này; phần metadata và phiên bản được thực hành trong LAB-04-09.</p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Bản đồ lập một lần chỉ đúng một lúc. Sau vài tuần: đồ đạc dời, kệ mới, tường mới, cây lớn thêm, công trường chiếm lối đi. Bản đồ cũ làm AMCL kém dần (nhiều tia không khớp), local costmap phải &quot;cứu&quot; mãi, planner toàn cục đi vào lối đã bị chặn. Cập nhật bản đồ thủ công mỗi lần là tốn kém; cập nhật tự động không kiểm soát có thể <strong>làm hỏng</strong> bản đồ tốt bằng dữ liệu xấu (người đi qua, một ngày LiDAR bẩn).</p>
+<p>Bài này dạy ba việc: <strong>(1) lập bản đồ nhiều phiên và hợp nhất</strong> (ghép phiên mới vào bản đồ cũ), <strong>(2) phát hiện thay đổi</strong> của môi trường và quyết định cập nhật hay chỉ cảnh báo, <strong>(3) quản lý phiên bản và metadata</strong> để biết bản đồ nào đang chạy, từ đâu, đã đổi gì, và quay lại được.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Mô tả quy trình lập bản đồ nhiều phiên: khởi tạo từ bản đồ cũ, định vị, mở rộng, đóng vòng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phát hiện thay đổi: so quan sát với bản đồ, phân loại (tạm thời, di động, thay đổi cấu trúc).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế chính sách cập nhật: tự động an toàn, đề xuất cần duyệt, từ chối.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế phiên bản và metadata bản đồ (hash, phiên nguồn, ngày, độ chính xác, biến đổi).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nêu tiêu chí chất lượng và quy trình kiểm tra trước khi triển khai bản đồ mới (regression).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nêu rủi ro: trôi tích lũy qua nhiều phiên, đồng bộ nhiều robot, hợp nhất sai.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="../../../01-estimation-slam-math/export/lessons/1.8-bieu-dien-ban-do.html">Bài 1.8</a> (biểu diễn bản đồ), <a href="../../../02-lidar-visual-lio/export/lessons/2.4-lidar-slam.html">bài 2.4</a> (LiDAR SLAM, loop closure), <a href="4.1-co-ban-ve-dinh-vi.html">bài 4.1</a>, <a href="4.7-chuyen-tiep-trong-ngoai-nha-va-geo-reference-ban-do.html">bài 4.7</a> (geo-reference, metadata).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-lập-bản-đồ-nhiều-phiên">4.1 Lập bản đồ nhiều phiên</h3>
+<p>Hai chiến lược:</p>
+<ol>
+<li><strong>Mở rộng từ bản đồ có sẵn:</strong> nạp bản đồ cũ (khung cố định), định vị trong đó (bài 4.1), rồi chạy SLAM ở chế độ <strong>cập nhật</strong>: quan sát khớp thì củng cố, quan sát mới thì mở rộng. Ưu điểm: không cần căn chỉnh phiên mới; nhược điểm: sai số định vị lan vào bản đồ.</li>
+<li><strong>Hợp nhất sau:</strong> lập bản đồ mới độc lập, sau đó <strong>căn chỉnh</strong> hai bản đồ (nhận dạng địa điểm → khởi tạo → ICP/NDT/đồ thị tư thế; bài 1.7, 1.6) và ghép hoặc tối ưu đồ thị chung (thêm ràng buộc liên-phiên giữa các nút từ hai phiên). Ưu điểm: phân tách rõ; kiểm soát chất lượng; nhược điểm: cần ràng buộc liên-phiên đủ tốt.</li>
+</ol>
+<p>Với pose graph nhiều phiên: mỗi phiên có khung riêng; các ràng buộc liên-phiên đưa chúng về chung khung. Điều quan trọng: <strong>giữ tư thế neo</strong> (đã geo-reference, bài 4.7) làm cố định để bản đồ không trôi theo từng lần ghép.</p>
+<h3 id="42-phát-hiện-thay-đổi">4.2 Phát hiện thay đổi</h3>
+<p>So quan sát hiện tại với bản đồ:</p>
+<ul>
+<li><strong>Theo ô:</strong> ô bản đồ tự do nhưng quan sát chiếm dụng (vật mới) hoặc ngược lại (vật đã dời). Cần khung thời gian: một người đi ngang không phải thay đổi cấu trúc.</li>
+<li><strong>Theo độ khớp:</strong> điểm số khớp giảm bền vững trong một vùng; AMCL/scan-to-map có <code>fitness</code> theo vùng.</li>
+<li><strong>Phân loại theo thời gian sống:</strong> <em>tức thời</em> (người, xe đẩy; xóa trong vài giây), <em>ngắn hạn</em> (pallet tạm, vài giờ), <em>dài hạn</em> (kệ mới, tường: ngày–tuần), <em>vĩnh viễn</em> (cải tạo).</li>
+</ul>
+<p>Cơ chế thực tế: tích lũy bằng chứng theo thời gian (đếm số phiên liên tiếp thấy cùng thay đổi, log-odds có phân rã), với <strong>ngưỡng</strong> để đề xuất. Chia <strong>tile</strong> bản đồ: thay đổi tile nào, cập nhật tile đó.</p>
+<h3 id="43-chính-sách-cập-nhật">4.3 Chính sách cập nhật</h3>
+<table>
+<thead>
+<tr>
+<th>Loại thay đổi</th>
+<th>Ví dụ</th>
+<th>Hành động</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tức thời</td>
+<td>Người đi qua</td>
+<td>Không cập nhật bản đồ tĩnh; chỉ costmap cục bộ</td>
+</tr>
+<tr>
+<td>Ngắn hạn</td>
+<td>Pallet đặt 2 giờ</td>
+<td>Lớp &quot;bán tĩnh&quot; riêng; tự hết hạn</td>
+</tr>
+<tr>
+<td>Dài hạn được nhiều phiên xác nhận</td>
+<td>Kệ mới</td>
+<td><strong>Đề xuất</strong> cập nhật; con người duyệt hoặc quy tắc tự động có kiểm tra</td>
+</tr>
+<tr>
+<td>Cấu trúc</td>
+<td>Tường mới, cửa bị bịt</td>
+<td>Cảnh báo, chặn tự động; cần quy trình lập bản đồ lại tile/phiên</td>
+</tr>
+</tbody>
+</table>
+<p>Nguyên tắc: <strong>tách bản đồ nền (đã kiểm định, chỉ đọc) khỏi lớp thay đổi (bản nháp)</strong>. Bản đồ chạy luôn là một bản đã được duyệt và có phiên bản.</p>
+<h3 id="44-phiên-bản-và-metadata">4.4 Phiên bản và metadata</h3>
+<p>Metadata mở rộng của bài 4.7 với thông tin vòng đời:</p>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td><code>MAJOR.MINOR.PATCH</code> hoặc số tăng dần; <code>MAJOR</code>: đổi khung/biến đổi; <code>MINOR</code>: thêm vùng/cập nhật; <code>PATCH</code>: sửa nhỏ</td>
+</tr>
+<tr>
+<td><code>parent_version</code></td>
+<td>Phiên bản gốc để theo dõi dòng dõi</td>
+</tr>
+<tr>
+<td><code>sessions</code></td>
+<td>Danh sách phiên dữ liệu (bag), ngày, robot, cảm biến, cấu hình</td>
+</tr>
+<tr>
+<td><code>hash</code></td>
+<td>Băm nội dung (ảnh/PCD + metadata) để phát hiện hỏng/khác biệt</td>
+</tr>
+<tr>
+<td><code>changes</code></td>
+<td>Mô tả thay đổi, tile ảnh hưởng, người duyệt</td>
+</tr>
+<tr>
+<td><code>quality</code></td>
+<td>Dư neo, độ khớp trung bình, phủ vùng, kết quả regression</td>
+</tr>
+<tr>
+<td><code>valid_from</code>, <code>valid_until</code></td>
+<td>Tính hiệu lực; bản đồ hết hạn cần kiểm tra lại</td>
+</tr>
+<tr>
+<td><code>frame</code>, <code>datum</code>, <code>T_enu_map</code></td>
+<td>Từ bài 4.7</td>
+</tr>
+</tbody>
+</table>
+<p>Lưu ở hệ quản lý phiên bản (git-lfs/DVC/kho đối tượng có băm), không ghi đè bản đồ chạy; <strong>khôi phục</strong> bằng cách chọn phiên bản cũ. Hệ phải ghi <em>bản nào đang chạy trên robot nào</em> (đối chiếu hash lúc khởi động) và phát hiện <strong>lệch phiên bản</strong> giữa đội robot.</p>
+<h3 id="45-kiểm-thử-bản-đồ-mới-regression">4.5 Kiểm thử bản đồ mới (regression)</h3>
+<p>Trước khi triển khai:</p>
+<ol>
+<li>Chạy lại các <strong>bag chuẩn</strong> (đường đi mẫu) với định vị: so sai số vị trí, độ khớp, tỉ lệ hội tụ từ tư thế sai (LAB-04-03) với bản đồ cũ và mới.</li>
+<li>Chạy các <strong>nhiệm vụ mẫu</strong> trong mô phỏng/thực: tỉ lệ thành công, thời gian (LAB-03-05).</li>
+<li>Kiểm tra <strong>tính liên tục</strong>: không có khoảng cách đột ngột giữa bản cũ và mới ở tile chung.</li>
+<li><strong>Triển khai dần</strong> (canary): một robot trước; giám sát sức khỏe định vị (bài 4.6).</li>
+</ol>
+<h3 id="46-rủi-ro">4.6 Rủi ro</h3>
+<ul>
+<li><strong>Trôi tích lũy:</strong> mỗi lần ghép thêm sai số nhỏ; sau nhiều phiên, bản đồ lệch so với thế giới. Cố định neo; định kỳ đối chiếu với điểm khảo sát (T3).</li>
+<li><strong>Hợp nhất sai:</strong> tương ứng sai làm méo; kiểm tra bằng dư và độ khớp, không chỉ nhìn hình.</li>
+<li><strong>Nhiều robot:</strong> phiên bản khác nhau trong đội; đồng bộ và khóa phiên bản trong một nhiệm vụ.</li>
+<li><strong>Dữ liệu xấu:</strong> cảm biến bẩn, người đông: bộ lọc điều kiện chất lượng trước khi cho phép dữ liệu vào bản đồ.</li>
+<li><strong>Pháp lý/riêng tư:</strong> bản đồ camera có thể chứa người/biển số; chính sách lưu trữ.</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>phiên chạy hằng ngày ─► ghi bag + điểm khớp theo tile ─► change_detector ─► đề xuất thay đổi
+                                                           │
+                                  duyệt/quy tắc ◄──────────┘
+                                       ▼
+                    mapping offline (ghép/hợp nhất, đồ thị tư thế) ─► bản đồ ứng viên
+                                       ▼
+                           regression (bag chuẩn + nhiệm vụ mẫu) ─► đạt? ─► phát hành phiên bản mới + metadata
+                                       ▼
+                    kho phiên bản (hash) ─► robot tải ─► đối chiếu hash ─► định vị
+</code></pre>
+<ul>
+<li>Phát hành bản đồ như phát hành phần mềm: có phiên bản, ghi chú thay đổi, kiểm thử, triển khai dần, khôi phục.</li>
+<li>Nav2 <code>map_server</code> + dịch vụ <code>load_map</code>; lớp <code>static_layer</code> đọc bản đồ nền, lớp &quot;bán tĩnh&quot; tách riêng nếu cần.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ràng buộc liên-phiên đủ</td>
+<td>Hợp nhất xác định</td>
+<td>Ít vùng chồng lấp, môi trường đã đổi nhiều</td>
+</tr>
+<tr>
+<td>Log-odds có phân rã</td>
+<td>Bằng chứng thay đổi theo thời gian</td>
+<td>Phân rã sai làm quên nhanh/chậm</td>
+</tr>
+<tr>
+<td><code>hash</code> khớp</td>
+<td>Bản đồ đúng nguyên vẹn</td>
+<td>Sửa tay mà không cập nhật hash</td>
+</tr>
+<tr>
+<td>Neo cố định</td>
+<td>Chống trôi qua phiên</td>
+<td>Neo bị dời (công trường)</td>
+</tr>
+<tr>
+<td>Bản đồ nền chỉ đọc</td>
+<td>An toàn vận hành</td>
+<td>Cho robot tự ghi đè</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Hợp nhất 2D phổ biến; cập nhật tile theo phiên hàng ngày</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Odometry kém: dựa nhiều vào scan matching; chú ý chất lượng dữ liệu khi trượt</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Đường đi lặp lại, ít bao phủ: ràng buộc liên-phiên ít; cần tuyến tham chiếu</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Quan sát đa góc; bản đồ phong phú nhưng hợp nhất cần cẩn thận ở hướng ngang</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Quan sát rung; bản đồ 3D địa hình; thay đổi địa hình (bùn, đá) theo mùa</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li>Công cụ lập bản đồ nhiều phiên/hợp nhất (nêu để nghiên cứu, <strong>chưa được tác giả chạy thử</strong> trong giáo trình): <code>slam_toolbox</code> (chế độ <code>localization</code>/<code>mapping</code> nối tiếp, <code>deserialize_map</code>), <code>cartographer</code> (pure localization, <code>--load_state_filename</code>), <code>lio-sam</code>/<code>fast-lio-localization</code> (nối phiên), <code>maplab</code> (multi-session).</li>
+<li>Quản lý dữ liệu: DVC, git-lfs; băm <code>sha256</code>.</li>
+<li>Mã nền liên quan: <code>reference/lab-04-09/handover.py</code> (biến đổi đồng dạng, dư neo) dùng cho kiểm tra liên tục khi ghép.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Định vị kém dần theo tuần</td>
+<td>Bản đồ cũ so với môi trường</td>
+<td>Điểm khớp theo tile theo thời gian</td>
+</tr>
+<tr>
+<td>Bản đồ ghép bị &quot;bóng ma&quot;</td>
+<td>Tương ứng sai; vật động đưa vào</td>
+<td>Xem lớp ô theo phiên; bộ lọc động</td>
+</tr>
+<tr>
+<td>Hai robot định vị khác nhau</td>
+<td>Lệch phiên bản</td>
+<td>So hash lúc khởi động</td>
+</tr>
+<tr>
+<td>Bản đồ mới tệ hơn bản cũ</td>
+<td>Không có regression</td>
+<td>Bag chuẩn so sánh</td>
+</tr>
+<tr>
+<td>Bản đồ trôi so với GNSS</td>
+<td>Neo không cố định qua phiên</td>
+<td>Dư neo theo phiên</td>
+</tr>
+<tr>
+<td>Dung lượng bản đồ phình</td>
+<td>Giữ mọi phiên ở độ phân giải cao</td>
+<td>Chia tile; nén; xóa dữ liệu thô sau kiểm</td>
+</tr>
+<tr>
+<td>Không khôi phục được</td>
+<td>Ghi đè bản đồ chạy</td>
+<td>Kho phiên bản bất biến</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Bản đồ là tài sản sống: lập nhiều phiên, phát hiện thay đổi, cập nhật có kiểm soát và phát hành như phần mềm (phiên bản, metadata, kiểm thử hồi quy, triển khai dần, khôi phục). Tách nền đã duyệt khỏi lớp thay đổi và cố định neo chống trôi.</p>
+<ol>
+<li>So sánh &quot;mở rộng từ bản đồ có sẵn&quot; và &quot;hợp nhất sau&quot;.</li>
+<li>Phân loại thay đổi theo thời gian sống và hành động cho mỗi loại.</li>
+<li>Vì sao cần bản đồ nền chỉ đọc tách khỏi lớp thay đổi?</li>
+<li>Liệt kê sáu trường metadata cần có và vai trò.</li>
+<li>Trôi tích lũy qua nhiều phiên là gì? Hai biện pháp.</li>
+<li>Nêu bốn bước kiểm thử trước khi triển khai bản đồ mới.</li>
+<li>Làm sao phát hiện hai robot dùng phiên bản bản đồ khác nhau?</li>
+<li>Khi nào chặn cập nhật tự động?</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) Mở rộng: không cần căn chỉnh nhưng sai định vị lan vào bản đồ; hợp nhất: kiểm soát tốt, cần ràng buộc liên-phiên. (2) Tức thời: bỏ qua; ngắn hạn: lớp bán tĩnh hết hạn; dài hạn: đề xuất/duyệt; cấu trúc: chặn, lập lại bản đồ. (3) An toàn, hồi quy, khôi phục. (4) <code>version</code>, <code>parent_version</code>, <code>sessions</code>, <code>hash</code>, <code>quality</code>, <code>T_enu_map</code>/<code>datum</code>. (5) Sai số nhỏ cộng dồn mỗi lần ghép; cố định neo, đối chiếu điểm khảo sát. (6) Bag chuẩn, nhiệm vụ mẫu, kiểm tra liên tục, canary. (7) So hash/<code>version</code> lúc khởi động và định kỳ. (8) Thay đổi cấu trúc, chất lượng dữ liệu kém, không đủ ràng buộc liên-phiên.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Tài liệu <code>slam_toolbox</code> và <code>cartographer</code> về lập bản đồ nhiều phiên và định vị thuần.</li>
+<li>Schneider et al. — <em>maplab: An Open Framework for Research in Visual-inertial Mapping and Localization</em>.</li>
+<li>Kỹ thuật phát hành dữ liệu có phiên bản (DVC, git-lfs).</li>
+</ul>
+
+</body>
+</html>

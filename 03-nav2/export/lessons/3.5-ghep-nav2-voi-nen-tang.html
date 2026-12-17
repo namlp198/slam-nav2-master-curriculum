@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 3.5 — Ghép Nav2 với nền tảng</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-35--ghép-nav2-với-nền-tảng">Bài 3.5 — Ghép Nav2 với nền tảng</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Thời lượng gợi ý:</strong> 8–10 giờ (đọc 2 giờ, lập bảng ràng buộc 2 giờ, LAB-03-02, LAB-03-04, LAB-03-05 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 3.5 · <strong>Bài trước:</strong> <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a>, <a href="3.2-costmap.html">3.2</a>, <a href="3.3-lap-ke-hoach-toan-cuc.html">3.3</a>, <a href="3.4-dieu-khien-cuc-bo.html">3.4</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-03-02.html">LAB-03-02</a>, <a href="../labs/LAB-03-04.html">LAB-03-04</a>, <a href="../labs/LAB-03-05.html">LAB-03-05</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Cấu hình Nav2 mặc định giả định một robot cụ thể: tròn, vi sai, quay tại chỗ, nhanh nhẹn, odometry tốt. Robot của bạn hầu như không như thế. Khi cấu hình mặc định bị mang sang nền tảng khác mà không được <strong>chuyển đổi có chủ đích</strong>, lỗi không nằm ở một tham số mà ở <strong>sự không khớp giữa ba lớp</strong>: (1) khả năng chuyển động thật của robot, (2) giả định của planner/controller, và (3) điều robot được phép nhận qua đường lệnh (bài 3.7). Ví dụ: planner 2D cho robot Ackermann sinh đường quay tại chỗ; MPPI cấu hình <code>DiffDrive</code> cho robot trượt (skid-steer) mong chờ tốc độ quay mà bánh không đạt; RPP có <code>use_rotate_to_heading</code> bật cho robot chân mà API locomotion không cho phép.</p>
+<p>Giáo trình đưa một bảng khuyến nghị cho năm profile (mục 4.3 của bài này) và nói thẳng: <em>đó là điểm xuất phát, không phải đáp án</em>. Bài này dạy <strong>quy trình</strong>: (a) đo và ghi đặc tính chuyển động của nền tảng, (b) biến chúng thành bảng ràng buộc, (c) đối chiếu từng ràng buộc với từng thành phần của Nav2, (d) sinh bộ tham số có lý do, (e) chứng minh lựa chọn bằng một <strong>bộ kịch bản cố định</strong> với thống kê đúng (LAB-03-05).</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Liệt kê và đo các đặc tính chuyển động quyết định: <code>v_max</code>, <code>a_max</code>, <code>ω_max</code>, <code>α_max</code>, bán kính quay tối thiểu, khả năng quay tại chỗ, đi lùi, chuyển động ngang, độ trễ lệnh, vùng chết, quãng dừng, footprint.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Dịch mỗi đặc tính thành ràng buộc lên planner, controller, costmap, smoother, goal checker, progress checker và adapter.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chọn cặp planner + controller + mô hình chuyển động nhất quán cho một profile, và giải thích vì sao tổ hợp không nhất quán là lỗi.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Thiết kế một bộ kịch bản cố định và các chỉ số (tỉ lệ thành công, thời gian, độ dài, sai số bám, khoảng cách tối thiểu, tính toán).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phân tích kết quả có khoảng tin cậy (Wilson) và kiểm soát yếu tố gây nhiễu (ngẫu nhiên, nhiệt độ, tải CPU).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Viết bảng tham số kèm lý do cho mỗi giá trị khác mặc định (sản phẩm bàn giao M03).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nhận biết khi cần nhiều bộ cấu hình trong một robot (ví dụ controller khác theo vùng).</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li>Bài 0.4 (mô hình chuyển động), 3.2 (costmap, footprint), 3.3 (planner), 3.4 (controller), cơ bản thống kê (khoảng tin cậy).</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-bảng-đặc-tính-chuyển-động-của-nền-tảng">4.1 Bảng đặc tính chuyển động của nền tảng</h3>
+<p>Trước khi chạm vào YAML, điền <strong>bảng đặc tính</strong> bằng <strong>số đo</strong>, không chép từ datasheet:</p>
+<table>
+<thead>
+<tr>
+<th>Đại lượng</th>
+<th>Ký hiệu</th>
+<th>Cách đo</th>
+<th>Dùng ở</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vận tốc tuyến tính tối đa (tiến/lùi)</td>
+<td><code>v_max</code>, <code>v_min</code></td>
+<td>Chạy đường thẳng, đo bằng odometry/mocap</td>
+<td>Controller, smoother, adapter</td>
+</tr>
+<tr>
+<td>Gia tốc/giảm tốc tối đa</td>
+<td><code>a_max</code>, <code>d_max</code></td>
+<td>Lệnh bậc thang, đo <code>dv/dt</code></td>
+<td>Smoother, quãng dừng (bài 3.8)</td>
+</tr>
+<tr>
+<td>Vận tốc góc tối đa</td>
+<td><code>ω_max</code></td>
+<td>Quay tại chỗ hoặc theo cung</td>
+<td>Controller, smoother</td>
+</tr>
+<tr>
+<td>Bán kính quay tối thiểu</td>
+<td><code>R_min</code></td>
+<td>Lệnh lái tối đa ở tốc độ thấp, đo vòng tròn</td>
+<td>Planner, controller (Ackermann)</td>
+</tr>
+<tr>
+<td>Quay tại chỗ</td>
+<td>có/không, <code>ω_spin</code>, tổn hao</td>
+<td>Thử trên sàn thật</td>
+<td>Recovery, Rotation Shim, planner</td>
+</tr>
+<tr>
+<td>Chuyển động ngang</td>
+<td><code>v_y,max</code> (nếu omni/chân)</td>
+<td>Lệnh <code>vy</code></td>
+<td>Controller holonomic</td>
+</tr>
+<tr>
+<td>Đi lùi</td>
+<td>có/không, <code>v_back,max</code></td>
+<td>Thử</td>
+<td>RPP <code>allow_reversing</code>, Reeds–Shepp, recovery <code>backup</code></td>
+</tr>
+<tr>
+<td>Độ trễ lệnh→chuyển động</td>
+<td><code>τ</code></td>
+<td>Chênh pha giữa lệnh và odometry (chu kỳ tắt/mở)</td>
+<td>Lookahead, <code>model_dt</code>, vùng an toàn</td>
+</tr>
+<tr>
+<td>Vùng chết/vận tốc tối thiểu có hiệu lực</td>
+<td><code>v_dead</code></td>
+<td>Tăng dần lệnh đến khi có chuyển động</td>
+<td>Adapter, ngưỡng goal</td>
+</tr>
+<tr>
+<td>Hệ số trượt (skid)</td>
+<td><code>χ</code> (track hiệu dụng / hình học)</td>
+<td>So <code>ω</code> lệnh và <code>ω</code> đo (IMU)</td>
+<td>Odometry, adapter, <code>ω_max</code> thực</td>
+</tr>
+<tr>
+<td>Footprint</td>
+<td><code>r_ins</code>, <code>r_circ</code>, đa giác, vị trí <code>base_link</code></td>
+<td>Thước đo</td>
+<td>Costmap</td>
+</tr>
+<tr>
+<td>Quãng dừng</td>
+<td><code>s_stop(v)</code></td>
+<td>Phanh gấp ở nhiều tốc độ</td>
+<td>Collision Monitor, cửa sổ costmap</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc: <strong>mỗi số có đơn vị, điều kiện đo và độ lặp lại</strong> (trung bình ± độ lệch chuẩn qua ≥ 5 lần). Một số liệu chỉ đo một lần trên sàn bóng không đủ cho robot làm việc trên cỏ.</p>
+<h3 id="42-ràng-buộc--thành-phần">4.2 Ràng buộc → thành phần</h3>
+<p>Từ bảng đặc tính suy ra ràng buộc lên từng thành phần:</p>
+<table>
+<thead>
+<tr>
+<th>Ràng buộc của nền tảng</th>
+<th>Planner</th>
+<th>Controller</th>
+<th>Khác</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Không quay tại chỗ (<code>R_min &gt; 0</code>)</td>
+<td>Cần planner có hướng + <code>R_min</code>; <strong>cấm</strong> planner 2D</td>
+<td>MPPI Ackermann hoặc RPP; <strong>bỏ</strong> Rotation Shim, <code>use_rotate_to_heading</code>; goal yaw rộng</td>
+<td>Recovery <code>spin</code> bị cấm (bài 3.8)</td>
+</tr>
+<tr>
+<td>Quay tại chỗ tốn kém/trượt</td>
+<td>Phạt rẽ, <code>R_min</code> nhỏ nhưng khác 0</td>
+<td>Hạn <code>ω</code>, cho phép quay chậm</td>
+<td>Odometry sai khi quay (bài 4.2)</td>
+</tr>
+<tr>
+<td>Chỉ tiến, không lùi</td>
+<td>Dubins thay vì Reeds–Shepp</td>
+<td><code>allow_reversing: false</code></td>
+<td>Recovery <code>backup</code> bị cấm</td>
+</tr>
+<tr>
+<td>Có chuyển động ngang</td>
+<td>Planner omni/lattice nếu cần</td>
+<td>Holonomic (<code>vy</code>)</td>
+<td>Adapter đủ ba trục</td>
+</tr>
+<tr>
+<td>Trễ lớn <code>τ</code></td>
+<td>Không đổi</td>
+<td>Lookahead lớn, <code>model_dt</code> ≥ <code>τ</code>/vài lần</td>
+<td>Vùng an toàn lớn hơn</td>
+</tr>
+<tr>
+<td>Vùng chết <code>v_dead</code> lớn</td>
+<td>Không đổi</td>
+<td>Vận tốc tối thiểu, ngưỡng goal ≥ vùng chết</td>
+<td>Adapter ánh xạ lại</td>
+</tr>
+<tr>
+<td>Gia tốc nhỏ</td>
+<td>Không đổi</td>
+<td>Lookahead dài, giảm <code>v</code> theo tầm nhìn</td>
+<td>Cửa sổ costmap lớn (bài 3.2); vùng dừng (bài 3.8)</td>
+</tr>
+<tr>
+<td>Footprint dài/không tròn</td>
+<td>Kiểm tra footprint</td>
+<td>Critic/detect theo footprint</td>
+<td>Costmap padding</td>
+</tr>
+<tr>
+<td>Giới hạn theo dáng đi (chân)</td>
+<td>Chi phí địa hình</td>
+<td><code>v</code>, <code>a</code>, <code>vy</code> theo gait</td>
+<td>Adapter và chế độ (bài 3.7)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-bảng-khuyến-nghị-đọc-đúng-cách">4.3 Bảng khuyến nghị: đọc đúng cách</h3>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Global planner khuyến nghị (điểm xuất phát)</th>
+<th>Controller khuyến nghị (điểm xuất phát)</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>NavFn hoặc Smac 2D; Smac Hybrid-A* khi độ cong quan trọng</td>
+<td>RPP hoặc MPPI (DiffDrive); DWB</td>
+<td>Cho phép quay tại chỗ</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Smac 2D hoặc Hybrid-A* có phạt khi quay</td>
+<td>MPPI (DiffDrive) hoặc RPP với tốc độ quay thấp</td>
+<td>Hạn chế quay tại chỗ; tính đến trượt trong odometry và progress check</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Smac Hybrid-A* hoặc State Lattice với bán kính tối thiểu thật</td>
+<td>MPPI (Ackermann) hoặc RPP có kiểm tra bán kính</td>
+<td>Không dùng planner giả định quay tại chỗ</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Smac 2D hoặc State Lattice (omni)</td>
+<td>MPPI (Omni) hoặc DWB (holonomic)</td>
+<td>Cân nhắc trọng số chuyển động ngang theo độ chính xác của nó</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Smac 2D hoặc State Lattice (omni); costmap nhận biết địa hình</td>
+<td>MPPI (Omni) hoặc DWB (holonomic), giới hạn theo dáng đi</td>
+<td>Đưa chi phí địa hình từ M05; tốc độ ngang thường thấp hơn tốc độ tiến</td>
+</tr>
+</tbody>
+</table>
+<p>Bảng sau (từ giáo trình) cho mỗi profile một điểm xuất phát. Cách đọc cho từng dòng, kèm <strong>lý do</strong> để bạn tự kiểm khi nền tảng thật khác:</p>
+<ul>
+<li><strong>P-DD:</strong> Cho phép quay tại chỗ nên planner 2D (NavFn/Smac 2D) hợp lệ về động học; Hybrid-A* khi cần đường cong trơn (xe nặng, tải dễ đổ). RPP rẻ nhất; MPPI DiffDrive tốt khi nhiều vật cản động; DWB phổ biến, nhiều tài liệu.</li>
+<li><strong>P-SS:</strong> Khác P-DD ở chỗ <em>quay tại chỗ tốn và sai</em>. Odometry bánh bị méo (hệ số <code>χ</code> thay đổi theo bề mặt và tải). Hai cách: giảm số lần quay (planner phạt rẽ, controller tốc độ góc thấp) hoặc chấp nhận quay nhưng đo <code>χ</code> và bù (bài 4.2). Progress checker cần ngưỡng rộng hơn vì tiến triển thực nhỏ hơn lệnh.</li>
+<li><strong>P-AK:</strong> Ràng buộc cứng <code>R_min</code>. Chỉ planner có hướng với <code>R_min</code> thật. Controller phải <strong>không</strong> đòi <code>ω</code> vượt <code>v tan δ_max / L</code>. Quay đầu đòi hành lang rộng ≥ <code>2R_min + ...</code> hoặc Reeds–Shepp; nếu cả hai không đạt, bài toán vận hành chứ không phải cấu hình.</li>
+<li><strong>P-OM:</strong> Chuyển động ngang. Controller holonomic; nhưng &quot;cho phép&quot; không có nghĩa &quot;tốt&quot;: cơ cấu omni/mecanum thường kém chính xác khi di chuyển ngang (trượt con lăn); nếu <code>v_y</code> kém, dồn trọng số về tiến-quay (critic ưu tiên tiến).</li>
+<li><strong>P-LG:</strong> Thường coi như gần-omni ở tốc độ thấp. Nhưng tốc độ ngang nhỏ hơn tiến, giới hạn thay đổi theo dáng đi, và chi phí địa hình đến từ module khác (M05). Độ trễ và lệnh bậc thang gây đổi dáng; smoother quan trọng.</li>
+</ul>
+<h3 id="44-tính-nhất-quán-giữa-các-thành-phần">4.4 Tính nhất quán giữa các thành phần</h3>
+<p>Một cấu hình tốt là cấu hình <strong>không mâu thuẫn</strong>. Kiểm tra theo danh sách:</p>
+<ol>
+<li><strong><code>R_min</code> toàn chuỗi.</strong> <code>R_min</code> của planner ≥ bán kính thật; controller bám được <code>κ_max = 1/R_min</code> ở tốc độ đang dùng; footprint ở planner = footprint ở costmap cục bộ.</li>
+<li><strong>Mô hình chuyển động.</strong> <code>motion_model</code> của MPPI khớp loại robot; nếu planner Smac lattice dùng file primitive cho vi sai thì controller không đòi <code>vy</code>.</li>
+<li><strong>Giới hạn vận tốc.</strong> <code>v_max</code> của controller ≤ <code>v_max</code> của smoother ≤ <code>v_max</code> của adapter (bài 3.4 mục 4.7); cùng đơn vị và dấu.</li>
+<li><strong>Đồng bộ thời gian.</strong> <code>model_dt</code>, <code>controller_frequency</code>, <code>smoothing_frequency</code>, chu kỳ driver: không có bước nào chậm hơn độ trễ cần thiết.</li>
+<li><strong>Goal.</strong> Ngưỡng goal ≥ độ phân giải dừng; goal yaw hợp lý với khả năng quay.</li>
+<li><strong>Recovery.</strong> Mỗi hành vi trong BT phục hồi phải <strong>thực thi được</strong> trên nền tảng (bài 3.6, 3.8).</li>
+<li><strong>Frame.</strong> <code>base_link</code> ở đâu (Ackermann: trục sau) và footprint khai theo đó; planner/controller dùng cùng quy ước.</li>
+</ol>
+<p>Công cụ: một <strong>bảng kiểm tra nhất quán</strong> (checklist) chạy tay mỗi khi đổi tham số; sau này (M06) có thể thành kiểm tra tự động trên YAML.</p>
+<h3 id="45-bộ-kịch-bản-cố-định">4.5 Bộ kịch bản cố định</h3>
+<p>So sánh planner/controller <strong>chỉ có ý nghĩa</strong> trên cùng một bộ kịch bản lặp lại được. Thiết kế tối thiểu:</p>
+<table>
+<thead>
+<tr>
+<th>Kịch bản</th>
+<th>Mục đích</th>
+<th>Chỉ số đặc trưng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1: Hành lang thẳng dài</td>
+<td>Bám đường, tốc độ</td>
+<td>Sai số ngang RMS, thời gian</td>
+</tr>
+<tr>
+<td>S2: Cửa hẹp (rộng 1.3×–1.6× thân)</td>
+<td>Footprint, inflation</td>
+<td>Tỉ lệ qua, khoảng cách tối thiểu</td>
+</tr>
+<tr>
+<td>S3: Cua gấp/chữ U</td>
+<td>Động học, bán kính quay</td>
+<td>Tỉ lệ hoàn thành, độ cong</td>
+</tr>
+<tr>
+<td>S4: Vật cản tĩnh ngoài bản đồ</td>
+<td>Phản ứng cục bộ, replan</td>
+<td>Thành công, số lần replan</td>
+</tr>
+<tr>
+<td>S5: Vật cản động (người/vật di chuyển)</td>
+<td>Tránh động, an toàn</td>
+<td>Khoảng cách tối thiểu, dừng</td>
+</tr>
+<tr>
+<td>S6: Không gian lộn xộn (kho, ghế)</td>
+<td>Chi phí, dao động</td>
+<td>Thời gian, số lần phục hồi</td>
+</tr>
+<tr>
+<td>S7: Goal có hướng chặt (đỗ, docking)</td>
+<td>Goal checker, yaw</td>
+<td>Sai số cuối, thời gian hội tụ</td>
+</tr>
+<tr>
+<td>S8: Tuyến dài (≥ 50 m)</td>
+<td>Ổn định, drift</td>
+<td>Thời gian, số lần replan, CPU</td>
+</tr>
+</tbody>
+</table>
+<p>Mỗi kịch bản có <strong>điểm đầu/cuối cố định</strong>, bản đồ, điều kiện ánh sáng/mặt sàn, thứ tự và vật cản động có kịch bản (tốc độ, đường đi) lặp được (ví dụ người đi theo băng nhạc nhịp, hoặc xe đẩy có dây kéo). Mỗi cấu hình chạy <strong>≥ 20 lần</strong> mỗi kịch bản nếu có thể (≥ 10 tối thiểu cho kịch bản tốn thời gian), thứ tự xáo trộn để tránh thiên lệch theo thời gian.</p>
+<h3 id="46-chỉ-số-và-cách-đo">4.6 Chỉ số và cách đo</h3>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Định nghĩa</th>
+<th>Cách đo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tỉ lệ thành công</td>
+<td>Chạy tới goal trong ngưỡng, không va chạm, không can thiệp tay</td>
+<td><code>k/n</code>; ghi lý do thất bại</td>
+</tr>
+<tr>
+<td>Thời gian</td>
+<td>Từ nhận goal đến <code>Goal reached</code></td>
+<td>Dấu thời gian action</td>
+</tr>
+<tr>
+<td>Độ dài đường thực</td>
+<td><code>Σ ‖p_{i+1} − p_i‖</code> (odometry hoặc GT)</td>
+<td>Bag</td>
+</tr>
+<tr>
+<td>Sai số bám đường</td>
+<td><code>e_⊥</code> RMS, max (bài 3.4 mục 4.9)</td>
+<td>So với <code>/plan</code></td>
+</tr>
+<tr>
+<td>Khoảng cách tối thiểu tới vật cản</td>
+<td><code>min_t d(footprint, vật cản)</code></td>
+<td>Costmap chưa phình hoặc GT; mocap</td>
+</tr>
+<tr>
+<td>Độ trơn</td>
+<td>RMS gia tốc, RMS jerk, số lần đổi chiều</td>
+<td>Từ <code>cmd_vel</code>/odom</td>
+</tr>
+<tr>
+<td>Số lần phục hồi</td>
+<td>Số lần BT vào nhánh phục hồi</td>
+<td>Log BT</td>
+</tr>
+<tr>
+<td>Tải tính toán</td>
+<td>CPU %, RSS, p95 thời gian chu kỳ controller</td>
+<td><code>pidstat</code>, log; công cụ LAB-02-06</td>
+</tr>
+<tr>
+<td>Độ ổn định lập kế hoạch</td>
+<td>Số lần thay đổi đồng luân</td>
+<td>So đường giữa lần replan</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Khoảng tin cậy cho tỉ lệ.</strong> Đừng so <code>18/20</code> với <code>19/20</code> như thể khác nhau. Khoảng Wilson 95 %: <code>18/20 → [0.70, 0.97]</code>, <code>19/20 → [0.76, 0.99]</code>, <code>20/20 → [0.84, 1.00]</code>, <code>45/50 → [0.79, 0.96]</code>, <code>48/50 → [0.87, 0.99]</code>. Hai khoảng chồng nhau ⇒ chưa đủ bằng chứng để nói khác. Để phân biệt <code>90 %</code> với <code>98 %</code> cần hàng chục đến hàng trăm lần chạy: một kịch bản an toàn quan trọng phải chạy nhiều ở mô phỏng rồi xác nhận trên robot. Với chỉ số liên tục (thời gian, sai số) báo cáo trung vị và khoảng phân vị, không chỉ trung bình.</p>
+<h3 id="47-lựa-chọn-có-trọng-số-và-phân-tích-độ-nhạy">4.7 Lựa chọn có trọng số và phân tích độ nhạy</h3>
+<p>Với hai planner × hai controller = bốn cấu hình, lập ma trận chỉ số, rồi chọn theo <strong>ràng buộc cứng trước</strong> (thành công ≥ ngưỡng, không va chạm, khoảng cách tối thiểu ≥ ngưỡng, CPU ≤ ngân sách), <strong>mục tiêu mềm sau</strong> (thời gian, độ trơn). Tránh gộp mọi thứ vào một điểm tổng với trọng số tùy ý; nếu buộc phải dùng, <strong>thử độ nhạy</strong>: đổi trọng số ±50 % có đổi thứ hạng không? Nếu có, quyết định chưa chắc chắn; thu thêm dữ liệu hoặc nêu rõ.</p>
+<h3 id="48-một-robot-nhiều-cấu-hình">4.8 Một robot, nhiều cấu hình</h3>
+<p>Nav2 cho khai báo nhiều plugin (ví dụ <code>planner_plugins: [&quot;Fast&quot;, &quot;Precise&quot;]</code>, <code>controller_plugins: [&quot;Cruise&quot;, &quot;Dock&quot;]</code>) và chọn theo goal (BT hoặc tham số <code>planner_id</code>/<code>controller_id</code> trong hành động). Dùng khi: tuyến dài ngoài trời dùng controller tốc độ cao nhưng đỗ/vào dock dùng controller chính xác; vùng đông người dùng controller bảo thủ. Cẩn thận: mỗi cấu hình thêm là một thứ phải kiểm chứng; chuyển giữa chúng phải an toàn (dừng/ổn định). Speed filter (bài 3.2) là cách đơn giản hơn để đổi tốc độ theo vùng mà không đổi controller.</p>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code> bảng đặc tính (đo)  ──►  bảng ràng buộc  ──►  nav2_params.yaml (kèm cột "lý do")
+        │                       │                   │
+        │                       ▼                   ▼
+        │              checklist nhất quán    mô phỏng (LAB-03-02) ──► bộ kịch bản S1..S8 ──► bag + chỉ số
+        ▼                                                                         │
+ URDF/mô phỏng (footprint, động học, cảm biến, plugin chuyển động) ◄──── so sánh cấu hình ◄─┘
+</code></pre>
+<p>Công cụ gợi ý:</p>
+<ul>
+<li>Một file <code>params-rationale.md</code> (hoặc bảng) với cột: <em>tham số</em>, <em>giá trị mặc định</em>, <em>giá trị của bạn</em>, <em>lý do</em>, <em>bằng chứng</em> (số đo/đồ thị/ID thí nghiệm).</li>
+<li>Script chạy kịch bản: gửi goal, bắt đầu/ngừng ghi bag, ghi kết quả (thành công, thời gian) vào CSV; script phân tích tính các chỉ số mục 4.6 và khoảng Wilson.</li>
+<li>Mô phỏng: URDF của profile với plugin chuyển động tương ứng (vi sai, Ackermann, omni, hoặc robot chân qua mô hình điều khiển/gait giả lập), cảm biến có nhiễu và độ trễ gần thật (kế thừa kết quả M02 LAB-02-07). Mô phỏng chứa lỗi mô hình (trượt, trễ): ghi sai khác kỳ vọng so với thật.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>s_stop(v) = v·τ + v²/(2d_max)</code></td>
+<td>Quãng dừng (dùng khắp bài 3.2, 3.8)</td>
+<td>Mặt sàn trơn, tải đổi, trễ đổi</td>
+</tr>
+<tr>
+<td>`</td>
+<td>ω</td>
+<td>≤ v·tan δ_max / L_wb`</td>
+</tr>
+<tr>
+<td><code>ω_thực ≈ ω_lệnh / χ</code> (skid-steer, mô hình đơn giản)</td>
+<td>Bù trượt</td>
+<td><code>χ</code> thay đổi theo mặt sàn, tải, tốc độ</td>
+</tr>
+<tr>
+<td>Ngưỡng goal ≥ độ phân giải dừng</td>
+<td>Hội tụ tại goal</td>
+<td>Vùng chết lớn, định vị sai</td>
+</tr>
+<tr>
+<td>Mô phỏng ≈ thực tế ở chỉ số quan tâm</td>
+<td>Kết luận mô phỏng chuyển được</td>
+<td>Trượt, trễ, cảm biến khác</td>
+</tr>
+<tr>
+<td>Lần chạy độc lập, đồng nhất</td>
+<td>Khoảng tin cậy hợp lệ</td>
+<td>Chạy liền nhau, điều kiện trôi (pin, nhiệt, CPU)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Điểm xuất phát: NavFn/Smac 2D + RPP hoặc MPPI DiffDrive; đo <code>ω_max</code> thực và độ trễ; kiểm S2 (cửa) và S5 (người). Thường chỉ cần tinh chỉnh footprint, inflation và gia tốc.</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Đo <code>χ</code> và bù; chạy S3 (cua) với và không với quay tại chỗ; so phạt rẽ; nới progress checker; odometry hợp nhất với IMU (bài 4.3). Số đo kỳ vọng: sai số hướng tích lũy khi quay nhiều lần.</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Chạy kiểm U-turn/S-curve trước khi chạy kịch bản; so Hybrid-A* và lattice (hoặc DUBIN và REEDS_SHEPP); controller có kiểm tra bán kính; S7 (đỗ/đến đúng hướng) là kịch bản quyết định.</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>So holonomic MPPI/DWB với chế độ chỉ-tiến; đo độ chính xác của chuyển động ngang; S2/S6 (chật) hưởng lợi nhất từ omni.</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Thêm kịch bản địa hình (bậc, dốc) và đổi dáng đi ở S3/S5; giới hạn theo gait phải có trong adapter (bài 3.7); đo độ trễ API locomotion và ảnh hưởng đến lookahead/<code>model_dt</code>; chi phí địa hình từ M05.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<p>Ghi repo, nhánh, commit vào ghi chú:</p>
+<ul>
+<li><code>nav2_bringup/params/nav2_params.yaml</code> (cấu hình mặc định của bản bạn; đây là <strong>gốc so sánh</strong>), các file YAML của <code>nav2_smac_planner</code> (primitive lattice mẫu), <code>nav2_mppi_controller</code> (tham số mặc định và critic), <code>nav2_regulated_pure_pursuit_controller</code>, <code>nav2_dwb_controller</code>.</li>
+<li>TurtleBot3/<code>nav2_bringup</code> ví dụ mô phỏng (robot tham chiếu cho LAB-03-01); plugin chuyển động của Gazebo (Gazebo Harmonic: <code>gz-sim-diff-drive-system</code>, <code>gz-sim-ackermann-steering-system</code>, <code>gz-sim-mecanum-drive-system</code>, <code>gz-sim-velocity-control-system</code>) cho LAB-03-02.</li>
+<li>Công cụ: <code>evo</code> hoặc script riêng cho <code>e_⊥</code>; công cụ LAB-02-06 cho CPU/độ trễ.</li>
+<li>Tìm: nơi từng controller đọc <code>min_turning_r</code>/<code>motion_model</code>; nơi planner đọc footprint từ costmap.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot Ackermann cố quay tại chỗ</td>
+<td>Planner 2D/<code>use_rotate_to_heading</code>/recovery <code>spin</code></td>
+<td>Đường toàn cục, tham số controller, BT</td>
+</tr>
+<tr>
+<td>Robot trượt quay vòng tròn lớn hơn lệnh</td>
+<td><code>χ</code> &gt; 1 chưa bù; adapter bỏ qua</td>
+<td>So <code>ω</code> lệnh và <code>ω</code> IMU; bù trong adapter</td>
+</tr>
+<tr>
+<td>Robot omni lắc ngang khi đi thẳng</td>
+<td><code>vy</code> được sinh dù không cần; cơ cấu kém</td>
+<td>Giảm trọng số <code>vy</code>; tắt <code>vy</code></td>
+</tr>
+<tr>
+<td>Robot chân đổi dáng liên tục</td>
+<td>Lệnh bậc thang; gia tốc không giới hạn</td>
+<td>Velocity smoother; giới hạn gait</td>
+</tr>
+<tr>
+<td>Tốt trong mô phỏng, tệ trên thật</td>
+<td>Trễ, trượt, nhiễu cảm biến mô phỏng thiếu</td>
+<td>So bảng đặc tính thật và mô phỏng; thêm trễ/nhiễu</td>
+</tr>
+<tr>
+<td>Kết quả thay đổi theo ngày</td>
+<td>Pin, mặt sàn, CPU</td>
+<td>Ghi điều kiện; xáo trộn thứ tự; chạy lặp</td>
+</tr>
+<tr>
+<td>Hai cấu hình &quot;bằng nhau&quot;</td>
+<td>Khoảng tin cậy chồng nhau</td>
+<td>Thêm lần chạy; kịch bản khó hơn</td>
+</tr>
+<tr>
+<td>Cấu hình đẹp nhưng chậm</td>
+<td>Ngân sách CPU</td>
+<td>Đo CPU/chu kỳ; giảm mẫu (T2)</td>
+</tr>
+<tr>
+<td>Quãng dừng dài hơn dự tính</td>
+<td>Gia tốc giới hạn quá thấp; trễ</td>
+<td>Đo <code>s_stop(v)</code> thật (bài 3.8)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p><strong>Tóm tắt.</strong> Ghép Nav2 với nền tảng là chuyển <strong>đặc tính chuyển động đo được</strong> thành <strong>ràng buộc</strong> lên planner, controller, costmap, smoother, goal/progress checker, recovery và adapter. Bảng khuyến nghị của giáo trình chỉ là điểm xuất phát; quy trình đúng: đo (bảng đặc tính), suy ràng buộc, kiểm tra nhất quán (<code>R_min</code>, mô hình chuyển động, giới hạn, tần số, goal, recovery, frame), chạy bộ kịch bản cố định với đủ lần lặp, dùng khoảng tin cậy và độ nhạy, rồi ghi lý do cho mỗi tham số. Một robot có thể cần nhiều cấu hình, nhưng mỗi cấu hình thêm là thêm gánh kiểm chứng.</p>
+<p><strong>Câu hỏi.</strong></p>
+<ol>
+<li>Điền bảng đặc tính chuyển động (mục 4.1) cho nền tảng của bạn, ghi cách đo và độ lặp lại. Ô nào chưa đo được và bạn sẽ đo thế nào?</li>
+<li>Với robot Ackermann <code>L_wb = 0.5 m</code>, <code>δ_max = 30°</code>, <code>R_min = 0.87 m</code>, liệt kê ba thành phần Nav2 bị ràng buộc và tham số cụ thể phải đặt.</li>
+<li>Chứng minh vì sao planner 2D cho P-AK có thể sinh đường không bám được; đề xuất kiểm tra tự động (độ cong tối đa của <code>Path</code>).</li>
+<li>Robot P-SS đo được <code>ω_lệnh = 1.0 rad/s</code>, <code>ω_IMU = 0.62 rad/s</code> khi quay tại chỗ. Tính <code>χ</code> (xấp xỉ <code>1/0.62</code>) và sửa adapter. Quá trình này ảnh hưởng đến odometry thế nào?</li>
+<li>Hai cấu hình có tỉ lệ thành công <code>47/50</code> và <code>49/50</code>. Tính khoảng Wilson cho từng cái và kết luận. Cần thêm bao nhiêu lần chạy để phân biệt có ý nghĩa nếu giá trị thật là 94 % và 98 %?</li>
+<li>Thiết kế kịch bản S5 (vật cản động) lặp lại được, nêu cách kiểm soát tốc độ/đường đi của vật cản và chỉ số an toàn.</li>
+<li>Liệt kê ba lý do kết quả mô phỏng có thể không chuyển sang robot thật cho profile của bạn, và cách giảm chênh lệch.</li>
+<li>Viết bảng &quot;tham số – mặc định – giá trị – lý do – bằng chứng&quot; cho năm tham số quan trọng nhất của bạn.</li>
+<li>Khi nào bạn dùng hai controller khác nhau trong cùng một robot? Nêu điều kiện chuyển giữa chúng và kiểm tra an toàn.</li>
+</ol>
+<p><strong>Đáp án gợi ý</strong> ghi vào ghi chú bằng lời của bạn (CURRICULUM.md mục 9).</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Macenski et al. — <em>From the desks of ROS maintainers</em> (khảo sát planner/controller trong Nav2, 2023).</li>
+<li>Tài liệu Nav2: Tuning Guide, &quot;Selecting the Algorithm Plugins&quot;, từng trang plugin.</li>
+<li>Siegwart, Nourbakhsh, Scaramuzza — <em>Introduction to Autonomous Mobile Robots</em> (chương động học).</li>
+<li>Wilson (1927) — khoảng tin cậy cho tỉ lệ nhị thức; Brown, Cai, DasGupta (2001) — <em>Interval Estimation for a Binomial Proportion</em>.</li>
+<li>Tài liệu hãng/nhà sản xuất về API locomotion (cho P-LG) và đặc tả bánh/lái (cho P-DD/SS/AK/OM).</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-03-02 [P] — Mô phỏng Platform Profile của bạn và chạy Nav2 trên đó</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-03-02-p--mô-phỏng-platform-profile-của-bạn-và-chạy-nav2-trên-đó">LAB-03-02 [P] — Mô phỏng Platform Profile của bạn và chạy Nav2 trên đó</h1>
+<blockquote>
+<p><strong>Module:</strong> M03 · <strong>Loại:</strong> Theo nền tảng [P] · <strong>Bài liên quan:</strong> <a href="../lessons/3.5-ghep-nav2-voi-nen-tang.html">3.5</a>, <a href="../lessons/3.1-kien-truc-nav2.html">3.1</a>, <a href="../../../00-foundations/export/lessons/0.4-mo-hinh-chuyen-dong-robot.html">0.4</a>, <a href="../../../00-foundations/export/lessons/0.5-quy-uoc-frame.html">0.5</a>, <a href="../../../00-foundations/export/labs/LAB-00-04.html">LAB-00-04</a> · <strong>Thời lượng:</strong> 8–14 giờ</p>
+</blockquote>
+<blockquote>
+<p><strong>Trạng thái kiểm chứng:</strong> lab này dùng ROS 2 và simulator và <strong>không có mã nền hay test tự động</strong>. Tên plugin Gazebo, launch file và tham số là điểm xuất phát; <strong>xác minh với đúng bản bạn cài</strong>. Chưa được tác giả chạy thử. Lab <strong>[P]</strong>: làm trên Platform Profile chính của bạn.</p>
+</blockquote>
+<blockquote>
+<p><strong>Yêu cầu theo CURRICULUM v1.2</strong> (chuẩn hoàn thành; chỗ nào các bước bên dưới yêu cầu ít hơn thì làm theo dòng này, và ghi rõ Mode H hay Mode S): Dựng mô hình mô phỏng Gazebo Harmonic cho Hồ sơ Nền tảng chính của bạn (plugin động học sát thực tế, quán tính, đa giác footprint, LiDAR 3D/camera chiều sâu/IMU) và chạy thành công mục tiêu điều hướng khép kín đầu tiên <em>(tích lũy vào Dự án P06)</em>.</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Tạo một <strong>mô phỏng đại diện</strong> cho nền tảng của bạn (URDF/xacro, plugin chuyển động đúng loại, cảm biến, footprint, TF), <strong>kiểm chứng mô phỏng bám đặc tính đo thật</strong> (bảng đặc tính ở bài 3.5 mục 4.1), rồi chạy Nav2 trên đó với cấu hình được chỉnh theo profile. Mô phỏng này là nền cho LAB-03-04, 03-05, 03-06, 03-07 và các module sau; nó <strong>không</strong> thay phần cứng, nên phần quan trọng là biết rõ nó khác thực tế ở đâu.</p>
+<h2 id="2-platform-profile-và-phiên-bản-sử-dụng">2. Platform Profile và phiên bản sử dụng</h2>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform Profile</td>
+<td><em>P-DD / P-SS / P-AK / P-OM / P-LG</em></td>
+</tr>
+<tr>
+<td>ROS 2 / Nav2 / simulator</td>
+<td><em>ghim phiên bản (Gazebo Harmonic/Isaac/…)</em></td>
+</tr>
+<tr>
+<td>Plugin chuyển động</td>
+<td><em>Gazebo Harmonic (xác minh tên system plugin): vi sai <code>gz-sim-diff-drive-system</code>; skid/xích: diff-drive nhiều bánh + ma sát hoặc <code>gz-sim-tracked-vehicle-system</code>; Ackermann: <code>gz-sim-ackermann-steering-system</code> hoặc <code>ros2_control</code>; omni: <code>gz-sim-mecanum-drive-system</code>; chân: <code>gz-sim-velocity-control-system</code> (mô hình đơn giản) hoặc simulator của nhà sản xuất</em></td>
+</tr>
+<tr>
+<td>Cảm biến mô phỏng</td>
+<td><em>LiDAR 2D/3D, IMU, camera: tần số, nhiễu, độ trễ</em></td>
+</tr>
+<tr>
+<td>Đặc tính chuyển động đo thật</td>
+<td><em>bảng của bài 3.5 mục 4.1 (nếu có robot thật)</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-điều-kiện-phần-cứng-và-phần-mềm">3. Điều kiện phần cứng và phần mềm</h2>
+<p>Cần một nguồn số liệu về nền tảng: robot thật (đo bảng đặc tính) hoặc datasheet kèm ghi chú &quot;chưa đo&quot;. Máy chạy được simulator (xem LAB-03-01). Nếu P-LG: kiểm tra simulator/SDK của hãng; nếu không có, dùng mô hình <strong>gần-omni giới hạn</strong> và ghi rõ giả định.</p>
+<h2 id="4-hướng-dẫn-thiết-lập">4. Hướng dẫn thiết lập</h2>
+<pre><code>mkdir<span class="w"> </span>-p<span class="w"> </span>~/curriculum/03-nav2/experiments/lab-03-02<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span><span class="nv">$_</span>
+<span class="c1"># gói mô tả robot của bạn (URDF/xacro, meshes, launch, config) — cấu trúc ros2 package do bạn tạo</span>
+ros2<span class="w"> </span>pkg<span class="w"> </span>create<span class="w"> </span>--build-type<span class="w"> </span>ament_cmake<span class="w"> </span>my_robot_description
+check_urdf<span class="w"> </span>my_robot.urdf<span class="w">                              </span><span class="c1"># hoặc xacro → urdf rồi check_urdf</span>
+ros2<span class="w"> </span>run<span class="w"> </span>tf2_tools<span class="w"> </span>view_frames
+</code></pre>
+<h2 id="5-dữ-liệu-đầu-vào">5. Dữ liệu đầu vào</h2>
+<ul>
+<li>Bản vẽ/đo kích thước robot (chiều dài, rộng, vị trí cảm biến, <code>base_link</code>, khối lượng, quán tính ước lượng).</li>
+<li>Bảng đặc tính chuyển động (bài 3.5 mục 4.1); nếu thiếu, ghi cột &quot;giả định&quot; riêng.</li>
+<li>URDF mẫu từ LAB-00-04 và công cụ <code>urdf_check</code> nếu đã làm.</li>
+</ul>
+<h2 id="6-các-bước-thực-hiện">6. Các bước thực hiện</h2>
+<p><strong>Bước 1 — Mô hình hình học.</strong> Viết URDF/xacro: <code>base_link</code> ở đúng quy ước (Ackermann: trục sau; còn lại: tâm hình học), <code>base_footprint</code> nếu dùng, link cảm biến với extrinsic đo thật, <code>collision</code> đơn giản, quán tính hợp lý. Chạy <code>check_urdf</code>, <code>view_frames</code>; tính lại <code>r_ins</code>, <code>r_circ</code> (bài 3.2) và so với footprint bạn sẽ khai cho costmap. Nếu có LAB-03-04 dùng <code>costmap.py</code> hàm <code>footprint_radii</code>.</p>
+<p><strong>Bước 2 — Chuyển động.</strong> Chọn plugin theo loại nền tảng và cấu hình giới hạn (<code>max_linear_velocity</code>, <code>max_acceleration</code>, kích thước bánh/track/wheelbase, góc lái tối đa). Phát <code>odom</code> và TF <code>odom→base_link</code> từ <strong>một</strong> nguồn. Với P-SS thêm hệ số trượt <code>χ</code> (ma sát bánh hoặc tham số của plugin); với P-AK đặt <code>δ_max</code>; với P-OM kiểm tra dấu bốn bánh; với P-LG mô tả giới hạn dáng đi (tốc độ ngang nhỏ hơn tiến).</p>
+<p><strong>Bước 3 — Cảm biến.</strong> Thêm LiDAR (tần số, tầm, nhiễu, FoV, vị trí, vùng bị che bởi thân), IMU (nhiễu, bias), camera nếu cần. Đặt nhiễu và <strong>độ trễ</strong> gần giá trị thật (kế thừa kết quả M02: LAB-02-05/07). Kiểm tra <code>ros2 topic hz</code> và <code>frame_id</code> đúng.</p>
+<p><strong>Bước 4 — Kiểm chứng động học của mô phỏng so với bảng đặc tính.</strong> Chạy các thí nghiệm chuẩn trong mô phỏng và so với số đo thật (hoặc datasheet):</p>
+<table>
+<thead>
+<tr>
+<th>Thí nghiệm</th>
+<th>Lệnh</th>
+<th>Đo</th>
+<th>So với</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bậc thang vận tốc</td>
+<td><code>v: 0 → v_max</code></td>
+<td><code>v(t)</code>: gia tốc <code>a_max</code>, độ trễ <code>τ</code></td>
+<td>bảng đặc tính</td>
+</tr>
+<tr>
+<td>Phanh</td>
+<td><code>v_max → 0</code></td>
+<td>quãng dừng <code>s_stop</code>, giảm tốc <code>d_max</code></td>
+<td>bảng đặc tính</td>
+</tr>
+<tr>
+<td>Quay tại chỗ</td>
+<td><code>ω = ω_max</code></td>
+<td><code>ω</code> đo bằng IMU; hệ số <code>χ</code> (nếu skid)</td>
+<td>bảng đặc tính</td>
+</tr>
+<tr>
+<td>Vòng tròn</td>
+<td>góc lái tối đa, tốc độ thấp</td>
+<td>bán kính <code>R_min</code> đo</td>
+<td><code>L/tan δ_max</code></td>
+</tr>
+<tr>
+<td>Chuyển động ngang (omni)</td>
+<td><code>vy</code></td>
+<td><code>vy</code> đo, trôi hướng</td>
+<td>bảng đặc tính</td>
+</tr>
+<tr>
+<td>Đi thẳng 10 m</td>
+<td><code>v</code> cố định</td>
+<td>sai lệch hướng/vị trí</td>
+<td>odometry thật</td>
+</tr>
+</tbody>
+</table>
+<p>Lập bảng &quot;mô phỏng vs thật&quot; với sai khác %. Sai khác &gt; 10 % ở đại lượng quan trọng phải được giải thích hoặc chỉnh lại tham số mô phỏng.</p>
+<p><strong>Bước 5 — Nav2 trên mô phỏng.</strong> Sao chép <code>nav2_params.yaml</code> của đúng bản, tạo bộ tham số cho profile theo bài 3.5 (planner, controller, <code>motion_model</code>, <code>R_min</code>, giới hạn vận tốc/gia tốc, footprint, goal checker). Chạy Nav2 như LAB-03-01. Dùng <strong>bảng nhất quán</strong> (bài 3.5 mục 4.4): <code>R_min</code> toàn chuỗi, mô hình chuyển động, giới hạn vận tốc, tần số, goal, recovery, frame. Ghi mọi tham số khác mặc định vào <code>params-rationale.md</code> (cột: tham số, mặc định, giá trị, lý do, bằng chứng).</p>
+<p><strong>Bước 6 — Thử nghiệm chấp nhận.</strong> Ba kịch bản: (a) đi thẳng 10 m và đến goal; (b) qua một cửa hẹp 1.5× bề rộng thân; (c) quay đầu/đổi hướng 180° theo khả năng profile (Ackermann: U-turn bằng Reeds–Shepp hoặc hành lang rộng). Mỗi kịch bản ≥ 5 lần; ghi thành công, thời gian, khoảng cách tối thiểu tới vật cản.</p>
+<p><strong>Bước 7 — Danh sách khác biệt mô phỏng–thực tế.</strong> Liệt kê ≥ 5 chỗ mô phỏng khác thực tế (trượt, nhiễu cảm biến, trễ, mặt sàn, nhiệt, rung, GNSS...) và tác động đến kết luận ở LAB-03-05.</p>
+<h2 id="7-kết-quả-kỳ-vọng">7. Kết quả kỳ vọng</h2>
+<ul>
+<li>Mô phỏng chạy ổn định, TF đúng, odometry một nguồn, cảm biến có nhiễu/độ trễ thực tế.</li>
+<li>Bảng &quot;mô phỏng vs thật&quot; với sai khác nhỏ ở các đại lượng quyết định (<code>a_max</code>, <code>s_stop</code>, <code>R_min</code>, <code>ω</code> thực).</li>
+<li>Nav2 hoàn thành ba kịch bản chấp nhận trên profile của bạn, kèm <code>params-rationale.md</code>.</li>
+</ul>
+<h2 id="8-tiêu-chí-đo">8. Tiêu chí đo</h2>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Phương pháp</th>
+<th>Ngưỡng</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URDF hợp lệ, TF đúng</td>
+<td><code>check_urdf</code>, <code>view_frames</code></td>
+<td>không lỗi, một nguồn mỗi cạnh</td>
+<td></td>
+</tr>
+<tr>
+<td>Khác biệt <code>a_max</code>, <code>d_max</code>, <code>ω</code>, <code>R_min</code> (mô phỏng vs thật)</td>
+<td>Bước 4</td>
+<td>&lt; 10 % hoặc có giải thích</td>
+<td></td>
+</tr>
+<tr>
+<td><code>s_stop(v_max)</code> mô phỏng vs thật</td>
+<td>Bước 4</td>
+<td>&lt; 15 %</td>
+<td></td>
+</tr>
+<tr>
+<td>Tần số/độ trễ cảm biến</td>
+<td><code>ros2 topic hz</code>, <code>delay</code></td>
+<td>khớp datasheet/đo thật</td>
+<td></td>
+</tr>
+<tr>
+<td>Kịch bản chấp nhận</td>
+<td>Bước 6, ≥ 5 lần mỗi kịch bản</td>
+<td>≥ 4/5 (báo cáo Wilson)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>params-rationale.md</code></td>
+<td>Kiểm tra</td>
+<td>mọi giá trị khác mặc định có lý do + bằng chứng</td>
+<td></td>
+</tr>
+<tr>
+<td>Danh sách khác biệt sim–real</td>
+<td>Bước 7</td>
+<td>≥ 5 mục</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-lỗi-thường-gặp">9. Lỗi thường gặp</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot trôi/xoay khi đứng yên</td>
+<td>Quán tính/ma sát sai; plugin PID</td>
+<td>Đặt lại quán tính, ma sát; tăng damping</td>
+</tr>
+<tr>
+<td><code>odom</code> nhảy</td>
+<td>Hai nguồn TF (plugin + <code>robot_state_publisher</code>/EKF)</td>
+<td>Một nguồn duy nhất; kiểm tra <code>publish_odom_tf</code></td>
+</tr>
+<tr>
+<td>Robot Ackermann quay tại chỗ trong mô phỏng</td>
+<td>Plugin sai (vi sai)</td>
+<td>Dùng plugin xe lái; kiểm tra giới hạn góc lái</td>
+</tr>
+<tr>
+<td>LiDAR thấy thân robot</td>
+<td>Thiếu lọc, <code>collision</code> thân trong tia</td>
+<td>Đặt <code>min_range</code>; chỉnh vị trí; lọc tự thân</td>
+</tr>
+<tr>
+<td>Quán tính hay trượt không giống thật</td>
+<td>Tham số vật lý mặc định</td>
+<td>Hiệu chuẩn bằng thí nghiệm bước 4</td>
+</tr>
+<tr>
+<td>Nav2 cấu hình không áp dụng</td>
+<td>Sai tên node trong YAML</td>
+<td><code>ros2 param get</code></td>
+</tr>
+<tr>
+<td>Mô phỏng chậm/real-time factor thấp</td>
+<td>Mô hình/ảnh/LiDAR nặng</td>
+<td>Giảm độ phân giải, số tia; tắt camera</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-sản-phẩm-nộp">10. Sản phẩm nộp</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Gói mô tả robot (URDF/xacro, launch, cấu hình plugin) và phiên bản ghim.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bảng &quot;mô phỏng vs thật&quot; (bước 4) và biểu đồ đáp ứng bậc thang/phanh.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>nav2_params.yaml</code> cho profile, <code>params-rationale.md</code>, bảng nhất quán.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Kết quả ba kịch bản chấp nhận (bước 6) kèm bag.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Danh sách khác biệt mô phỏng–thực tế (bước 7). Đây là <strong>mô phỏng Nav2 hoạt động của nền tảng người học</strong> (sản phẩm M03).</li>
+</ul>
+
+</body>
+</html>

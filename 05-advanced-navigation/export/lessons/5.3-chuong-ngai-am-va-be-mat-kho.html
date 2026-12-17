@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 5.3 — Chướng ngại âm và bề mặt khó</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="bài-53--chướng-ngại-âm-và-bề-mặt-khó">Bài 5.3 — Chướng ngại âm và bề mặt khó</h1>
+<blockquote>
+<p><strong>Module:</strong> M05 · <strong>Thời lượng gợi ý:</strong> 6–8 giờ (đọc 2 giờ, LAB-05-05 theo lab)
+<strong>Tham chiếu giáo trình:</strong> <a href="../../../CURRICULUM.md">CURRICULUM.md</a>, mục 5.3 · <strong>Bài trước:</strong> <a href="../../../02-lidar-visual-lio/export/lessons/2.1-co-ban-ve-lidar.html">2.1</a>, <a href="5.1-xu-ly-chuong-ngai-dong.html">5.1</a>, <a href="5.2-bieu-dien-dia-hinh.html">5.2</a> · <strong>Lab đi kèm:</strong> <a href="../labs/LAB-05-05.html">LAB-05-05</a></p>
+</blockquote>
+<h2 id="1-phát-biểu-vấn-đề">1. Phát biểu vấn đề</h2>
+<p>Chướng ngại dương làm cảm biến <strong>thấy</strong> thứ gì đó; chướng ngại <strong>âm</strong> (hố, mép rơi, lề đường, mép cầu thang, mép bệ bốc dỡ) làm cảm biến <strong>không thấy gì</strong> hoặc thấy mặt đất ở xa hơn bình thường. Hệ thống chỉ biết &quot;không có vật cản&quot; nên coi là đi được. Hậu quả nghiêm trọng, thường không phục hồi được. Bên cạnh đó là các bề mặt &quot;nói dối&quot;: cỏ cao trông như tường, nước/kính/bề mặt phản xạ trông như không có gì hoặc như hố. Bài này cho phương pháp phát hiện bằng <em>mất tín hiệu mặt đất</em>, giới hạn hình học của cảm biến, và liên hệ với tốc độ an toàn.</p>
+<h2 id="2-mục-tiêu-học-tập">2. Mục tiêu học tập</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Giải thích vì sao chướng ngại âm khó thấy: tia nông, bóng che, khoảng cách điểm chạm đất tăng theo <code>d²</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tính tầm tối đa còn chạm đất, khoảng cách giữa hai tia, chiều dài đáy bị che.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Phát hiện chướng ngại âm từ phép quét: so tầm đo với tầm kỳ vọng trên đất phẳng (<code>far</code>, <code>missing</code>, <code>near</code>).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Từ tầm phát hiện suy ra tốc độ an toàn tối đa và ngược lại.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nhận diện cỏ/nước/kính/bề mặt phản xạ và nêu chiến lược giảm rủi ro.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Nêu giới hạn: không thể phát hiện mọi hố; khi nào phải giảm tốc, thêm cảm biến, hoặc cấm vùng.</li>
+</ul>
+<h2 id="3-kiến-thức-tiên-quyết">3. Kiến thức tiên quyết</h2>
+<ul>
+<li><a href="../../../02-lidar-visual-lio/export/lessons/2.1-co-ban-ve-lidar.html">Bài 2.1</a>, <a href="../../../02-lidar-visual-lio/export/lessons/2.2-anh-huong-cua-nen-tang-len-cam-bien.html">bài 2.2</a>, <a href="5.1-xu-ly-chuong-ngai-dong.html">bài 5.1</a> (quãng dừng), <a href="5.2-bieu-dien-dia-hinh.html">bài 5.2</a>.</li>
+</ul>
+<h2 id="4-giải-thích-toán-học-hoặc-thuật-toán">4. Giải thích toán học hoặc thuật toán</h2>
+<h3 id="41-hình-học-tia-chúc-xuống">4.1 Hình học tia chúc xuống</h3>
+<p>Cảm biến cao <code>h</code>, tia chúc <code>α</code> so với phương ngang. Trên đất phẳng tia chạm tại khoảng ngang <code>x_g = h/tan α</code> và tầm <code>r = h/sin α</code> (với <code>h = 0.6</code> m, <code>α = 30°</code> ⇒ <code>r = 1.2</code> m). Tia nông nhất <code>α_min</code> quyết định <strong>tầm nhìn đất tối đa</strong> <code>x_max = h/tan α_min</code> (<code>α_min = 2°</code> ⇒ 17.2 m). Xa hơn nữa không có thông tin về đất.</p>
+<p>Khoảng cách điểm chạm của hai tia kề (cách <code>Δα</code>): <code>Δx ≈ (x² + h²)/h · Δα</code>. Với <code>h = 0.6</code>, <code>Δα = 0.25°</code>: ở <code>x = 3</code> m <code>Δx = 0.07</code> m (dày); ở <code>x = 10</code> m <code>0.73</code> m; ở <code>x = 15</code> m <code>1.64</code> m. <strong>Hố hẹp hơn <code>Δx</code> có thể lọt giữa hai tia.</strong> Độ phân giải theo phương đứng của LiDAR 3D vì thế quyết định kích thước hố nhìn thấy được ở một khoảng cách.</p>
+<h3 id="42-tầm-trả-về-bất-thường">4.2 Tầm trả về bất thường</h3>
+<p>Khi tia rơi vào hố (mép gần tại <code>x_e</code>, rộng <code>w</code>, sâu <code>D</code>), có ba kết cục: (a) chạm <strong>đáy</strong> <code>x_b = (h + D)/tan α</code> nếu <code>x_b</code> còn trong hố ⇒ tầm dài hơn kỳ vọng; (b) chạm <strong>vách xa</strong> ở <code>x = x_e + w</code> ⇒ tầm dài hơn kỳ vọng ít hơn (hố nông, tia gần mép); (c) quá <code>max_range</code> ⇒ <strong>không có phản hồi</strong>. So <code>r</code> đo với <code>r_kv = h/sin α</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Quan sát</th>
+<th>Nhãn</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r &gt; r_kv + tol</code></td>
+<td><code>far</code></td>
+<td>Mặt đất sâu hơn/thấp hơn kỳ vọng → hố, lề thấp</td>
+</tr>
+<tr>
+<td>không có phản hồi</td>
+<td><code>missing</code></td>
+<td>Hố sâu/rộng, kính, nước, hấp thụ</td>
+</tr>
+<tr>
+<td><code>r &lt; r_kv − tol</code></td>
+<td><code>near</code></td>
+<td>Vật nổi (chướng ngại dương)</td>
+</tr>
+</tbody>
+</table>
+<p>Khoảng cách tới mép ước lượng bằng điểm chạm đất kỳ vọng của tia bất thường <strong>gần nhất</strong>: <code>d̂ = h/tan α_nhỏ_nhất_bất_thường</code>. Vì chỉ có tia rơi vào hố mới bất thường, <code>d̂ ≥ x_e</code> (không bao giờ gần hơn mép thật) và sai lệch ≤ <code>Δx</code> tại đó. Trong LAB-05-05, hố rộng 1 m ở 5 m cho <code>d̂ ≈ 5.07 m</code>.</p>
+<p>Ngưỡng <code>tol</code> đủ lớn hơn nhiễu đo (nhiễu 2 cm, <code>tol = 0.15</code> ⇒ không báo giả trên đất phẳng) nhưng đủ nhỏ để thấy hố nông: hố rộng 1 m, sâu 0.5 m ở 5 m có ≥ 2 tia bất thường với <code>tol = 0.1</code>. Trong mô phỏng với chùm 0.25° độ phân giải, hố 1 m rộng được thấy đến ~17 m (tia nông nhất 17.2 m) — nhưng đó là do tia rơi <em>trúng</em>; ở thực tế, nhiễu, độ nghiêng thân và vật cản làm tầm tin cậy nhỏ hơn nhiều, nên hãy <strong>đo</strong> thay vì tin con số mô phỏng.</p>
+<h3 id="43-bóng-che">4.3 Bóng che</h3>
+<p>Từ cảm biến cao <code>h</code> cách mép <code>d</code>, phía sau mép có một vùng đáy hố không được thấy, dài <code>ℓ = D·d/h</code> (hố sâu 0.5 m, <code>d = 5</code> m, <code>h = 0.6</code> ⇒ <code>ℓ = 4.17</code> m). Vì thế &quot;không thấy đáy&quot; là bình thường; phép kiểm đúng là <em>điểm chạm đất kỳ vọng bị mất</em>, không phải thấy đáy. Quy tắc: <strong>ô chưa biết sau một mép phải bị coi là chặn</strong> (bài 5.2).</p>
+<h3 id="44-tầm-phát-hiện-và-tốc-độ-an-toàn">4.4 Tầm phát hiện và tốc độ an toàn</h3>
+<p>Với tầm phát hiện <code>d_det</code> đến mép và biên <code>m</code>: <code>v_max = a(−L + √(L² + 2(d_det − m)/a))</code> (bài 5.1). Ví dụ <code>d_det = 5</code>, <code>L = 0.2</code>, <code>a = 1</code>, <code>m = 0.5</code> ⇒ <code>v_max ≈ 2.8</code> m/s; ngược lại để chạy <code>1.5</code> m/s cần <code>d_det ≥ 0.3 + 1.125 + 0.5 = 1.925</code> m. Điều này quan trọng với robot có <em>khoảng sáng đáy hẹp</em>: nhìn thấy mép sớm không đủ, còn phải dừng <strong>trước mép</strong> kể cả khi trượt/độ nghiêng. Khi hình học cảm biến không cho <code>d_det</code> đủ lớn ở tốc độ mong muốn (thân cao thấp, góc nhìn hẹp), phải <strong>giảm tốc độ tối đa</strong> hoặc dùng cảm biến bổ sung (LiDAR nghiêng xuống, cảm biến cliff/ToF dưới gầm, camera sâu).</p>
+<h3 id="45-bề-mặt-khó">4.5 Bề mặt khó</h3>
+<ul>
+<li><strong>Thực vật:</strong> cỏ cao đi được nhưng cho điểm cao hơn mặt đất. Dấu hiệu: phân bố <code>z</code> phân tán, phản hồi nhiều tầng, cường độ thấp; bản đồ độ cao <code>max − min</code> lớn nhưng <code>min</code> gần mặt đất. Chiến lược: dùng <code>min</code>/phân vị thấp làm mặt đất, phân lớp ngữ nghĩa nếu có, hạ tốc độ và ghi <em>độ tin cậy thấp</em> thay vì lethal.</li>
+<li><strong>Nước:</strong> LiDAR có thể mất phản hồi hoặc phản xạ gương (thấy &quot;đáy ảo&quot;); độ sâu không biết. Mặc định: coi là chưa biết/chặn; chỉ vượt khi có cảm biến/ngữ nghĩa xác nhận.</li>
+<li><strong>Kính, gương, bề mặt sáng:</strong> LiDAR xuyên qua hoặc phản xạ; có thể thấy &quot;hành lang ảo&quot; phía sau. Dùng sonar/ToF/camera, và bản đồ có &quot;tường kính&quot; nhập tay (keepout).</li>
+<li><strong>Bùn, cát, tuyết:</strong> độ cao đúng nhưng ma sát/lún khác; cần ước lượng từ trượt bánh (bài 4.2) hoặc đo động lực.</li>
+<li><strong>Lề đường và bậc thấp:</strong> bậc 0.12 m là bậc dương/âm tùy hướng nhìn; kiểm tra cả hai chiều.</li>
+</ul>
+<h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
+<pre><code>LiDAR 3D (tia chúc xuống), depth, cliff sensor
+   │
+   ├─► negative_obstacle_detector: tầm đo vs tầm kỳ vọng ─► điểm mép + &#x27;missing&#x27; ─► lớp costmap (ô chặn, ô chưa biết sau mép)
+   ├─► elevation map (bài 5.2): ô chưa biết ─► chi phí bất định
+   └─► giới hạn tốc độ theo d_det ─► Speed Filter/Collision Monitor
+</code></pre>
+<ul>
+<li>Điểm mép/<code>missing</code> phải <strong>giữ</strong> trong costmap một thời gian (không để phép xóa theo tia xóa mất ô &quot;không có gì&quot;).</li>
+<li>Cảm biến cliff vật lý (hoặc kiểm tra trong phần cứng) là lớp <strong>độc lập</strong> cuối cùng cho robot nguy cơ cao.</li>
+</ul>
+<h2 id="6-các-phương-trình-và-giả-định-chính">6. Các phương trình và giả định chính</h2>
+<table>
+<thead>
+<tr>
+<th>Phương trình / giả định</th>
+<th>Ý nghĩa</th>
+<th>Khi nào vi phạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r_kv = h/sin α</code></td>
+<td>Tầm kỳ vọng đất phẳng</td>
+<td>Thân nghiêng, đất dốc, <code>h</code> đổi theo dáng</td>
+</tr>
+<tr>
+<td><code>x_max = h/tan α_min</code></td>
+<td>Tầm nhìn đất</td>
+<td>Tia bị che, cảm biến nghiêng</td>
+</tr>
+<tr>
+<td><code>Δx ≈ (x²+h²)/h·Δα</code></td>
+<td>Hố lọt giữa tia</td>
+<td>Chùm quét không đều, rung</td>
+</tr>
+<tr>
+<td><code>ℓ = D·d/h</code></td>
+<td>Bóng che</td>
+<td>Cảm biến cao hơn</td>
+</tr>
+<tr>
+<td><code>tol &gt; 3σ_nhiễu</code></td>
+<td>Không báo giả</td>
+<td>Nhiễu thay đổi theo bề mặt</td>
+</tr>
+<tr>
+<td>Pose/độ nghiêng đã biết</td>
+<td>So tầm với kỳ vọng</td>
+<td>IMU/TF sai làm báo giả</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cân-nhắc-theo-nền-tảng">7. Cân nhắc theo nền tảng</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Điểm khác biệt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-DD</td>
+<td>Cảm biến thấp ⇒ <code>x_max</code>, <code>Δx</code> kém; rủi ro với khe/bậc nhỏ</td>
+</tr>
+<tr>
+<td>P-SS</td>
+<td>Thân lắc, trượt: tolerance lớn; ranh giới bậc/hố khó phân biệt khi quay</td>
+</tr>
+<tr>
+<td>P-AK</td>
+<td>Tốc độ cao ngoài trời ⇒ <code>d_det</code> cần lớn; bán kính quay hạn chế ⇒ phải quyết sớm</td>
+</tr>
+<tr>
+<td>P-OM</td>
+<td>Con lăn rơi vào khe: khe hẹp quan trọng hơn hố lớn</td>
+</tr>
+<tr>
+<td>P-LG</td>
+<td>Cảm biến đặt chân/độ cao; mép cầu thang là vùng cấm trừ khi nhà sản xuất hỗ trợ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
+<ul>
+<li>Mã nền: <code>reference/lab-05-05/negative_obstacle.py</code> (<code>expected_range</code>, <code>max_detect_range</code>, <code>ground_gap</code>, <code>shadow_length</code>, <code>safe_speed</code>, <code>required_detect_range</code>, <code>detect</code>, <code>dropoff_distance</code>), <code>lab-05-05/sim_scan.py</code>.</li>
+<li>Gợi ý ROS 2: <code>pointcloud_to_laserscan</code>, <code>grid_map</code>, <code>nav2_costmap_2d</code> (<code>voxel_layer</code> với <code>min_obstacle_height</code>), các node cliff của nhà sản xuất — <strong>chưa được tác giả chạy thử</strong>.</li>
+</ul>
+<h2 id="9-chế-độ-lỗi-và-cách-gỡ-lỗi">9. Chế độ lỗi và cách gỡ lỗi</h2>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Nguyên nhân có thể</th>
+<th>Cách kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Không thấy hố ở xa</td>
+<td>Tia thưa tại <code>d</code>; <code>x &gt; x_max</code></td>
+<td>Tính <code>Δx(d)</code>, <code>x_max</code> và so kích thước hố</td>
+</tr>
+<tr>
+<td>Báo giả liên tục trên đất phẳng</td>
+<td><code>tol</code> quá nhỏ; thân nghiêng; <code>h</code> sai</td>
+<td>Ghi histogram <code>r − r_kv</code>; bù pitch/roll</td>
+</tr>
+<tr>
+<td>Báo giả khi robot rung</td>
+<td>Đồng bộ IMU kém</td>
+<td>Dùng tầm ở khung tĩnh; lọc theo thời gian</td>
+</tr>
+<tr>
+<td>Robot dừng ở bóng mờ</td>
+<td>Ô chưa biết sau mép bị chặn quá rộng</td>
+<td>Giới hạn kích thước vùng chặn; chờ quan sát thêm</td>
+</tr>
+<tr>
+<td>Tốc độ vượt <code>v_max(d_det)</code></td>
+<td>Hạn chế tốc độ không nối vào controller</td>
+<td>Kiểm tra Speed Filter/Collision Monitor</td>
+</tr>
+<tr>
+<td>Cỏ cao bị lethal</td>
+<td>Mặt đất lấy theo <code>max</code></td>
+<td>Dùng phân vị thấp; hạ tin cậy</td>
+</tr>
+<tr>
+<td>Phát hiện mép kính/nước sai</td>
+<td>Phản xạ gương</td>
+<td>Cảm biến bổ sung; keepout nhập tay</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-tóm-tắt-và-câu-hỏi-kiểm-tra-kiến-thức">10. Tóm tắt và câu hỏi kiểm tra kiến thức</h2>
+<p>Chướng ngại âm phát hiện bằng <em>tầm bất thường hoặc mất phản hồi</em> so với kỳ vọng đất phẳng; giới hạn là hình học (tia nông, <code>Δx ∝ d²</code>, bóng che). Tầm phát hiện quyết định tốc độ an toàn; không phát hiện được thì phải giảm tốc hoặc cấm vùng.</p>
+<ol>
+<li>Vì sao chướng ngại âm nguy hiểm hơn chướng ngại dương?</li>
+<li>Tính <code>r_kv</code> cho <code>h = 0.5</code>, <code>α = 10°</code>.</li>
+<li>Tính <code>Δx</code> tại <code>x = 8</code> m cho <code>h = 0.6</code>, <code>Δα = 0.25°</code>.</li>
+<li>Hố rộng 0.5 m ở 12 m: nên kỳ vọng gì về khả năng thấy?</li>
+<li>Ba nhãn <code>far</code>, <code>missing</code>, <code>near</code> nghĩa là gì?</li>
+<li>Vì sao <code>d̂</code> không bao giờ nhỏ hơn mép thật?</li>
+<li>Tính độ dài bóng che cho <code>D = 0.3</code>, <code>d = 4</code>, <code>h = 0.5</code>.</li>
+<li>Muốn chạy 1.2 m/s với <code>L = 0.25</code>, <code>a = 0.8</code>, <code>m = 0.5</code>: cần <code>d_det</code> tối thiểu?</li>
+<li>Vì sao cỏ cao không nên bị lethal mặc định?</li>
+</ol>
+<p><strong>Đáp án gợi ý.</strong> (1) Không có tín hiệu và hậu quả không phục hồi. (2) <code>0.5/sin10° ≈ 2.88</code> m. (3) <code>(64 + 0.36)/0.6 · 0.004363 ≈ 0.47</code> m. (4) Hẹp hơn <code>Δx ≈ 1.05</code> m ở 12 m: có thể lọt giữa tia. (5) Xa hơn kỳ vọng; không phản hồi; gần hơn kỳ vọng. (6) Chỉ tia rơi trong hố mới bất thường. (7) <code>0.3·4/0.5 = 2.4</code> m. (8) <code>1.2·0.25 + 1.44/1.6 + 0.5 = 0.3 + 0.9 + 0.5 = 1.7</code> m. (9) Đi được nhưng cho điểm cao; lethal gây chặn đường vô lý, nên giảm tin cậy/tốc độ.</p>
+<h2 id="11-đọc-thêm">11. Đọc thêm</h2>
+<ul>
+<li>Tài liệu về phát hiện đường biên đường/lề (road curb) bằng LiDAR; các bài báo về negative obstacle detection cho xe địa hình.</li>
+<li>Hướng dẫn cảm biến cliff của nhà sản xuất robot dùng.</li>
+<li>Bài <a href="5.4-noi-dia-hinh-voi-nav2.html">5.4</a> (đưa ô chặn/chưa biết vào Nav2).</li>
+</ul>
+
+</body>
+</html>
