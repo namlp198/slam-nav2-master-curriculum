@@ -309,6 +309,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li><strong>Mã lỗi</strong> của action: <code>NavigateToPose</code> trả mã lỗi/lý do (xem <code>ros2 interface show</code>), cho biết nhánh nào làm thất bại.</li>
 <li><strong>Chạy cây thử:</strong> viết một XML tối giản với một nhánh duy nhất (chỉ <code>ComputePathToPose</code> rồi <code>FollowPath</code>) để cô lập vấn đề; thêm lại phục hồi từng bước.</li>
 </ul>
+<p><img src="../../assets/m03-03-controllers-rpp-mppi.svg" alt="Vòng lặp điều khiển cục bộ và phối hợp Behavior Tree" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> NavigateToPose goal ──► bt_navigator ──► nạp XML cây (default_nav_to_pose_bt_xml / mỗi goal có thể chỉ định behavior_tree)
                               │ tick @ bt_loop_duration
@@ -399,6 +400,13 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H &amp; Mode S:</strong> Tự viết ít nhất 1 nút điều kiện BT tùy chỉnh (VD <code>IsLocalizationHealthy</code> / <code>IsGnssOk</code>) và kiểm chứng hành vi phục hồi trên kịch bản đường bị chặn trong Gazebo Harmonic và trên robot thật.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Cấm hành vi <code>Spin</code> phục hồi trên <code>P-AK</code> và giới hạn ngân sách thử lại của BT (<strong>T1</strong>, <strong>Dự án P06</strong>).</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit:</p>
 <ul>
@@ -491,6 +499,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Faconti, Colledanchise — tài liệu và mã BehaviorTree.CPP; Groot/Groot2.</li>
 <li>Macenski et al. — <em>The Marathon 2: A Navigation System</em> (mục BT).</li>
 <li>Tài liệu Nav2: Behavior Trees, &quot;Navigation Plugins&quot;, &quot;Writing a New Behavior Tree Plugin&quot;, &quot;Nav2 Specific Nodes&quot;.</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a>.</li>
 </ul>
 
 </body>

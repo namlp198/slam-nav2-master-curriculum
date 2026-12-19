@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" font-family="'Segoe UI', system-ui, Arial, sans-serif" role="img">
+<title>Đồng bộ thời gian PTP (ptp4l + phc2sys) và lỗi nhảy ngược đồng hồ trên TF2</title>
+<rect width="860" height="330" fill="#fff"/>
+<text x="430.0" y="24.0" font-size="14.5" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Đồng bộ đồng hồ toàn hệ thống: Tại sao tuyệt đối cấm nhảy lùi đồng hồ khi ROS 2 đang chạy?</tspan></text>
+<text x="220.0" y="52.0" font-size="12.5" fill="#257de0" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>A. Kiến trúc Đồng bộ Phần cứng (PTP + chrony)</tspan></text>
+<rect x="25.0" y="62.0" width="395.0" height="248.0" rx="6" fill="#fafafa" stroke="#b5b5b5" stroke-width="1"/>
+<rect x="42.5" y="84.0" width="155.0" height="48.0" rx="6" fill="#ccf1ea" stroke="#00b894" stroke-width="1.4"/>
+<text x="120.0" y="104.3" font-size="11.5" fill="#191919" text-anchor="middle"><tspan>GNSS / NTP</tspan></text>
+<text x="120.0" y="119.8" font-size="11.5" fill="#191919" text-anchor="middle"><tspan>PPS + NMEA</tspan></text>
+<rect x="237.5" y="84.0" width="155.0" height="48.0" rx="6" fill="#cce3fd" stroke="#257de0" stroke-width="1.4"/>
+<text x="315.0" y="104.3" font-size="11.5" fill="#191919" text-anchor="middle"><tspan>Đồng hồ hệ thống</tspan></text>
+<text x="315.0" y="119.8" font-size="11.5" fill="#191919" text-anchor="middle"><tspan>Linux CLOCK_REALTIME</tspan></text>
+<path d="M198.0 108.0 L228.0 108.0" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 108.0 L228.0 111.6 L228.0 104.4 Z" fill="#191919" stroke="#191919" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217.0" y="98.0" font-size="10" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>chrony</tspan></text>
+<rect x="237.5" y="166.0" width="155.0" height="48.0" rx="6" fill="#e8e3ff" stroke="#6c5ce7" stroke-width="1.4"/>
+<text x="315.0" y="186.3" font-size="11.5" fill="#191919" text-anchor="middle"><tspan>NIC Hardware Clock</tspan></text>
+<text x="315.0" y="201.8" font-size="11.5" fill="#191919" text-anchor="middle"><tspan>PHC (/dev/ptp0)</tspan></text>
+<path d="M315.0 132.0 L315.0 157.0" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M315.0 165.0 L311.4 157.0 L318.6 157.0 Z" fill="#191919" stroke="#191919" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="365.0" y="152.0" font-size="10.5" fill="#6c5ce7" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>phc2sys</tspan></text>
+<rect x="42.5" y="166.0" width="155.0" height="48.0" rx="6" fill="#fde0d1" stroke="#f47230" stroke-width="1.4"/>
+<text x="120.0" y="186.3" font-size="11.5" fill="#191919" text-anchor="middle"><tspan>LiDAR 3D / Camera</tspan></text>
+<text x="120.0" y="201.8" font-size="11.5" fill="#191919" text-anchor="middle"><tspan>Ethernet (PTP Slave)</tspan></text>
+<path d="M236.0 190.0 L206.0 190.0" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M198.0 190.0 L206.0 186.4 L206.0 193.6 Z" fill="#191919" stroke="#191919" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217.0" y="180.0" font-size="10.5" fill="#f47230" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>ptp4l</tspan></text>
+<rect x="42.0" y="242.0" width="360.0" height="54.0" rx="5" fill="#fff" stroke="#00b894" stroke-width="1.2"/>
+<text x="222.0" y="261.0" font-size="11.5" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Độ lệch LiDAR ↔ Host: &lt; 50 µs (thay vì 10–30 ms)</tspan></text>
+<text x="222.0" y="281.0" font-size="10.5" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>chrony chỉ SLEW (bẻ tốc độ ±500 ppm), cấm STEP sau boot</tspan></text>
+<clipPath id="c1"><rect x="485" y="72" width="345" height="200"/></clipPath>
+<path d="M485.0 72.0 L485.0 272.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="485.0" y="288.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>0</tspan></text>
+<path d="M554.0 72.0 L554.0 272.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="554.0" y="288.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>2</tspan></text>
+<path d="M623.0 72.0 L623.0 272.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="623.0" y="288.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>4</tspan></text>
+<path d="M692.0 72.0 L692.0 272.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="692.0" y="288.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>6</tspan></text>
+<path d="M761.0 72.0 L761.0 272.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="761.0" y="288.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>8</tspan></text>
+<path d="M830.0 72.0 L830.0 272.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="830.0" y="288.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>10</tspan></text>
+<path d="M485.0 257.7 L830.0 257.7" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="479.0" y="261.7" font-size="11" fill="#666666" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>10</tspan></text>
+<path d="M485.0 200.6 L830.0 200.6" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="479.0" y="204.6" font-size="11" fill="#666666" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>12</tspan></text>
+<path d="M485.0 143.4 L830.0 143.4" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="479.0" y="147.4" font-size="11" fill="#666666" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>14</tspan></text>
+<path d="M485.0 86.3 L830.0 86.3" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="479.0" y="90.3" font-size="11" fill="#666666" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>16</tspan></text>
+<path d="M485.0 72.0 L485.0 272.0 L830.0 272.0" fill="none" stroke="#b5b5b5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="657.5" y="62.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>B. Thảm họa khi NTP nhảy lùi đồng hồ −2.0 s lúc đang chạy</tspan></text>
+<text x="657.5" y="306.0" font-size="12" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Thời gian thực vật lý (s)</tspan></text>
+<text x="447.0" y="172.0" font-size="12" fill="#666666" text-anchor="middle" transform="rotate(-90 447.0 172.0)" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Nhãn thời gian ROS (s)</tspan></text>
+<path d="M485.0 257.7 L830.0 86.3" fill="none" stroke="#00b894" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" clip-path="url(#c1)"/>
+<path d="M485.0 257.7 L657.5 172.0" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#c1)"/>
+<path d="M657.5 172.0 L657.5 229.1" fill="none" stroke="#ec4647" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3" clip-path="url(#c1)"/>
+<path d="M657.5 229.1 L830.0 143.4" fill="none" stroke="#ec4647" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#c1)"/>
+<circle cx="657.5" cy="229.1" r="4.5" fill="#ec4647" stroke="#fff" stroke-width="1.5"/>
+<text x="665.5" y="243.1" font-size="11" fill="#ec4647" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>STEP −2.0 s!</tspan></text>
+<text x="665.5" y="257.1" font-size="10" fill="#ec4647" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>TF2 ExtrapolationException</tspan></text>
+<text x="665.5" y="270.1" font-size="10" fill="#666666" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Watchdog tưởng treo → Phanh gấp!</tspan></text>
+<path d="M495.0 88.0 L513.0 88.0" fill="none" stroke="#00b894" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="520.0" y="92.0" font-size="12" fill="#191919" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Slew mượt (an toàn cho TF2 &amp; timer)</tspan></text>
+<path d="M495.0 104.0 L513.0 104.0" fill="none" stroke="#ec4647" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="520.0" y="108.0" font-size="12" fill="#191919" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Step nhảy lùi (vỡ TF2 &amp; LIO deskew)</tspan></text>
+</svg>

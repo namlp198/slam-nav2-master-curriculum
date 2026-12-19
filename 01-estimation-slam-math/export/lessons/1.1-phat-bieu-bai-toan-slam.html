@@ -238,6 +238,7 @@ Hướng không quan sát được (gauge):       3   (tịnh tiến x, y và qu
 </tbody>
 </table>
 <p>Ví dụ: <em>SLAM Toolbox</em> (2D): front end correlative scan matching, back end pose graph (Ceres), loop closure bằng scan matching quét rộng. <em>FAST-LIO2</em>: front end là IEKF (LiDAR + IMU), bản đồ ikd-tree, chưa có loop closure; thêm loop closure bằng module ngoài (M02). <em>Cartographer</em>: submap, scan matching, pose graph tối ưu bằng nhánh cận.</p>
+<p><img src="../../assets/m01-01-bayes-eskf-manifold.svg" alt="Ước lượng trên đa tạp SO(3) và vòng lặp ESKF" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
 <pre><code> cảm biến (LiDAR, IMU, camera, bánh) ──► front end (odometry / scan matching / theo dõi đặc trưng)
                                            │  ràng buộc tương đối, tư thế tăng dần (u_k, z_k)
@@ -321,6 +322,13 @@ Hướng không quan sát được (gauge):       3   (tịnh tiến x, y và qu
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H &amp; Mode S:</strong> Khái niệm Online/Full SLAM, gauge freedom và tính quan sát được áp dụng giống hệt nhau; học viên <code>Mode S</code> kiểm chứng trực tiếp bằng dữ liệu tổng hợp &amp; bag thực địa ở M01–M02.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Xác định các bậc tự do không quan sát được giúp thiết kế kiểm định nhất quán (<strong>T3</strong>) và cột mốc <strong>CM1 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Đọc lướt (không cần hiểu hết) và ghi lại: repo, nhánh, commit, đường gọi chính (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -390,6 +398,7 @@ Hướng không quan sát được (gauge):       3   (tịnh tiến x, y và qu
 <li>Cadena et al. — <em>Past, Present, and Future of SLAM</em> (IEEE T-RO, 2016).</li>
 <li>Durrant-Whyte &amp; Bailey — <em>Simultaneous Localisation and Mapping</em> (Parts I &amp; II).</li>
 <li>Barfoot — <em>State Estimation for Robotics</em>, chương 8–9.</li>
+<li><a href="../../../../cheatsheets/truc-quan/09-uoc-luong-trang-thai-truc-quan.md">09-uoc-luong-trang-thai-truc-quan.md</a> (trực quan hóa vòng lặp Bayes, lọc vs. làm mượt trên robot thực tế).</li>
 </ul>
 
 </body>

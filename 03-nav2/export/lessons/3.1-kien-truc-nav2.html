@@ -327,6 +327,7 @@ ros2<span class="w"> </span>action<span class="w"> </span>send_goal<span class="
 <li>Mặc định của QoS, của <code>transform_tolerance</code>, của chế độ lifecycle.</li>
 </ul>
 <p><strong>Quy trình đề xuất:</strong> (1) ghim phiên bản Nav2 + ROS 2 (apt policy hoặc commit); (2) bắt đầu từ file <code>nav2_params.yaml</code> <strong>của đúng bản đó</strong>; (3) ghi mỗi giá trị bạn đổi và lý do (sản phẩm bàn giao M03); (4) khi nâng cấp, so sánh khác biệt mặc định, không sao chép cấu hình cũ.</p>
+<p><img src="../../assets/m03-01-costmap-inflation-doorway.svg" alt="Costmap Inflation 0-254 và Kiến trúc Nav2 qua cửa hẹp" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code>                         ┌──────────────── lifecycle_manager_localization ───────────────┐
  /map (transient_local) ◄─┤ map_server            amcl  (hoặc SLAM / nguồn định vị khác)  │
@@ -429,6 +430,13 @@ ros2<span class="w"> </span>param<span class="w"> </span>get<span class="w"> </s
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>ROS 2 Jazzy (<code>TwistStamped</code>):</strong> Bật <code>enable_stamped_cmd_vel: true</code> đồng bộ trên <code>controller_server</code>, <code>velocity_smoother</code>, <code>collision_monitor</code> và <code>motion_command_adapter</code> để mọi lệnh vận tốc đều mang nhãn thời gian phục vụ watchdog.</li>
+<li><strong>Mode H &amp; Mode S:</strong> Chạy đầy đủ ngăn xếp Nav2 Lifecycle trên bản sao Gazebo Harmonic (<code>Mode S</code>) hoặc robot thật (<code>Mode H</code>), đo tải CPU &amp; chu kỳ lặp của các server (<strong>T2</strong>, <strong>CM3</strong>).</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, <strong>commit</strong> vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -520,6 +528,7 @@ ros2<span class="w"> </span>param<span class="w"> </span>get<span class="w"> </s
 <li>Tài liệu Nav2: Concepts, Getting Started, Configuration Guide, Tuning Guide, Migration Guides (ros-navigation.github.io).</li>
 <li>Tài liệu ROS 2: Managed nodes (lifecycle), QoS, <code>tf2</code>.</li>
 <li>REP-105 (Coordinate Frames for Mobile Platforms), REP-103 (đơn vị và quy ước).</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a> (trực quan hóa toàn cảnh bản đồ, Costmap và Nav2).</li>
 </ul>
 
 </body>

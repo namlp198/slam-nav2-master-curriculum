@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 325" width="860" height="325" font-family="'Segoe UI', system-ui, Arial, sans-serif" role="img">
+<title>Kiến trúc Bảo vệ An toàn 5 tầng (Defense-in-Depth) và Motion Command Adapter</title>
+<rect width="860" height="325" fill="#fff"/>
+<text x="430.0" y="24.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>An toàn Đa tầng (Mạch T1): Phần mềm Nav2 là lớp mềm — E-Stop cơ khí (Tầng 0) mới là lớp cuối!</tspan></text>
+<rect x="35.0" y="52.0" width="790.0" height="46.0" rx="7" fill="#cce3fd" stroke="#257de0" stroke-width="1.6"/>
+<text x="52.0" y="71.0" font-size="11.5" fill="#257de0" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Tầng 4 — Lập kế hoạch chủ động</tspan></text>
+<text x="52.0" y="89.0" font-size="10.5" fill="#191919" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Costmap Inflation, KeepoutFilter, Địa hình 2.5D, Ngân sách Trôi GNSS</tspan></text>
+<rect x="35.0" y="106.0" width="790.0" height="46.0" rx="7" fill="#ccf1ea" stroke="#00b894" stroke-width="1.6"/>
+<text x="52.0" y="125.0" font-size="11.5" fill="#00b894" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Tầng 3 — Phản xạ nhận thức trực tiếp</tspan></text>
+<text x="52.0" y="143.0" font-size="10.5" fill="#191919" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Nav2 CollisionMonitor đọc thẳng điểm LiDAR thô (Vùng Slowdown → Stop)</tspan></text>
+<rect x="35.0" y="160.0" width="790.0" height="46.0" rx="7" fill="#e8e3ff" stroke="#6c5ce7" stroke-width="1.6"/>
+<text x="52.0" y="179.0" font-size="11.5" fill="#6c5ce7" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Tầng 2 — Motion Command Adapter</tspan></text>
+<text x="52.0" y="197.0" font-size="10.5" fill="#191919" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Watchdog 150 ms (TwistStamped), kẹp giới hạn động học, ưu tiên tay cầm</tspan></text>
+<rect x="35.0" y="214.0" width="790.0" height="46.0" rx="7" fill="#fde0d1" stroke="#f47230" stroke-width="1.6"/>
+<text x="52.0" y="233.0" font-size="11.5" fill="#f47230" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Tầng 1 — Vi điều khiển / Driver hãng</tspan></text>
+<text x="52.0" y="251.0" font-size="10.5" fill="#191919" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Watchdog phần cứng ECU/CAN, bảo vệ quá dòng, chống lật góc nghiêng</tspan></text>
+<rect x="35.0" y="268.0" width="790.0" height="46.0" rx="7" fill="#fde8e8" stroke="#ec4647" stroke-width="1.6"/>
+<text x="52.0" y="287.0" font-size="11.5" fill="#ec4647" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Tầng 0 — ĐỘC LẬP PHẦN CỨNG (STO)</tspan></text>
+<text x="52.0" y="305.0" font-size="10.5" fill="#191919" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Nút E-Stop cơ khí / Laser an toàn cắt nguồn động lực KHÔNG QUA LINUX/ROS!</tspan></text>
+</svg>

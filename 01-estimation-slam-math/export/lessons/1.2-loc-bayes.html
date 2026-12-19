@@ -279,6 +279,7 @@ y_i = g(χ_i),    μ_y ≈ Σ W_i^m y_i,    P_y ≈ Σ W_i^c (y_i − μ_y)(y_i 
 </tr>
 </tbody>
 </table>
+<p><img src="../../assets/m01-01-bayes-eskf-manifold.svg" alt="Vòng lặp ESKF trên đa tạp SO(3)" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> /imu/data (200 Hz) ─► dự đoán (ESKF danh định + sai số) ─┐
  /odom      (50 Hz) ─► cập nhật tốc độ (gating)           ├─► P, x̂ ─► /odometry/filtered + TF odom→base_link
@@ -361,6 +362,14 @@ y_i = g(χ_i),    μ_y ≈ Σ W_i^m y_i,    P_y ≈ Σ W_i^c (y_i − μ_y)(y_i 
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Đối chiếu nhiễu cảm biến <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Q</mi><mo>&#x0002C;</mo><mi>R</mi></mrow></math></span> đo trên robot thật (IMU + encoder) khi chạy ESKF/AMCL.</li>
+<li><strong>Mode S:</strong> Cài đặt và kiểm chứng ESKF + MCL + gating <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x003C7;</mi><mn>2</mn></msup></mrow></math></span> bằng unit test <code>gtest</code>/Python trên dữ liệu tổng hợp có Ground Truth tuyệt đối.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Cổng lọc Mahalanobis <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x003C7;</mi><mn>2</mn></msup></mrow></math></span> ngăn ngoại lai kéo lệch vị trí (<strong>T1</strong>) và hoàn thiện lõi <strong>Dự án P03 / CM1 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -436,6 +445,7 @@ y_i = g(χ_i),    μ_y ≈ Σ W_i^m y_i,    P_y ≈ Σ W_i^c (y_i − μ_y)(y_i 
 <li>Solà — <em>Quaternion kinematics for the error-state Kalman filter</em> (arXiv 1711.02508).</li>
 <li>Xu, Zhang — <em>FAST-LIO2</em>; He et al. — <em>Kalman Filters on Differentiable Manifolds</em> (IKFoM).</li>
 <li>Simon — <em>Optimal State Estimation</em>; Bar-Shalom et al. (dạng Joseph, NEES/NIS).</li>
+<li><a href="../../../../cheatsheets/truc-quan/09-uoc-luong-trang-thai-truc-quan.md">09-uoc-luong-trang-thai-truc-quan.md</a> (so sánh trực quan EKF, ESKF, UKF và Particle Filter qua ví dụ số).</li>
 </ul>
 
 </body>

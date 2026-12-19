@@ -250,6 +250,7 @@ x₂ᵀ F x₁ = 0 (pixel), F = K⁻ᵀ E K⁻¹       (ma trận cơ bản)
 <li><strong>Điều kiện ánh sáng:</strong> ban đêm, ngược sáng, đường hầm, ánh sáng nhấp nháy (đèn LED 50/60 Hz) phá giả định độ sáng không đổi; cần phơi sáng tự động ổn định hoặc có đèn trợ sáng; ống kính bẩn/mưa.</li>
 <li><strong>Chuyển động:</strong> blur khi phơi sáng dài, rolling shutter, rung.</li>
 </ul>
+<p><img src="../../assets/m02-02-fastlio-vs-liosam.svg" alt="So sánh kiến trúc lọc và làm mượt trong hệ thống SLAM đa cảm biến" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> camera driver (v4l2/usb_cam/realsense2_camera/ ...) ─► /image_raw, /camera_info (K, D, model, frame_id=optical)
         │                                        │
@@ -354,6 +355,14 @@ x₂ᵀ F x₁ = 0 (pixel), F = K⁻ᵀ E K⁻¹       (ma trận cơ bản)
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Hiệu chuẩn nội/ngoại tham số camera–IMU (Kalibr) và kiểm thử VIO trong điều kiện thay đổi ánh sáng thực tế.</li>
+<li><strong>Mode S:</strong> Chạy và đánh giá ORB-SLAM3 / VINS-Fusion trên tập dữ liệu EuRoC / TUM-VI có sẵn Ground Truth MoCap.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Bổ sung đánh giá định lượng <code>evo</code> (<strong>T3</strong>) và nhận diện chế độ mất dấu thị giác khi tối/chói (<strong>T1</strong>).</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -446,6 +455,7 @@ x₂ᵀ F x₁ = 0 (pixel), F = K⁻ᵀ E K⁻¹       (ma trận cơ bản)
 <li>Qin et al. — <em>VINS-Mono</em>; Mourikis &amp; Roumeliotis — <em>MSCKF</em>; Furgale et al. — <em>Kalibr</em>.</li>
 <li>Kannala &amp; Brandt — <em>A Generic Camera Model and Calibration Method</em>.</li>
 <li>Cadena et al. — <em>Past, Present, and Future of SLAM</em> (bối cảnh).</li>
+<li><a href="../../../../cheatsheets/truc-quan/17-xu-ly-anh-truc-quan.md">17-xu-ly-anh-truc-quan.md</a> (trực quan hóa đặc trưng ảnh, hình học epipolar và hiệu chuẩn camera).</li>
 </ul>
 
 </body>

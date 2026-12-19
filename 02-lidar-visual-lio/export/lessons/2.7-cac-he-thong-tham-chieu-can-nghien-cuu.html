@@ -382,6 +382,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li><strong>Chạy với dữ liệu hỏng có chủ ý</strong> (mất IMU, đổi extrinsic, giảm tần số) để biết nó báo lỗi hay trôi âm thầm.</li>
 <li><strong>Ghi lại điều README không nói</strong> (ví dụ cần ring, cần thứ tự trục).</li>
 </ol>
+<p><img src="../../assets/m02-02-fastlio-vs-liosam.svg" alt="So sánh các hệ thống tham chiếu FAST-LIO2 và LIO-SAM" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <p>Mẫu tích hợp một hệ SLAM/LIO vào robot (dùng cho mọi hệ ở trên):</p>
 <pre><code> Cảm biến ─► driver ─► tiền xử lý chung (lọc, tự lọc, ...) ─┬─► SLAM Toolbox ──► /map, map→odom ─► Nav2 (M03)
@@ -498,6 +499,13 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H &amp; Mode S:</strong> Mọi phân tích mã nguồn hệ thống tham chiếu (<code>slam_toolbox</code>, <code>KISS-ICP</code>, <code>FAST-LIO2</code>, <code>LIO-SAM</code>) bắt buộc ghi rõ URL repo, nhánh <code>branch</code>, mã <code>commit hash</code> và các hàm đã lần theo theo mẫu <code>source-analysis-template.md</code>.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Tạo nền tảng kỹ thuật cho các bản <strong>ADR</strong> chọn kiến trúc ở M07 và hoàn thiện <strong>CM2 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Với mỗi hệ thống bạn nghiên cứu, ghi vào ghi chú (<code>02-lidar-visual-lio/notes/</code>, mẫu <code>templates/source-analysis-template.md</code>): URL repository, nhánh, <strong>commit đầy đủ</strong>, ngày đọc, và đường gọi đã lần theo. Gợi ý đường lần theo:</p>
 <ul>
@@ -591,6 +599,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>He et al. — <em>Point-LIO</em>; Chen et al. — <em>DLIO</em>; Koide et al. — <em>GLIM</em>; Zheng et al. — <em>FAST-LIVO2</em>.</li>
 <li>README, issue tracker và danh sách release của từng repository (đọc <strong>trước</strong> khi chọn).</li>
 <li>Open Source Initiative — tổng quan giấy phép (GPL, LGPL, BSD, MIT, Apache-2.0) và hướng dẫn tuân thủ.</li>
+<li><a href="../../../../cheatsheets/truc-quan/09-uoc-luong-trang-thai-truc-quan.md">09-uoc-luong-trang-thai-truc-quan.md</a> &amp; <a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a>.</li>
 </ul>
 
 </body>

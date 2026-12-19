@@ -212,6 +212,7 @@ hướng cuối sau góc quay thứ 4:          364° (sai 4° so với 360°)
 <p>Không thêm nút ở mỗi scan: chọn <strong>keyframe</strong> khi robot đi quá <code>Δd</code> (ví dụ 0.5 m) hoặc quay quá <code>Δθ</code> (ví dụ 0.2 rad) hoặc sau <code>Δt</code>. Giữ số nút trên mét quỹ đạo vừa phải; ở nơi robot đứng yên không thêm nút (tránh đồ thị đặc suy biến). Với đồ thị lớn: bỏ cạnh dư (độ đo thông tin), hợp nút (node reduction), hoặc chia submap (Cartographer). Các cạnh loop closure cũng nên <strong>thưa</strong>: một vài cạnh tốt tốt hơn nhiều cạnh yếu cùng chỗ (các cạnh này tương quan, <code>Ω</code> bị đếm đôi: bỏ qua thì quá tự tin).</p>
 <h3 id="46-từ-pose-graph-đến-bản-đồ">4.6 Từ pose graph đến bản đồ</h3>
 <p>Pose graph chỉ chứa <strong>tư thế</strong>; bản đồ dựng lại bằng cách <strong>chiếu lại</strong> các scan theo tư thế đã tối ưu (re-rendering): <code>map = ⋃ X_i* ⊕ scan_i</code>, hoặc cập nhật occupancy grid (bài 1.8). Vì thế: (a) sau mỗi tối ưu, bản đồ lưới có thể phải dựng lại; (b) <code>map → odom</code> thay đổi (bài 0.5); (c) tư thế cũ đã dùng cho điều hướng có thể &quot;nhảy&quot;, nên Nav2 phải chịu được <code>map → odom</code> không liên tục (dùng <code>odom</code> cho điều khiển, bài 0.5).</p>
+<p><img src="../../assets/m01-02-factor-graph-sparsity.svg" alt="Pose Graph SLAM, cấu trúc Hessian thưa và đóng vòng bền vững" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
 <pre><code> scan_k ─► scan matching vs scan_{k−1} ─► cạnh odometry (Z_{k−1,k}, Ω)  ─┐
  keyframe? ─► nút X_k                                                    │
@@ -296,6 +297,13 @@ hướng cuối sau góc quay thứ 4:          364° (sai 4° so với 360°)
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H &amp; Mode S:</strong> Tiêm 3–5 ràng buộc đóng vòng giả (false-positive loop closures) vào đồ thị 2D/3D để kiểm chứng hàm mất mát bền vững giữ bản đồ không bị xé rách.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Hoàn tất đồ thị tư thế bền vững cho <strong>Dự án P03 / CM1 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -372,6 +380,7 @@ hướng cuối sau góc quay thứ 4:          364° (sai 4° so với 360°)
 <li>Sünderhauf &amp; Protzel — <em>Switchable Constraints for Robust Pose Graph SLAM</em>; Agarwal et al. — <em>Robust Map Optimization using Dynamic Covariance Scaling</em>.</li>
 <li>Mangelson et al. — <em>Pairwise Consistent Measurement Set Maximization for Robust Multi-robot Map Merging</em>.</li>
 <li>Hess et al. — <em>Real-Time Loop Closure in 2D LIDAR SLAM</em> (Cartographer); Macenski &amp; Jambrecic — <em>SLAM Toolbox</em>.</li>
+<li><a href="../../../../cheatsheets/truc-quan/09-uoc-luong-trang-thai-truc-quan.md">09-uoc-luong-trang-thai-truc-quan.md</a> (trực quan hóa sức mạnh sửa lại quá khứ của Factor Graph SLAM).</li>
 </ul>
 
 </body>

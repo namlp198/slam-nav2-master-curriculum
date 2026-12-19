@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" font-family="'Segoe UI', system-ui, Arial, sans-serif" role="img">
+<title>Chính sách GNSS G0–G3: Ngân sách trôi và Độ trễ nâng cấp (Hysteresis)</title>
+<rect width="860" height="320" fill="#fff"/>
+<text x="430.0" y="24.0" font-size="13.8" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Chính sách Chất lượng GNSS: Phản ứng xấu đi ngay lập tức, Tốt lên giữ trễ &amp; Dừng đúng Ngân sách Trôi</tspan></text>
+<clipPath id="c1"><rect x="65" y="65" width="365" height="195"/></clipPath>
+<path d="M65.0 65.0 L65.0 260.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="65.0" y="276.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>0</tspan></text>
+<path d="M146.1 65.0 L146.1 260.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="146.1" y="276.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>10</tspan></text>
+<path d="M227.2 65.0 L227.2 260.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="227.2" y="276.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>20</tspan></text>
+<path d="M284.0 65.0 L284.0 260.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="284.0" y="276.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>27</tspan></text>
+<path d="M308.3 65.0 L308.3 260.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="308.3" y="276.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>30</tspan></text>
+<path d="M389.4 65.0 L389.4 260.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="389.4" y="276.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>40</tspan></text>
+<path d="M65.0 260.0 L430.0 260.0" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="59.0" y="264.0" font-size="11" fill="#666666" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>0</tspan></text>
+<path d="M65.0 204.3 L430.0 204.3" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="59.0" y="208.3" font-size="11" fill="#666666" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>0.2</tspan></text>
+<path d="M65.0 148.6 L430.0 148.6" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="59.0" y="152.6" font-size="11" fill="#666666" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>0.4</tspan></text>
+<path d="M65.0 120.7 L430.0 120.7" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="59.0" y="124.7" font-size="11" fill="#666666" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>0.5</tspan></text>
+<path d="M65.0 92.9 L430.0 92.9" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="59.0" y="96.9" font-size="11" fill="#666666" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>0.6</tspan></text>
+<path d="M65.0 65.0 L65.0 260.0 L430.0 260.0" fill="none" stroke="#b5b5b5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="247.5" y="55.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>A. Sai số ngang e(d) khi chạy mù không GNSS (τ = 0.5 m, p = 1%, γ = 1.5)</tspan></text>
+<text x="247.5" y="294.0" font-size="12" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Quãng đường đi mù d (m)</tspan></text>
+<text x="27.0" y="162.5" font-size="12" fill="#666666" text-anchor="middle" transform="rotate(-90 27.0 162.5)" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Sai số ngang ước lượng (m)</tspan></text>
+<rect x="65.0" y="65.0" width="365.0" height="55.7" rx="0" fill="#fde8e8" stroke="none" stroke-width="1.2"/>
+<path d="M65.0 120.7 L430.0 120.7" fill="none" stroke="#ec4647" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="73.0" y="113.7" font-size="9.8" fill="#ec4647" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Biên hành lang τ = 0.50 m (RA NGOÀI LÀ NGUY HIỂM!)</tspan></text>
+<path d="M65.0 246.1 L389.4 78.9" fill="none" stroke="#ec4647" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#c1)"/>
+<path d="M65.0 246.1 L430.0 120.7" fill="none" stroke="#257de0" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3" clip-path="url(#c1)"/>
+<path d="M284.0 65.0 L284.0 260.0" fill="none" stroke="#00b894" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<circle cx="284.0" cy="133.2" r="5" fill="#00b894" stroke="#fff" stroke-width="1.5"/>
+<text x="278.0" y="195.0" font-size="10" fill="#00b894" text-anchor="end" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Dừng ở 0.9·D
+(27 m)</tspan></text>
+<path d="M73.0 220.0 L91.0 220.0" fill="none" stroke="#ec4647" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="98.0" y="224.0" font-size="12" fill="#191919" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Biên bảo thủ (γ = 1.5): chạm τ ở D = 30 m</tspan></text>
+<path d="M73.0 235.0 L91.0 235.0" fill="none" stroke="#257de0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="98.0" y="239.0" font-size="12" fill="#191919" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Trôi danh nghĩa (p = 1%)</tspan></text>
+<rect x="465.0" y="65.0" width="370.0" height="195.0" rx="8" fill="#fafafa" stroke="#b5b5b5" stroke-width="1"/>
+<text x="650.0" y="85.0" font-size="11.5" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>B. Máy trạng thái có độ trễ (Hysteresis)</tspan></text>
+<rect x="486.0" y="133.0" width="68.0" height="48.0" rx="6" fill="#ccf1ea" stroke="#00b894" stroke-width="1.4"/>
+<text x="520.0" y="153.4" font-size="10.5" fill="#191919" text-anchor="middle"><tspan>G0</tspan></text>
+<text x="520.0" y="167.9" font-size="10.5" fill="#191919" text-anchor="middle"><tspan>Tốt</tspan></text>
+<rect x="576.0" y="133.0" width="68.0" height="48.0" rx="6" fill="#cce3fd" stroke="#257de0" stroke-width="1.4"/>
+<text x="610.0" y="153.4" font-size="10.5" fill="#191919" text-anchor="middle"><tspan>G1</tspan></text>
+<text x="610.0" y="167.9" font-size="10.5" fill="#191919" text-anchor="middle"><tspan>Float</tspan></text>
+<rect x="666.0" y="133.0" width="68.0" height="48.0" rx="6" fill="#fde0d1" stroke="#f47230" stroke-width="1.4"/>
+<text x="700.0" y="153.4" font-size="10.5" fill="#191919" text-anchor="middle"><tspan>G2</tspan></text>
+<text x="700.0" y="167.9" font-size="10.5" fill="#191919" text-anchor="middle"><tspan>Kém</tspan></text>
+<rect x="751.0" y="133.0" width="68.0" height="48.0" rx="6" fill="#fde8e8" stroke="#ec4647" stroke-width="1.4"/>
+<text x="785.0" y="153.4" font-size="10.5" fill="#191919" text-anchor="middle"><tspan>G3</tspan></text>
+<text x="785.0" y="167.9" font-size="10.5" fill="#191919" text-anchor="middle"><tspan>Mất</tspan></text>
+<path d="M555.0 145.0 L569.0 145.0" fill="none" stroke="#ec4647" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M575.0 145.0 L569.0 147.7 L569.0 142.3 Z" fill="#ec4647" stroke="#ec4647" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M645.0 145.0 L659.0 145.0" fill="none" stroke="#ec4647" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M665.0 145.0 L659.0 147.7 L659.0 142.3 Z" fill="#ec4647" stroke="#ec4647" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M735.0 145.0 L744.0 145.0" fill="none" stroke="#ec4647" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M750.0 145.0 L744.0 147.7 L744.0 142.3 Z" fill="#ec4647" stroke="#ec4647" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="650.0" y="125.0" font-size="10.5" fill="#ec4647" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Xấu đi → Chuyển NGAY LẬP TỨC (0 s)</tspan></text>
+<path d="M575.0 169.0 L561.0 169.0" fill="none" stroke="#00b894" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M555.0 169.0 L561.0 166.3 L561.0 171.7 Z" fill="#00b894" stroke="#00b894" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M665.0 169.0 L651.0 169.0" fill="none" stroke="#00b894" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M645.0 169.0 L651.0 166.3 L651.0 171.7 Z" fill="#00b894" stroke="#00b894" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M750.0 169.0 L741.0 169.0" fill="none" stroke="#00b894" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M735.0 169.0 L741.0 166.3 L741.0 171.7 Z" fill="#00b894" stroke="#00b894" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="650.0" y="201.0" font-size="10.5" fill="#00b894" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Tốt lên → Giữ ổn định hold_up ≥ 5 s</tspan></text>
+<text x="650.0" y="244.0" font-size="10" fill="#666666" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Tránh chập chờn khi Fixed chớp tắt dưới tán cây!</tspan></text>
+</svg>

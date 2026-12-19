@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 325" width="860" height="325" font-family="'Segoe UI', system-ui, Arial, sans-serif" role="img">
+<title>GNSS/RTK: Tọa độ ENU, sai số cánh tay đòn (lever arm) và 4 mức chất lượng fix</title>
+<rect width="860" height="325" fill="#fff"/>
+<text x="430.0" y="24.0" font-size="14.5" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>GNSS &amp; RTK ngoài thực tế: Bù cánh tay đòn anten &amp; phân biệt 4 cấp độ chính xác</tspan></text>
+<rect x="25.0" y="52.0" width="385.0" height="250.0" rx="8" fill="#fafafa" stroke="#b5b5b5" stroke-width="1"/>
+<text x="217.0" y="72.0" font-size="11.5" fill="#257de0" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>A. Hiệu ứng Cánh tay đòn (Lever Arm) khi robot nghiêng 10°</tspan></text>
+<path d="M60.0 258.0 L360.0 205.0" fill="none" stroke="#b5b5b5" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="148.0" y="209.0" width="84.0" height="34.0" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1.6"/>
+<circle cx="190.0" cy="226.0" r="4" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+<text x="190.0" y="257.0" font-size="10" fill="#257de0" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>base_link (tâm xe)</tspan></text>
+<path d="M190.0 226.0 L190.0 110.0" fill="none" stroke="#666666" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M190.0 226.0 L218.0 113.0" fill="none" stroke="#f47230" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="218.0" cy="113.0" r="7" fill="#f47230" stroke="#fff" stroke-width="1.5"/>
+<text x="230.0" y="117.0" font-size="10" fill="#f47230" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Anten RTK
+(cao 1.0 m)</tspan></text>
+<path d="M190.0 101.0 L212.0 101.0" fill="none" stroke="#ec4647" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M218.0 101.0 L212.0 103.7 L212.0 98.3 Z" fill="#ec4647" stroke="#ec4647" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="216.0" y="91.0" font-size="10.5" fill="#ec4647" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Δx = 17.4 cm!</tspan></text>
+<text x="217.0" y="286.0" font-size="10.2" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>p_base = p_ant − R_WB · r_lever  (bắt buộc bù bằng hướng IMU!)</tspan></text>
+<rect x="440.0" y="52.0" width="395.0" height="250.0" rx="8" fill="#fafafa" stroke="#b5b5b5" stroke-width="1"/>
+<text x="637.5" y="72.0" font-size="11.5" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>B. Sai số ngang điển hình (95%) theo trạng thái Fix</tspan></text>
+<text x="458.0" y="100.0" font-size="11" fill="#00b894" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>G0: RTK Fixed</tspan></text>
+<text x="817.0" y="100.0" font-size="11" fill="#191919" text-anchor="end" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>0.02 m (2 cm)</tspan></text>
+<rect x="458.0" y="107.0" width="359.0" height="14.0" rx="3" fill="#f2f3f5" stroke="none" stroke-width="1.2"/>
+<rect x="458.0" y="107.0" width="28.0" height="14.0" rx="3" fill="#00b894" stroke="none" stroke-width="1.2"/>
+<text x="458.0" y="134.0" font-size="9.8" fill="#666666" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Khóa nguyên chu kỳ pha sóng mang</tspan></text>
+<text x="458.0" y="150.0" font-size="11" fill="#257de0" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>G1: RTK Float</tspan></text>
+<text x="817.0" y="150.0" font-size="11" fill="#191919" text-anchor="end" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>0.30 m (30 cm)</tspan></text>
+<rect x="458.0" y="157.0" width="359.0" height="14.0" rx="3" fill="#f2f3f5" stroke="none" stroke-width="1.2"/>
+<rect x="458.0" y="157.0" width="95.0" height="14.0" rx="3" fill="#257de0" stroke="none" stroke-width="1.2"/>
+<text x="458.0" y="184.0" font-size="9.8" fill="#666666" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Dưới tán cây / mất khóa nguyên</tspan></text>
+<text x="458.0" y="200.0" font-size="11" fill="#f47230" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>G2: DGPS / SBAS</tspan></text>
+<text x="817.0" y="200.0" font-size="11" fill="#191919" text-anchor="end" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>1.0 m</tspan></text>
+<rect x="458.0" y="207.0" width="359.0" height="14.0" rx="3" fill="#f2f3f5" stroke="none" stroke-width="1.2"/>
+<rect x="458.0" y="207.0" width="175.0" height="14.0" rx="3" fill="#f47230" stroke="none" stroke-width="1.2"/>
+<text x="458.0" y="234.0" font-size="9.8" fill="#666666" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Chỉ dùng mã giả có hiệu chỉnh</tspan></text>
+<text x="458.0" y="250.0" font-size="11" fill="#ec4647" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>G2/G3: Standalone</tspan></text>
+<text x="817.0" y="250.0" font-size="11" fill="#191919" text-anchor="end" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>2.5 – 5.0 m</tspan></text>
+<rect x="458.0" y="257.0" width="359.0" height="14.0" rx="3" fill="#f2f3f5" stroke="none" stroke-width="1.2"/>
+<rect x="458.0" y="257.0" width="295.0" height="14.0" rx="3" fill="#ec4647" stroke="none" stroke-width="1.2"/>
+<text x="458.0" y="284.0" font-size="9.8" fill="#666666" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Đa đường nhà cao tầng — CẤM hợp nhất!</tspan></text>
+</svg>

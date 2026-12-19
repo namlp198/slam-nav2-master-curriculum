@@ -320,6 +320,7 @@ evo_ape  tum gt.txt est.txt -a -s ...                                 # Sim(3) (
 evo_rpe  tum gt.txt est.txt -a -r trans_part --delta 10 --delta_unit m -v
 </code></pre>
 <p>Tùy chọn quan trọng: <code>-a/--align</code> (SE(3)), <code>-s/--correct_scale</code> (Sim(3)), <code>--align_origin</code>, <code>--n_to_align</code>, <code>--t_offset</code>, <code>--t_max_diff</code>, <code>-r</code> (loại sai số: <code>trans_part</code>, <code>rot_part</code>, <code>angle_deg</code>...). Đối chiếu kết quả <code>evo</code> với bản tự cài ở LAB-01-06 trên cùng dữ liệu: lệch nghĩa là hiểu sai căn chỉnh hoặc ghép thời gian.</p>
+<p><img src="../../assets/m02-03-evo-ate-rpe.svg" alt="Đánh giá định lượng SLAM (Mạch T3): Sai số ATE và RPE với công cụ evo" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> ┌── ghi bag (mcap/sqlite3): /points /imu /tf /tf_static + topic GT (mocap/GNSS) + diagnostic ──┐
  │                                                                                              │
@@ -423,6 +424,14 @@ evo_rpe  tum gt.txt est.txt -a -r trans_part --delta 10 --delta_unit m -v
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Thiết lập quy trình đo Ground Truth thực địa (MoCap, Total Station, mốc khảo sát hoặc bộ RTK độc lập thứ hai).</li>
+<li><strong>Mode S:</strong> Dùng quỹ đạo chuẩn tuyệt đối từ Gazebo Harmonic (<code>gz</code>) và Ground Truth cỡ milimet của tập dữ liệu công khai (Leica TLS / MoCap / RTK-INS).</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Đây là bài học nền tảng định nghĩa toàn bộ chuẩn báo cáo thống kê <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x02265;</mo><mn>5</mn><mtext>–</mtext><mn>10</mn></mrow></math></span> lượt của <strong>Mạch T3</strong> và cổng hồi quy CI ở M06.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -511,6 +520,7 @@ evo_rpe  tum gt.txt est.txt -a -r trans_part --delta 10 --delta_unit m -v
 <li>Umeyama — <em>Least-Squares Estimation of Transformation Parameters Between Two Point Patterns</em>.</li>
 <li>Geiger et al. — <em>KITTI</em>; Ramezani et al. — <em>Newer College Dataset</em>; Hilti SLAM Challenge (báo cáo tổ chức).</li>
 <li>Grupp — <code>evo</code> (tài liệu GitHub của dự án).</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a> (trực quan hóa đánh giá quỹ đạo ATE/RPE).</li>
 </ul>
 
 </body>

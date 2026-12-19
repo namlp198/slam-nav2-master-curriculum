@@ -252,6 +252,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li><strong>Nhảy giữa các đồng luân (homotopy).</strong> Hai đường gần bằng chi phí quanh một vật cản; mỗi lần lập lại chọn một đường khác nên controller lắc. Giảm bằng: chi phí phân biệt đủ lớn, lập lại chỉ khi cần (đường bị chặn hoặc goal đổi: các node BT như <code>IsPathValid</code>, <code>GoalUpdated</code>, kiểm tra thời hạn), và &quot;stickiness&quot; (tăng chi phí đi lệch đường cũ: xem tham số/biến thể nếu có).</li>
 <li><strong>Thời gian lập kế hoạch.</strong> Đặt <code>expected_planner_frequency</code> và <code>max_planning_time</code>; planner chậm hơn chu kỳ sẽ làm BT đợi hoặc bỏ kết quả. Đo thời gian lập kế hoạch cho cặp (start, goal) xa nhất của môi trường (LAB-03-05).</li>
 </ul>
+<p><img src="../../assets/m03-02-planners-kinematics.svg" alt="Lập kế hoạch toàn cục theo động học: 2D Grid vs. Smac Hybrid-A* (Ackermann)" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> goal (map) ──► BT: ComputePathToPose ──► planner_server
                                            │ costmap TOÀN CỤC (lớp static + obstacle + inflation, bài 3.2)
@@ -353,6 +354,13 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H &amp; Mode S:</strong> Benchmark so sánh thời gian lập kế hoạch và tỷ số chiều dài đường đi giữa <code>NavFn</code>/<code>Smac2D</code> và <code>SmacHybrid</code>/<code>SmacLattice</code> trên Hồ sơ Nền tảng chính (<strong>Dự án P06</strong>, <strong>T3</strong>).</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Lập luận chọn planner đưa thẳng vào hợp đồng <code>profile.yaml</code> (M07) và cột mốc <strong>CM3 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit; chọn một planner và lần theo đường gọi <code>createPlan</code>:</p>
 <ul>
@@ -446,6 +454,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Daniel et al. — <em>Theta*: Any-Angle Path Planning on Grids</em>.</li>
 <li>Macenski et al. — <em>Open-Source, Cost-Aware Kinematically Feasible Planning for Mobile and Surface Robotics</em> (Smac Planner).</li>
 <li>Tài liệu Nav2: Navigation Plugins, Smoothers, &quot;Tuning Guide&quot;.</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a> (trực quan hóa Dijkstra, A*, Hybrid-A* và State Lattice).</li>
 </ul>
 
 </body>

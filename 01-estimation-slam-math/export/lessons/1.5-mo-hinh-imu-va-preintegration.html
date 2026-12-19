@@ -269,6 +269,7 @@ r_b  = b_j − b_i                 (với covariance  Σ_b = diag(σ_bgd² Δt_i
 <li><strong>Tỉ lệ (scale)</strong> trong camera đơn: quan sát được nhờ gia tốc kế (có đơn vị mét).</li>
 <li><strong>Hiệu chuẩn LiDAR–IMU</strong> (extrinsic <code>T_IL</code>, độ lệch thời gian) cũng quan sát được khi robot kích thích đủ (M02); sai extrinsic làm sai số hệ thống không biến mất bằng cách tăng nhiễu.</li>
 </ul>
+<p><img src="../../assets/m01-03-imu-allan-preintegration.svg" alt="Phân tích phương sai Allan và Tiền tích phân IMU giữa hai khung khóa" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
 <pre><code> /imu/data (200–400 Hz) ─► [bộ gom] ─► ΔR, Δv, Δp, Σ_ij, ∂/∂b  giữa keyframe i → j  (preintegration)
                                                 │
@@ -357,6 +358,14 @@ r_b  = b_j − b_i                 (với covariance  Σ_b = diag(σ_bgd² Δt_i
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Thu log tĩnh IMU 2–4 giờ trên robot thật đặt cố định trên sàn để vẽ đường cong Allan Deviation thực nghiệm (thay vì tin mù vào datasheet).</li>
+<li><strong>Mode S:</strong> Thực hành phân tích Allan trên bộ dữ liệu IMU công khai (EuRoC / Newer College) và kiểm chứng tiền tích phân IMU với nhiễu tổng hợp.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Thông số nhiễu IMU chuẩn xác giúp bộ lọc LIO đạt tính nhất quán (<strong>T3</strong>) và khởi tạo phần cứng ở <strong>T2</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -433,6 +442,7 @@ r_b  = b_j − b_i                 (với covariance  Σ_b = diag(σ_bgd² Δt_i
 <li>Solà — <em>Quaternion kinematics for the error-state Kalman filter</em>.</li>
 <li>IEEE Std 952 và 647 (phương pháp Allan variance); El-Sheimy et al. — <em>Analysis and Modeling of Inertial Sensors Using Allan Variance</em>.</li>
 <li>Qin et al. — <em>VINS-Mono</em>; Shan et al. — <em>LIO-SAM</em>.</li>
+<li><a href="../../../../cheatsheets/truc-quan/09-uoc-luong-trang-thai-truc-quan.md">09-uoc-luong-trang-thai-truc-quan.md</a> (trực quan hóa tiền tích phân IMU và mô hình sai số).</li>
 </ul>
 
 </body>

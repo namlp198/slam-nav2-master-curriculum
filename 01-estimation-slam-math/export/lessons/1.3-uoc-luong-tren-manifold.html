@@ -243,6 +243,21 @@ Trung bình có trọng số {R_i, w_i}: lặp  R̄ ← R̄ ⊞ ( Σ w_i (R_i �
 <pre><code>J_i ≈ [ f(x ⊞ ε e_i) − f(x ⊞ (−ε e_i)) ] / (2ε),     ε ≈ 1e−6
 </code></pre>
 <p>(Sai phân trung tâm.) Luôn kiểm tra Jacobian giải tích bằng cách này; sai số tương đối nên ≲ 1e−6. Đây là bài kiểm tra duy nhất bắt được lỗi dấu/thứ tự trái–phải, rất hay xảy ra.</p>
+<p><img src="../../assets/m01-01-bayes-eskf-manifold.svg" alt="Đa tạp SO(3), không gian tiếp tuyến và phép Boxplus/Boxminus" /></p>
+<h3 id="48-minh-họa-c17-eigen-kiểm-tra-jacobian-trên-so3-bằng-sai-phân-hữu-hạn">4.8 Minh họa C++17 Eigen: Kiểm tra Jacobian trên SO(3) bằng sai phân hữu hạn</h3>
+<pre><code><span class="c1">// Kiểm tra Jacobian phải của f(R) = R * p theo nhiễu phải R * Exp(delta)</span>
+<span class="n">Eigen</span><span class="o">::</span><span class="n">Matrix3d</span><span class="w"> </span><span class="nf">numericalJacobianRight</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Matrix3d</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">R</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">eps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-6</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Matrix3d</span><span class="w"> </span><span class="n">J_num</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span><span class="o">::</span><span class="n">Zero</span><span class="p">();</span>
+<span class="w">    </span><span class="n">d</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">eps</span><span class="p">;</span>
+<span class="w">    </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span><span class="w"> </span><span class="n">f_plus</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">R</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">expSO3</span><span class="p">(</span><span class="n">d</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="w">    </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span><span class="w"> </span><span class="n">f_minus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">R</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">expSO3</span><span class="p">(</span><span class="o">-</span><span class="n">d</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="w">    </span><span class="n">J_num</span><span class="p">.</span><span class="n">col</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">f_plus</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">f_minus</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mf">2.0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">eps</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">J_num</span><span class="p">;</span><span class="w"> </span><span class="c1">// So sánh với J_analytic = -R * skew(p): sai số chuẩn &lt; 1e-6!</span>
+<span class="p">}</span>
+</code></pre>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
 <pre><code> IMU (ω_m, a_m) ─► tích phân danh định R̄ ← R̄ ⊞ ((ω_m − b̄) Δt)   (phép ⊞ phải)
                   ─► dự đoán sai số δθ: P ← F P Fᵀ + Q  (P 3×3 cho hướng, trong tiếp tuyến)
@@ -324,6 +339,13 @@ Trung bình có trọng số {R_i, w_i}: lặp  R̄ ← R̄ ⊞ ( Σ w_i (R_i �
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H &amp; Mode S:</strong> Mọi hàm <code>Exp</code>/<code>Log</code>/<code>⊞</code>/<code>⊟</code> và Jacobian trên <code>SO(3)</code>/<code>SE(3)</code> phải vượt qua unit test kiểm tra sai phân hữu hạn (<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0003C;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>6</mn></mrow></msup></mrow></math></span>) trước khi nạp lên robot thật hay mô phỏng.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Nền tảng toán học bắt buộc cho <strong>CM1 (T4)</strong> và bộ lọc ESKF/IEKF ở M02.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Đọc, so sánh với công thức ở trên, ghi vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -400,6 +422,7 @@ Trung bình có trọng số {R_i, w_i}: lặp  R̄ ← R̄ ⊞ ( Σ w_i (R_i �
 <li>Barfoot — <em>State Estimation for Robotics</em>, chương 6–7.</li>
 <li>Forster et al. — <em>On-Manifold Preintegration for Real-Time Visual-Inertial Odometry</em> (phụ lục về <code>J_r</code>).</li>
 <li>Hertzberg et al. — <em>Integrating Generic Sensor Fusion Algorithms with Sound State Representations through Encapsulation of Manifolds</em> (<code>⊞/⊟</code>).</li>
+<li><a href="../../../../cheatsheets/truc-quan/08-hinh-hoc-3d-truc-quan.md">08-hinh-hoc-3d-truc-quan.md</a> (trực quan hóa phép quay 3D, quaternion và nhóm Lie).</li>
 </ul>
 
 </body>

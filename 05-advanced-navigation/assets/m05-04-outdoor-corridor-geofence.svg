@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 315" width="860" height="315" font-family="'Segoe UI', system-ui, Arial, sans-serif" role="img">
+<title>Điều hướng ngoài trời: Hành lang tuyến τ, Geofence co biên và vùng mất RTK</title>
+<rect width="860" height="315" fill="#fff"/>
+<text x="430.0" y="24.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Điều hướng Ngoài trời: Bám hành lang τ trong Geofence co biên &amp; Dừng đúng Ngân sách Trôi</tspan></text>
+<rect x="25.0" y="50.0" width="810.0" height="240.0" rx="8" fill="#f7faf7" stroke="#b5b5b5" stroke-width="1"/>
+<rect x="50.0" y="72.0" width="760.0" height="196.0" rx="10" fill="none" stroke="#ec4647" stroke-width="2.0"/>
+<text x="65.0" y="90.0" font-size="10.5" fill="#ec4647" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Hàng rào Geofence thực (Vùng cấm ra ngoài)</tspan></text>
+<rect x="76.0" y="98.0" width="708.0" height="144.0" rx="8" fill="#fff" stroke="#f47230" stroke-width="1.5"/>
+<text x="770.0" y="114.0" font-size="10" fill="#f47230" text-anchor="end" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Geofence co biên (trừ σ·k + d_stop)</tspan></text>
+<rect x="340.0" y="102.0" width="220.0" height="136.0" rx="6" fill="#eceff4" stroke="#666666" stroke-width="1.2"/>
+<text x="450.0" y="120.0" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Tán cây / Mái che (G2/G3 Mất RTK)</tspan></text>
+<text x="450.0" y="228.0" font-size="9.8" fill="#f47230" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Đi mù bằng LIO/Odom (theo dõi d ≤ 0.9·D)</tspan></text>
+<rect x="110.0" y="148.0" width="630.0" height="56.0" rx="4" fill="#e8f5ff" stroke="#257de0" stroke-width="1.0"/>
+<path d="M130.0 176.0 L310.0 176.0 L570.0 176.0 L720.0 176.0" fill="none" stroke="#257de0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<circle cx="130.0" cy="176.0" r="5.5" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+<text x="130.0" y="164.0" font-size="10" fill="#257de0" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>WP1</tspan></text>
+<circle cx="310.0" cy="176.0" r="5.5" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+<text x="310.0" y="164.0" font-size="10" fill="#257de0" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>WP2</tspan></text>
+<circle cx="570.0" cy="176.0" r="5.5" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+<text x="570.0" y="164.0" font-size="10" fill="#257de0" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>WP3</tspan></text>
+<circle cx="720.0" cy="176.0" r="5.5" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+<text x="720.0" y="164.0" font-size="10" fill="#257de0" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>WP4</tspan></text>
+<path d="M130.0 176.0 L250.0 174.0 L340.0 176.0 L430.0 165.0 L520.0 158.0 L570.0 174.0 L720.0 176.0" fill="none" stroke="#00b894" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="220.0" y="198.0" font-size="10" fill="#257de0" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Hành lang tuyến (±τ)</tspan></text>
+<text x="450.0" y="152.0" font-size="10" fill="#00b894" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>e_ngang ≤ τ</tspan></text>
+<text x="430.0" y="304.0" font-size="10.8" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Nếu quãng mù d chạm 0.9·D mà chưa thoát mái che → Robot chủ động DỪNG AN TOÀN thay vì lao ra khỏi hành lang!</tspan></text>
+</svg>

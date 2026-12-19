@@ -320,6 +320,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <h3 id="48-hiệu-chuẩn-extrinsic-và-thời-gian">4.8 Hiệu chuẩn extrinsic và thời gian</h3>
 <p><strong>Extrinsic</strong> <code>T_B_L ∈ SE(3)</code> cho vị trí và hướng của LiDAR so với <code>base_link</code> (hoặc IMU). Sai số góc <code>δφ</code> gây sai số điểm <code>r·δφ</code>: lệch 0.5° ở tầm 20 m cho <code>20 · 0.00873 = 17.5 cm</code>. Với LIO còn có extrinsic LiDAR–IMU (bài 2.5): sai góc làm lệch hướng trọng lực và tích phân IMU. Cách xác định: đo cơ khí (thô, vài cm/độ), CAD, và <strong>hiệu chuẩn từ dữ liệu</strong> (bài 2.5, LAB-02-05).</p>
 <p><strong>Thời gian</strong> có hai thành phần: <strong>lệch gốc</strong> (clock offset giữa máy tính và cảm biến) và <strong>độ trễ cố định</strong> (đóng gói, truyền). Sai số điểm ≈ <code>|v|·δt</code> cho tịnh tiến và <code>ω·r·δt</code> cho quay: <code>δt = 20 ms</code> ở <code>v = 1 m/s</code> cho 2 cm; ở <code>ω = 1 rad/s</code> điểm tầm 10 m lệch <code>1·10·0.02 = 20 cm</code>. Nên cần ≤ vài ms cho LIO. Đồng bộ phần cứng/PTP xem 2.5.</p>
+<p><img src="../../assets/m02-01-lidar-deskew-motion.svg" alt="Méo chuyển động trên LiDAR quay 10 Hz và Khử méo bằng IMU" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> LiDAR ──UDP──► driver (ouster_ros / velodyne / hesai / livox / rplidar / sick_scan ...)
                    │  /scan (LaserScan) hoặc /points (PointCloud2, trường x y z intensity ring t)
@@ -423,6 +424,14 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Chạy driver LiDAR 3D thật trên máy tính đích, kiểm tra trường timestamp từng điểm (<code>t</code>/<code>offset_time</code>) và đo độ dày tường phẳng trước/sau khi bật deskew.</li>
+<li><strong>Mode S:</strong> Phân tích đám mây điểm 3D trên tập dữ liệu thực địa công khai (Newer College / Hilti / M2DGR) và plugin GPU Ray LiDAR của Gazebo Harmonic.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Đo tải CPU cơ sở của driver &amp; tiền xử lý LiDAR cho <strong>Ngân sách Tính toán (T2)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repository, nhánh, commit đã đọc vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -508,6 +517,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Xu et al. — <em>FAST-LIO2</em> (lan truyền ngược để deskew).</li>
 <li>Vizzo et al. — <em>KISS-ICP</em> (deskew vận tốc không đổi).</li>
 <li>Hướng dẫn hiệu chuẩn nhà sản xuất cho LiDAR của bạn và tài liệu về <code>ros2_ouster</code>/<code>velodyne</code>/<code>livox_ros_driver2</code>.</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a> (trực quan hóa xử lý tia LiDAR và scan matching).</li>
 </ul>
 
 </body>

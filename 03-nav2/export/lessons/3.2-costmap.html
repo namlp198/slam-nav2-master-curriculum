@@ -368,6 +368,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tbody>
 </table>
 <p>Xuất plugin bằng <code>pluginlib</code> (file XML mô tả). Chọn giữa lớp tùy chỉnh và các lựa chọn nhẹ hơn: nếu chỉ cần vùng cấm hoặc giới hạn tốc độ, dùng costmap filter; nếu chỉ cần nguồn quan sát mới, thường chỉ cần một topic <code>PointCloud2</code>/<code>LaserScan</code> cho obstacle/voxel layer. Viết layer khi cần logic không có sẵn (ví dụ chi phí theo độ dốc/địa hình, bài 5.2–5.4).</p>
+<p><img src="../../assets/m03-01-costmap-inflation-doorway.svg" alt="Costmap Inflation 0-254 và bài toán chỉnh cost_scaling_factor qua cửa hẹp 0.9 m" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> /map ──► static_layer ─┐
  /scan ─► obstacle_layer ┼─► master grid ──► inflation_layer ──► costmap TOÀN CỤC (/global_costmap/costmap, _raw, _updates)
@@ -456,6 +457,14 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Đo chính xác đa giác <code>footprint</code> vật lý (kể cả phần nhô của tải/cản va) và kiểm chứng robot đi lọt cửa hẹp nhất tại nhà kho thực.</li>
+<li><strong>Mode S:</strong> Thực hành chỉnh <code>cost_scaling_factor</code> và <code>inflation_radius</code> trên sa hình cửa hẹp <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0,9</mn><mtext>&#x000A0;m</mtext></mrow></math></span> trong Gazebo Harmonic.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Vùng đệm inflation là <strong>Tầng 4 An toàn (T1)</strong>; đo tải CPU cập nhật <code>voxel_layer</code> cho <strong>T2</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú:</p>
 <ul>
@@ -546,6 +555,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Marder-Eppstein et al. — <em>The Office Marathon: Robust Navigation in an Indoor Office Environment</em> (ICRA 2010).</li>
 <li>Tài liệu Nav2: Costmap 2D configuration, Costmap Filters, Setting Up Keepout Zones, Setting Up Speed Filter, Writing a New Costmap2D Plugin.</li>
 <li>Hornung et al. — <em>OctoMap</em> (cho biểu diễn 3D thay thế).</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a> (bài toán thực chiến chỉnh <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> để robot chui lọt cửa hẹp <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0,9</mn><mtext>&#x000A0;m</mtext></mrow></math></span>).</li>
 </ul>
 
 </body>

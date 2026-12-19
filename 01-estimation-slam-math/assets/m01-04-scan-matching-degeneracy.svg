@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 315" width="860" height="315" font-family="'Segoe UI', system-ui, Arial, sans-serif" role="img">
+<title>Scan Matching: ICP điểm-mặt phẳng và Suy biến hành lang dài</title>
+<rect width="860" height="315" fill="#fff"/>
+<text x="430.0" y="24.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Scan Matching thực chiến: Tại sao ICP điểm-mặt hội tụ nhanh hơn &amp; Suy biến hành lang dài</tspan></text>
+<rect x="25.0" y="52.0" width="395.0" height="240.0" rx="8" fill="#fafafa" stroke="#b5b5b5" stroke-width="1"/>
+<text x="222.0" y="72.0" font-size="11.5" fill="#257de0" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>A. ICP Điểm–Điểm vs. ICP Điểm–Mặt phẳng</tspan></text>
+<path d="M65.0 195.0 L380.0 195.0" fill="none" stroke="#191919" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="375.0" y="212.0" font-size="10" fill="#191919" text-anchor="end" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Tường đích (Bản đồ)</tspan></text>
+<circle cx="90.0" cy="195.0" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+<circle cx="165.0" cy="195.0" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+<circle cx="240.0" cy="195.0" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+<circle cx="315.0" cy="195.0" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.5"/>
+<circle cx="130.0" cy="130.0" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.5"/>
+<circle cx="205.0" cy="130.0" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.5"/>
+<circle cx="280.0" cy="130.0" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.5"/>
+<path d="M130.0 135.0 L97.5 183.4" fill="none" stroke="#ec4647" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M93.0 190.0 L94.5 181.4 L100.5 185.4 Z" fill="#ec4647" stroke="#ec4647" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="85.0" y="158.0" font-size="9.5" fill="#ec4647" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Điểm–Điểm
+(kéo chéo,
+trượt chậm)</tspan></text>
+<path d="M205.0 135.0 L205.0 182.0" fill="none" stroke="#00b894" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M205.0 190.0 L201.4 182.0 L208.6 182.0 Z" fill="#00b894" stroke="#00b894" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M280.0 135.0 L280.0 182.0" fill="none" stroke="#00b894" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M280.0 190.0 L276.4 182.0 L283.6 182.0 Z" fill="#00b894" stroke="#00b894" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="280.0" y="114.0" font-size="9.8" fill="#00b894" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Điểm–Mặt phẳng: nᵀ(Rp+t−q)
+(trượt tự do dọc tường, nhanh ×5)</tspan></text>
+<rect x="445.0" y="52.0" width="390.0" height="240.0" rx="8" fill="#fafafa" stroke="#b5b5b5" stroke-width="1"/>
+<text x="640.0" y="72.0" font-size="11.5" fill="#ec4647" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>B. Suy biến hành lang dài (Corridor Degeneracy)</tspan></text>
+<path d="M480.0 127.0 L800.0 127.0" fill="none" stroke="#191919" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M480.0 237.0 L800.0 237.0" fill="none" stroke="#191919" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="616.0" y="166.0" width="48.0" height="32.0" rx="5" fill="#cce3fd" stroke="#257de0" stroke-width="1.6"/>
+<path d="M640.0 164.0 L640.0 140.0" fill="none" stroke="#00b894" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M640.0 132.0 L643.6 140.0 L636.4 140.0 Z" fill="#00b894" stroke="#00b894" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M640.0 200.0 L640.0 224.0" fill="none" stroke="#00b894" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M640.0 232.0 L636.4 224.0 L643.6 224.0 Z" fill="#00b894" stroke="#00b894" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="652.0" y="147.0" font-size="9.8" fill="#00b894" text-anchor="start" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>λ_max lớn (bị kẹp chặt)</tspan></text>
+<path d="M666.0 182.0 L752.0 182.0" fill="none" stroke="#ec4647" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M760.0 182.0 L752.0 185.6 L752.0 178.4 Z" fill="#ec4647" stroke="#ec4647" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M614.0 182.0 L528.0 182.0" fill="none" stroke="#ec4647" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M520.0 182.0 L528.0 178.4 L528.0 185.6 Z" fill="#ec4647" stroke="#ec4647" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="640.0" y="216.0" font-size="10" fill="#ec4647" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>λ_min ≈ 0 (Trượt tự do dọc hành lang!)</tspan></text>
+<text x="640.0" y="272.0" font-size="9.8" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Giải pháp: Kiểm tra phổ trị riêng của JᵀJ → khóa hướng suy biến, tin IMU/Odom</tspan></text>
+</svg>

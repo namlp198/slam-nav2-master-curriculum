@@ -362,6 +362,9 @@ z_k = h(x_k) + v_k                 v_k ~ N(0, R)     nhiễu đo lường
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong> Đặt nền tảng định lượng cho kiểm định thống kê đa lượt chạy của <strong>Mạch T3</strong> ở cả <code>Mode H</code> và <code>Mode S</code>.</p>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <ul>
 <li><strong>robot_localization</strong> (<code>ekf_node</code>, <code>filter_common.cpp</code>): xem cách <code>process_noise_covariance</code> và <code>initial_estimate_covariance</code> được áp dụng, và cách covariance từ message được dùng làm <code>R</code>.</li>
@@ -429,6 +432,7 @@ z_k = h(x_k) + v_k                 v_k ~ N(0, R)     nhiễu đo lường
 <li>Barfoot — <em>State Estimation for Robotics</em>, chương 2–3.</li>
 <li>Bar-Shalom, Li, Kirubarajan — <em>Estimation with Applications to Tracking and Navigation</em> (NEES/NIS, gating).</li>
 <li>REP-145 và tài liệu <code>sensor_msgs/Imu</code> về quy ước covariance.</li>
+<li><a href="../../../../cheatsheets/truc-quan/03-xac-suat-thong-ke-truc-quan.md">03-xac-suat-thong-ke-truc-quan.md</a> (trực quan hóa phân phối chuẩn nhiều chiều, lan truyền sai số và định lý Bayes).</li>
 </ul>
 
 </body>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 335" width="860" height="335" font-family="'Segoe UI', system-ui, Arial, sans-serif" role="img">
+<title>So sánh kiến trúc FAST-LIO2 (IEKF dạng thông tin) và LIO-SAM (Factor Graph iSAM2)</title>
+<rect width="860" height="335" fill="#fff"/>
+<text x="430.0" y="24.0" font-size="14.2" fill="#191919" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>Hai trường phái LIO hiện đại: Lọc IEKF siêu nhanh (FAST-LIO2) vs. Đồ thị nhân tử (LIO-SAM)</tspan></text>
+<rect x="25.0" y="52.0" width="395.0" height="260.0" rx="8" fill="#f3f8ff" stroke="#257de0" stroke-width="1.5"/>
+<text x="222.0" y="74.0" font-size="12" fill="#257de0" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>FAST-LIO2 (Lọc IEKF trên đa tạp)</tspan></text>
+<rect x="49.5" y="96.0" width="345.0" height="44.0" rx="6" fill="#fff" stroke="#257de0" stroke-width="1.4"/>
+<text x="222.0" y="114.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>IMU 200 Hz → Dự đoán x̂, P̂ &amp; Deskew ngược</tspan></text>
+<text x="222.0" y="128.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>Không cần trích đặc trưng cạnh/mặt (Direct)</tspan></text>
+<path d="M222.0 142.0 L222.0 154.0" fill="none" stroke="#257de0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M222.0 162.0 L218.4 154.0 L225.6 154.0 Z" fill="#257de0" stroke="#257de0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="49.5" y="164.0" width="345.0" height="48.0" rx="6" fill="#cce3fd" stroke="#257de0" stroke-width="1.4"/>
+<text x="222.0" y="184.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>Cập nhật IEKF dạng thông tin: K = (HᵀR⁻¹H + P̂⁻¹)⁻¹HᵀR⁻¹</tspan></text>
+<text x="222.0" y="198.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>Nghịch đảo 23×23 thay vì 1000×1000 → 10–100 Hz!</tspan></text>
+<path d="M222.0 214.0 L222.0 226.0" fill="none" stroke="#257de0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M222.0 234.0 L218.4 226.0 L225.6 226.0 Z" fill="#257de0" stroke="#257de0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="49.5" y="238.0" width="345.0" height="44.0" rx="6" fill="#fff" stroke="#f47230" stroke-width="1.4"/>
+<text x="222.0" y="256.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>Bản đồ ikd-Tree tăng trưởng + Ước lượng extrinsic online</tspan></text>
+<text x="222.0" y="270.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>⚠ Không tự sửa quá khứ (cần gắn back-end loop riêng)</tspan></text>
+<rect x="440.0" y="52.0" width="395.0" height="260.0" rx="8" fill="#f3fcf8" stroke="#00b894" stroke-width="1.5"/>
+<text x="637.5" y="74.0" font-size="12" fill="#00b894" text-anchor="middle" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"><tspan>LIO-SAM (Làm mượt Factor Graph / iSAM2)</tspan></text>
+<rect x="465.0" y="96.0" width="345.0" height="44.0" rx="6" fill="#fff" stroke="#00b894" stroke-width="1.4"/>
+<text x="637.5" y="114.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>IMU Preintegration giữa 2 Keyframe + LiDAR Feature</tspan></text>
+<text x="637.5" y="128.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>Tách 2 tầng: IMU tốc độ cao + Đồ thị tốc độ Keyframe</tspan></text>
+<path d="M637.5 142.0 L637.5 154.0" fill="none" stroke="#00b894" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M637.5 162.0 L633.9 154.0 L641.1 154.0 Z" fill="#00b894" stroke="#00b894" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="465.0" y="164.0" width="345.0" height="48.0" rx="6" fill="#ccf1ea" stroke="#00b894" stroke-width="1.4"/>
+<text x="637.5" y="184.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>GTSAM iSAM2: Hợp nhất tự nhiên 4 loại nhân tử</tspan></text>
+<text x="637.5" y="198.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>IMU + LiDAR Odom + GPS tuyệt đối + Loop Closure</tspan></text>
+<path d="M637.5 214.0 L637.5 226.0" fill="none" stroke="#00b894" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M637.5 234.0 L633.9 226.0 L641.1 226.0 Z" fill="#00b894" stroke="#00b894" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="465.0" y="238.0" width="345.0" height="44.0" rx="6" fill="#fff" stroke="#f47230" stroke-width="1.4"/>
+<text x="637.5" y="256.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>Tự sửa toàn bộ quỹ đạo quá khứ khi đóng vòng!</tspan></text>
+<text x="637.5" y="270.5" font-size="10" fill="#191919" text-anchor="middle"><tspan>⚠ Tốn tài nguyên hơn khi bản đồ dài nhiều km</tspan></text>
+</svg>

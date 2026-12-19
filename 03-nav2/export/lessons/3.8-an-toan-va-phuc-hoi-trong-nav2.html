@@ -425,6 +425,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li><strong>Chống lặp:</strong> nếu thất bại lặp lại trong cùng vùng ≥ N lần, <strong>không thử nữa</strong>; đánh dấu vùng (keepout tạm hoặc báo người) và chuyển tác vụ khác.</li>
 <li><strong>Ghi lại:</strong> ghi bag/ảnh chụp trạng thái tại thời điểm lỗi để hồi quy (T3).</li>
 </ol>
+<p><img src="../../assets/m03-04-safety-layers-adapter.svg" alt="Kiến trúc Bảo vệ An toàn 5 tầng (Defense-in-Depth)" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> LiDAR/Range/Camera ──► [lọc sàn, tự lọc] ──► collision_monitor ◄── cmd_vel_smoothed (velocity_smoother)
                                                     │ cmd_vel (đã cắt/giảm)
@@ -545,6 +546,14 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Đo quãng dừng vật lý <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mrow><mtext>stop</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>v</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> trên sàn khô &amp; sàn trơn và đo thời gian ngắt mạch E-stop phần cứng độc lập (<code>CAP-015</code>).</li>
+<li><strong>Mode S:</strong> Định cỡ đa giác <code>CollisionMonitor</code> theo <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mrow><mtext>stop</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>v</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> bảo thủ trên Gazebo Harmonic, thiết kế sơ đồ mạch E-stop độc lập và gắn nhãn <code>SIM-AND-DATASET-VERIFIED / HARDWARE-UNVERIFIED</code> cho phần cắt nguồn vật lý.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Bài học trọng tâm của <strong>Mạch T1 (Kỹ thuật An toàn)</strong> ở giai đoạn M03 và cột mốc <strong>CM3 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit:</p>
 <ul>
@@ -642,6 +651,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>ISO 13849-1, IEC 61508, ISO 3691-4 (xe công nghiệp tự hành), ISO 10218 (robot công nghiệp): đọc để biết ranh giới của phần mềm này và khi nào cần kỹ sư an toàn.</li>
 <li>Murphy — <em>Introduction to AI Robotics</em> (kiến trúc phản ứng, lớp phản xạ); Siciliano et al. — chương về tránh va chạm.</li>
 <li>Tài liệu hãng về E-stop/STO của bộ điều khiển động cơ và robot chân.</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a> (trực quan hóa vùng dừng an toàn và quãng đường phanh).</li>
 </ul>
 
 </body>

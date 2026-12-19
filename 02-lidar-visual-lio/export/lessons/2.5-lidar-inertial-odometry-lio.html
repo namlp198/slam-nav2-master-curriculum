@@ -346,6 +346,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </ul>
 <p>Cách xử lý: khi extrinsic đã hiệu chuẩn tốt, <strong>khóa extrinsic</strong> (tắt ước lượng online) để bộ lọc không gán sai số khác cho extrinsic; tăng kích thích trong giai đoạn khởi tạo (đi vài bước có quay); đặt bất định đúng.</p>
 <p><strong>Khởi tạo:</strong> LIO cần vài trăm ms đứng yên đầu tiên để ước lượng bias gyro và hướng trọng lực. Khởi động khi robot đang chuyển động (ví dụ từ bag giữa chừng) là nguyên nhân phổ biến của lỗi &quot;bay đi&quot; ban đầu.</p>
+<p><img src="../../assets/m02-02-fastlio-vs-liosam.svg" alt="So sánh kiến trúc FAST-LIO2 (IEKF dạng thông tin) và LIO-SAM (Factor Graph iSAM2)" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> /imu (200–1000 Hz) ─────────────────────────────┐
  /points (10–20 Hz, kèm timestamp từng điểm)     │
@@ -457,6 +458,14 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Đồng bộ PTP/chrony giữa LiDAR 3D và IMU trên máy tính đích, hiệu chuẩn extrinsic quay + lệch thời gian <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mi>d</mi></msub></mrow></math></span> và chạy <strong>FAST-LIO2 / LIO-SAM</strong> trên dữ liệu tự thu.</li>
+<li><strong>Mode S:</strong> Chạy và benchmark FAST-LIO2 trên tập dữ liệu thô công khai (Newer College / Hilti / M2DGR) trong container khóa tài nguyên CPU để mô phỏng Jetson Orin.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Đo CPU/RAM LIO cho <strong>T2</strong>, báo cáo ATE/RPE cho <strong>T3</strong>, và chốt cột mốc <strong>CM2 / Dự án P05 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>); mọi phiên bản ROS 2 là bản <strong>port</strong> hoặc nhánh, <strong>xác minh</strong> kỹ:</p>
 <ul>
@@ -547,6 +556,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Zhang, Kaess, Singh — <em>On Degeneracy of Optimization-based State Estimation Problems</em>.</li>
 <li>He et al. — <em>Point-LIO</em>; Chen et al. — <em>DLIO</em>; Koide et al. — <em>GLIM</em>.</li>
 <li>Tài liệu <code>linuxptp</code>, chrony; hướng dẫn đồng bộ thời gian của nhà sản xuất LiDAR/IMU.</li>
+<li><a href="../../../../cheatsheets/truc-quan/09-uoc-luong-trang-thai-truc-quan.md">09-uoc-luong-trang-thai-truc-quan.md</a> (trực quan hóa ESKF/IEKF và tiền tích phân IMU).</li>
 </ul>
 
 </body>

@@ -394,6 +394,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
     <span class="k">return</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">v</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">copysign</span><span class="p">(</span><span class="n">vmin</span> <span class="o">+</span> <span class="p">(</span><span class="n">vmax</span> <span class="o">-</span> <span class="n">vmin</span><span class="p">)</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">/</span> <span class="n">vmax</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
 </code></pre>
 <p>Kết quả đã kiểm: <code>ackermann(0.3, 0.6, 0.5, 30°) → (0.3, 30°, 'saturated')</code>; <code>ackermann(0.02, 0.3, …) → góc 0, 'no_turn_at_rest'</code>; <code>diff_drive(0.5, 1.0, 0.4, 0.8) → (0.3, 0.7, 1.0)</code>; với <code>χ = 1.5 → (0.2, 0.8, 1.0)</code>; <code>diff_drive(0, 2.0, 0.4, 0.5, 1.5) → (−0.5, 0.5, 0.833)</code>; <code>slew</code> từ 0 đến 30° ở <code>60°/s</code>, <code>Δt = 0.02 s</code> mất <code>0.5 s</code>; <code>deadband_map(0.01, 0.1, 0.8) = 0.109</code>.</p>
+<p><img src="../../assets/m03-04-safety-layers-adapter.svg" alt="Kiến trúc Bảo vệ 5 tầng và Motion Command Adapter (Tầng 2)" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> /cmd_vel (Collision Monitor) ─┐
  /cmd_vel_teleop (joystick) ───┼─► [mux ưu tiên: ESTOP &gt; MANUAL &gt; SAFETY &gt; NAV] ─► adapter_node
@@ -506,6 +507,14 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Nối trực tiếp Adapter (nhận <code>TwistStamped</code>) với driver động cơ/CAN/SDK hãng thật, đo thời gian ngắt watchdog thực nghiệm <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02264;</mo><mn>150</mn><mtext>&#x000A0;ms</mtext></mrow></math></span>.</li>
+<li><strong>Mode S:</strong> Chạy Adapter trong tiến trình độc lập nối với mô phỏng Gazebo Harmonic / HIL giả lập cơ cấu chấp hành; kiểm chứng cắt lệnh khi quá hạn <code>header.stamp</code> hoặc mất kết nối (<strong>Dự án P07</strong>).</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Đây là <strong>Tầng 2 An toàn (T1)</strong> bắt buộc tách tiến trình ở M06 và hoàn tất <strong>CM3 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit:</p>
 <ul>
@@ -603,6 +612,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Siegwart, Nourbakhsh, Scaramuzza — <em>Introduction to Autonomous Mobile Robots</em>; Siciliano et al. — <em>Robotics: Modelling, Planning and Control</em> (động học robot di động).</li>
 <li>Tài liệu API/SDK của hãng robot chân; ISO 13849 và IEC 61508 (tổng quan an toàn chức năng, cho T1).</li>
 <li>Tài liệu bộ điều khiển động cơ (CAN/CANopen, ODrive/VESC…): watchdog, chế độ lệnh, mã lỗi.</li>
+<li><a href="../../../../cheatsheets/truc-quan/14-vi-dieu-khien-rtos-truc-quan.md">14-vi-dieu-khien-rtos-truc-quan.md</a> (trực quan hóa cơ chế watchdog và vòng điều khiển thời gian thực).</li>
 </ul>
 
 </body>

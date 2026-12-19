@@ -217,6 +217,7 @@ Với K mẫu, |ρ(τ)| nên &lt; 1.96/√K  (≈ 95%) cho mọi τ ≥ 1
 <pre><code>ATE (sau căn chỉnh):   sqrt( (1/K) Σ ‖ t̂_k − t_k ‖² )
 RPE (cửa sổ Δ):        sqrt( (1/K) Σ ‖ trans( (x_k⁻¹ x_{k+Δ})⁻¹ (x̂_k⁻¹ x̂_{k+Δ}) ) ‖² )
 </code></pre>
+<p><img src="../../assets/m01-05-nees-nis-consistency.svg" alt="Kiểm định tính nhất quán bộ ước lượng bằng NEES và NIS" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> Mô phỏng/Monte Carlo:  N lần chạy ─► {x_k, x̂_k, P_k} ─► NEES_k ─► trung bình + khoảng tin cậy ─► đồ thị
  Hệ thật (không có ground truth): bộ lọc phát  ν_k, S_k ─► NIS_k, tự tương quan ─► /diagnostics
@@ -297,6 +298,14 @@ RPE (cửa sổ Δ):        sqrt( (1/K) Σ ‖ trans( (x_k⁻¹ x_{k+Δ})⁻¹ (
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Dùng <strong>NIS</strong> (không cần Ground Truth) để giám sát online độ nhất quán của bộ lọc trên robot thật.</li>
+<li><strong>Mode S:</strong> Dùng cả <strong>NEES</strong> (đối chiếu Ground Truth tuyệt đối của mô phỏng/dataset) và <strong>NIS</strong> qua <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x02265;</mo><mn>10</mn></mrow></math></span> lượt Monte Carlo.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Bắt buộc đạt chuẩn NEES/NIS để chốt <strong>CM1 (T4)</strong> và là thước đo trung thực cốt lõi của <strong>Mạch T3</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -378,6 +387,7 @@ RPE (cửa sổ Δ):        sqrt( (1/K) Σ ‖ trans( (x_k⁻¹ x_{k+Δ})⁻¹ (
 <li>Huang, Mourikis, Roumeliotis — <em>Observability-based Rules for Designing Consistent EKF SLAM Estimators</em> (FEJ).</li>
 <li>Zhang &amp; Scaramuzza — <em>A Tutorial on Quantitative Trajectory Evaluation for Visual(-Inertial) Odometry</em> (ATE/RPE).</li>
 <li>Barfoot — <em>State Estimation for Robotics</em>, chương 4–5 (khung nhất quán, đánh giá).</li>
+<li><a href="../../../../cheatsheets/truc-quan/09-uoc-luong-trang-thai-truc-quan.md">09-uoc-luong-trang-thai-truc-quan.md</a> (trực quan hóa kiểm định NIS và cổng lọc ngoại lai).</li>
 </ul>
 
 </body>

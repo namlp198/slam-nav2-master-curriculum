@@ -242,6 +242,7 @@ BA / SLAM với landmark:           H = [[ B   E ],        B: khối tư thế (
 | Tukey/Geman–McClure | tiệm cận hằng | Bỏ qua ngoại lai rất xa, dễ vướng cực tiểu cục bộ |</p>
 <p>Giải bằng <strong>IRLS</strong> (bình phương tối thiểu lặp có trọng số): mỗi vòng, tính <code>w_k = ρ'(a_k)/a_k</code> rồi giải bài toán có trọng số <code>Ω_k ← w_k Ω_k</code>. Ceres hỗ trợ trực tiếp qua <code>LossFunction</code>; GTSAM qua <code>noiseModel::Robust</code>. Chọn <code>k</code>: Huber thường <code>k ≈ 1.345σ</code> (95% hiệu quả với dữ liệu Gauss); với residual đã whiten, <code>k ≈ 1–3</code>.</p>
 <p>Giới hạn: hàm robust giúp với <strong>ngoại lai độc lập</strong>, không giúp khi nhiều ngoại lai <em>nhất quán với nhau</em> (cụm loop closure sai cùng nhau). Đó là bài toán của bài 1.6 (pairwise consistency, switchable constraints).</p>
+<p><img src="../../assets/m01-02-factor-graph-sparsity.svg" alt="Đồ thị nhân tử SLAM, cấu trúc ma trận Hessian thưa và M-estimator" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu">5. Kiến trúc hệ thống và luồng dữ liệu</h2>
 <pre><code> front end: odometry/scan matching ─► factor tương đối (Z_ij, Σ_ij)
             loop closure           ─► factor tương đối (kiểm tra hình học, hàm robust)
@@ -328,6 +329,13 @@ BA / SLAM với landmark:           H = [[ B   E ],        B: khối tư thế (
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H &amp; Mode S:</strong> Kiểm chứng tốc độ Cholesky thưa vs đặc và khả năng chống ngoại lai của nhân Huber/Cauchy trên đồ thị tư thế tổng hợp và bag thực tế (GTSAM/Ceres).</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Hoàn thiện lõi tối ưu đồ thị tư thế cho <strong>Dự án P03 / CM1 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -405,6 +413,7 @@ BA / SLAM với landmark:           H = [[ B   E ],        B: khối tư thế (
 <li>Grisetti et al. — <em>A Tutorial on Graph-Based SLAM</em>.</li>
 <li>Ceres Solver — tài liệu &quot;Modeling Non-linear Least Squares&quot; và &quot;Solving&quot;.</li>
 <li>Triggs et al. — <em>Bundle Adjustment — A Modern Synthesis</em> (cấu trúc thưa, Schur).</li>
+<li><a href="../../../../cheatsheets/truc-quan/04-toi-uu-phuong-phap-so-truc-quan.md">04-toi-uu-phuong-phap-so-truc-quan.md</a> (trực quan hóa Gauss-Newton, Levenberg-Marquardt và hàm mất mát bền vững).</li>
 </ul>
 
 </body>

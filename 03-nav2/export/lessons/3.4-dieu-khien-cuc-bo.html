@@ -259,6 +259,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tbody>
 </table>
 <p>Quy trình: (1) ghi bag (<code>/odom</code>, <code>/plan</code>, <code>/cmd_vel*</code>, <code>/tf</code>); (2) tính <code>e_⊥</code>, <code>ω</code>, độ trễ; (3) thay đổi <strong>một</strong> tham số; (4) đo lặp ≥ 5 lần (MPPI ngẫu nhiên); (5) dừng khi đạt chỉ số (sai số ngang RMS, thời gian, khoảng cách tối thiểu đến vật cản).</p>
+<p><img src="../../assets/m03-03-controllers-rpp-mppi.svg" alt="Điều khiển cục bộ Nav2: Cung tròn Pure Pursuit (RPP) và Lấy mẫu MPPI" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> /plan (map) ──┐
  TF map→odom→base_link, /odom ──┤
@@ -372,6 +373,14 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Đo độ trễ vòng kín thực tế từ cảm biến tới bánh xe và kiểm tra dao động <code>e_⊥</code> trên sàn thật; đo tải CPU của MPPI trên máy tính nhúng (<strong>T2</strong>).</li>
+<li><strong>Mode S:</strong> Thực thi nghiên cứu đối chứng <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x000D7;</mo><mn>2</mn></mrow></math></span> (Planner <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x000D7;</mo></mrow></math></span> Controller) qua <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x02265;</mo><mn>5</mn></mrow></math></span> lượt chạy trên Gazebo Harmonic (<strong>Dự án P06</strong>, <strong>T3</strong>) với <code>enable_stamped_cmd_vel: true</code>.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Tải CPU/jitter của MPPI quyết định <strong>Ngân sách Tính toán (T2)</strong> và độ trễ vòng kín đi vào <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mrow><mtext>stop</mtext></mrow></msub></mrow></math></span> (<strong>T1</strong>).</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit; lần theo <code>computeVelocityCommands</code> của một controller:</p>
 <ul>
@@ -468,6 +477,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Macenski et al. — <em>Regulated Pure Pursuit for Robot Path Tracking</em> (2023).</li>
 <li>Tài liệu Nav2: Controller Server, DWB, RPP, MPPI, Rotation Shim, Velocity Smoother, Goal/Progress Checkers.</li>
 <li>Siciliano et al. — <em>Robotics: Modelling, Planning and Control</em> (điều khiển bám quỹ đạo cho robot di động).</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a> &amp; <a href="../../../../cheatsheets/truc-quan/07-dieu-khien-tu-dong-truc-quan.md">07-dieu-khien-tu-dong-truc-quan.md</a> (trực quan hóa bám quỹ đạo và độ trễ gây dao động).</li>
 </ul>
 
 </body>

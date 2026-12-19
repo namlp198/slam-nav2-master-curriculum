@@ -232,6 +232,7 @@ data[row * width + col]:  −1 = chưa biết,  0 = rỗng,  100 = chiếm (xác
 <p>Lưới chiếm dụng là đầu vào cho <strong>costmap</strong> của Nav2. Lớp <code>static_layer</code> đọc <code>/map</code> (ngưỡng thành 0–254), <code>obstacle_layer</code>/<code>voxel_layer</code> cập nhật theo thời gian thực từ cảm biến (đánh dấu chiếm, quét tia xóa), <code>inflation_layer</code> thêm chi phí giảm dần quanh vật cản theo bán kính robot: <code>cost = (253 − 1) · exp(−cost_scaling_factor · (d − r_inscribed))</code>. Hai điểm liên hệ bài này: (1) cùng cơ chế &quot;đánh dấu theo điểm cuối, xóa theo tia&quot; như ray casting; (2) vật cản chỉ xuất hiện nếu <strong>ở trong mặt phẳng/tầm cao cảm biến</strong>; LiDAR 2D không thấy mặt bàn, bậc thang; cần bản đồ 3D/2.5D hoặc cảm biến phụ (depth, sonar).</p>
 <h3 id="46-ước-lượng-bản-đồ-không-phải-là-độ-tin-cậy-của-vị-trí">4.6 Ước lượng bản đồ không phải là &quot;độ tin cậy&quot; của vị trí</h3>
 <p>Lưới chiếm dụng giả định <strong>tư thế biết trước</strong>; bất định tư thế không có trong <code>p(m_i)</code>. Quan sát tại tư thế sai lệch 10 cm làm &quot;vết&quot; chiếm dày thêm một ô hoặc hai tường song song (bài 1.6). Đó là lý do sau mỗi loop closure, bản đồ phải dựng lại. Phương pháp tăng cường: Cartographer <strong>submap</strong> (lưới nhỏ cục bộ, đóng băng khi xong, gắn vào pose graph), giảm tích lũy sai số.</p>
+<p><img src="../../assets/m01-04-scan-matching-degeneracy.svg" alt="Scan matching và Biểu diễn bản đồ" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> /scan (hoặc /points) ─┐
  TF map→base_link (SLAM)├─► ray casting (Bresenham) + log-odds ─► lưới chiếm dụng ─► /map (OccupancyGrid, latched/transient local)
@@ -314,6 +315,13 @@ data[row * width + col]:  −1 = chưa biết,  0 = rỗng,  100 = chiếm (xác
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H &amp; Mode S:</strong> Tự cài đặt bản đồ lưới chiếm dụng log-odds (có kẹp clamp <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mo form="prefix" lspace="0" rspace="0">&#x02212;</mo><mn>5</mn><mo>&#x0002C;</mo><mo>&#x0002B;</mo><mn>5</mn><mo stretchy="false">]</mo></mrow></math></span>) và đối chiếu dung lượng RAM giữa lưới 2D vs. 3D voxel/OctoMap cho <strong>Ngân sách Tính toán (T2)</strong>.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Hoàn thiện phần bản đồ log-odds cho <strong>Dự án P03 / CM1 (T4)</strong>.</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -390,6 +398,7 @@ data[row * width + col]:  −1 = chưa biết,  0 = rỗng,  100 = chiếm (xác
 <li>Hornung et al. — <em>OctoMap: An Efficient Probabilistic 3D Mapping Framework Based on Octrees</em>.</li>
 <li>Fankhauser &amp; Hutter — <em>A Universal Grid Map Library</em>; Oleynikova et al. — <em>Voxblox</em>.</li>
 <li>Macenski et al. — <em>The Marathon 2: A Navigation System</em> (costmap và layers).</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a> (trực quan hóa quét tia Bresenham, kẹp log-odds và bài toán bộ nhớ 2D vs 3D).</li>
 </ul>
 
 </body>

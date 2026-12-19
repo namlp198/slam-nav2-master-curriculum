@@ -211,6 +211,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <pre><code>σ_p² ≈ σ_range² + (r·σ_φ,extrinsic)² + (r·σ_φ,pose)² + (v·σ_t)² + (ω r σ_t)² + σ_translation,extrinsic²
 </code></pre>
 <p>Ví dụ ở <code>r = 20 m</code>: <code>σ_range = 0.03 m</code>, <code>σ_φ,extrinsic = 0.3° ⇒ 0.105 m</code>, <code>σ_φ,pose = 0.2° ⇒ 0.07 m</code>, <code>ω = 0.5 rad/s, σ_t = 5 ms ⇒ 0.05 m</code>: tổng <code>≈ √(0.0009 + 0.011 + 0.0049 + 0.0025) ≈ 0.14 m</code>. Sai số góc của extrinsic <strong>trội</strong> ở tầm xa: đây là lý do ưu tiên hiệu chuẩn góc trước tịnh tiến. Lập bảng này cho robot của bạn trong báo cáo hiệu chuẩn.</p>
+<p><img src="../../assets/m02-01-lidar-deskew-motion.svg" alt="Khử méo chuyển động và lọc tự thân (Self-Filter) trên thân robot" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code>  URDF/xacro (collision, joints, sensor mounts)
         │
@@ -308,6 +309,14 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tbody>
 </table>
 <p>(Profile xích, nếu có trong dự án của bạn, ghi thêm: rung xích 20–40 Hz, trượt khi quay, odometry xích kém nên dựa IMU/LiDAR nhiều hơn.)</p>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Đo trực tiếp vùng mù hình học quanh thân robot và kiểm chứng hộp lọc tự thân (crop-box self-filter) không bỏ sót ăng-ten/giá đỡ.</li>
+<li><strong>Mode S:</strong> Kiểm chứng hình học vùng mù và lọc tự thân trên mô hình URDF/Gazebo Harmonic của Hồ sơ Nền tảng chính.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Khoảng cách giao cắt mặt đất gần nhất quyết định trực tiếp tầm phát hiện chướng ngại âm (<strong>T1</strong>, M05).</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit đã đọc vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -396,6 +405,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Tài liệu cài đặt cảm biến của nhà sản xuất LiDAR/IMU: dung sai lắp, vùng mù, hướng trục.</li>
 <li>Hướng dẫn hiệu chuẩn LiDAR–IMU của FAST-LIO / LIO-SAM và <code>lidar_imu_calib</code>.</li>
 <li>Bài báo hoặc báo cáo kỹ thuật về LIO trên robot chân (ví dụ các hệ chạy trên quadruped) để đối chiếu thiết kế cơ khí.</li>
+<li><a href="../../../../cheatsheets/truc-quan/08-hinh-hoc-3d-truc-quan.md">08-hinh-hoc-3d-truc-quan.md</a> (trực quan hóa hệ tọa độ cảm biến và phép biến đổi extrinsic 3D).</li>
 </ul>
 
 </body>

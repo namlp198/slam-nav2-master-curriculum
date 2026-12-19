@@ -462,6 +462,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <p>Với hai planner × hai controller = bốn cấu hình, lập ma trận chỉ số, rồi chọn theo <strong>ràng buộc cứng trước</strong> (thành công ≥ ngưỡng, không va chạm, khoảng cách tối thiểu ≥ ngưỡng, CPU ≤ ngân sách), <strong>mục tiêu mềm sau</strong> (thời gian, độ trơn). Tránh gộp mọi thứ vào một điểm tổng với trọng số tùy ý; nếu buộc phải dùng, <strong>thử độ nhạy</strong>: đổi trọng số ±50 % có đổi thứ hạng không? Nếu có, quyết định chưa chắc chắn; thu thêm dữ liệu hoặc nêu rõ.</p>
 <h3 id="48-một-robot-nhiều-cấu-hình">4.8 Một robot, nhiều cấu hình</h3>
 <p>Nav2 cho khai báo nhiều plugin (ví dụ <code>planner_plugins: [&quot;Fast&quot;, &quot;Precise&quot;]</code>, <code>controller_plugins: [&quot;Cruise&quot;, &quot;Dock&quot;]</code>) và chọn theo goal (BT hoặc tham số <code>planner_id</code>/<code>controller_id</code> trong hành động). Dùng khi: tuyến dài ngoài trời dùng controller tốc độ cao nhưng đỗ/vào dock dùng controller chính xác; vùng đông người dùng controller bảo thủ. Cẩn thận: mỗi cấu hình thêm là một thứ phải kiểm chứng; chuyển giữa chúng phải an toàn (dừng/ổn định). Speed filter (bài 3.2) là cách đơn giản hơn để đổi tốc độ theo vùng mà không đổi controller.</p>
+<p><img src="../../assets/m03-02-planners-kinematics.svg" alt="Chọn Planner theo mô hình chuyển động của từng Profile" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> bảng đặc tính (đo)  ──►  bảng ràng buộc  ──►  nav2_params.yaml (kèm cột "lý do")
         │                       │                   │
@@ -549,6 +550,13 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H &amp; Mode S:</strong> Khóa toàn bộ lựa chọn planner, controller, <code>footprint</code>, và giới hạn vận tốc vào <a href="../../../platform/profile.yaml">profile.yaml</a> và kiểm chứng không có xung đột giới hạn giữa controller, smoother và adapter.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Nền tảng trực tiếp cho chứng minh đa nền tảng ở M07 (<strong>CM3</strong>, <strong>CM7</strong>).</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú:</p>
 <ul>
@@ -636,6 +644,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Siegwart, Nourbakhsh, Scaramuzza — <em>Introduction to Autonomous Mobile Robots</em> (chương động học).</li>
 <li>Wilson (1927) — khoảng tin cậy cho tỉ lệ nhị thức; Brown, Cai, DasGupta (2001) — <em>Interval Estimation for a Binomial Proportion</em>.</li>
 <li>Tài liệu hãng/nhà sản xuất về API locomotion (cho P-LG) và đặc tả bánh/lái (cho P-DD/SS/AK/OM).</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a>.</li>
 </ul>
 
 </body>

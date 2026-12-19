@@ -400,6 +400,9 @@ wz =  (r/(4(l_x + l_y)))( −ω₁ + ω₂ − ω₃ + ω₄ )
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong> Khai báo chính thức Hồ sơ Nền tảng (<code>P-DD/SS/AK/OM/LG</code>) và Chế độ Thực thi (<code>Mode H</code> hoặc <code>Mode S</code>) vào <code>platform/profile-sheet.md</code> (<strong>CM0</strong>).</p>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <ul>
 <li><strong>ros2_controllers</strong>: <code>diff_drive_controller</code> (hàm <code>update</code>/<code>odometry.cpp</code>: cách <code>update_from_velocity</code>/<code>update_open_loop</code> thực hiện midpoint/cung tròn và cách <code>wheel_separation_multiplier</code> áp dụng). Đọc thêm <code>mecanum_drive_controller</code>, <code>ackermann_steering_controller</code>.</li>
@@ -485,6 +488,7 @@ wz =  (r/(4(l_x + l_y)))( −ω₁ + ω₂ − ω₃ + ω₄ )
 <li>Mandow et al. — <em>Experimental kinematics for wheeled skid-steer mobile robots</em> (IROS 2007).</li>
 <li>Corke — <em>Robotics, Vision and Control</em>, phần mô hình xe.</li>
 <li>Tài liệu <code>ros2_control</code>/<code>ros2_controllers</code> (diff_drive, mecanum, ackermann).</li>
+<li><a href="../../../../cheatsheets/truc-quan/07-dieu-khien-tu-dong-truc-quan.md">07-dieu-khien-tu-dong-truc-quan.md</a> (trực quan hóa mô hình động học và sai số tích phân).</li>
 </ul>
 
 </body>

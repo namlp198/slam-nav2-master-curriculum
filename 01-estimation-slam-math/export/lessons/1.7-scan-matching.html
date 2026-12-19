@@ -194,6 +194,7 @@ t = q̄ − R p̄
 <li><strong>Lọc điểm:</strong> bỏ điểm quá gần/xa, mặt đất (nếu cần), điểm động, điểm mặt phẳng có độ phẳng kém.</li>
 <li><strong>Bù méo chuyển động (deskew):</strong> scan quay LiDAR mất ~100 ms, robot di chuyển trong thời gian đó; nội suy tư thế theo IMU/odometry (M02).</li>
 </ul>
+<p><img src="../../assets/m01-04-scan-matching-degeneracy.svg" alt="ICP điểm-mặt phẳng và Suy biến hành lang dài" /></p>
 <h2 id="5-kiến-trúc-hệ-thống-và-luồng-dữ-liệu-ros-2">5. Kiến trúc hệ thống và luồng dữ liệu (ROS 2)</h2>
 <pre><code> /scan hoặc /points ─► tiền xử lý (lọc, deskew, voxel) ─► khởi tạo (odometry/IMU/hằng vận tốc)
                                                           │
@@ -279,6 +280,14 @@ t = q̄ − R p̄
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Chế độ Thực thi (<code>Mode H</code> vs. <code>Mode S</code>) &amp; Mạch xuyên suốt (<code>T1–T4</code>):</strong></p>
+<ul>
+<li><strong>Mode H:</strong> Kiểm tra phổ trị riêng <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>J</mi><mi>T</mi></msup><mi>J</mi></mrow></math></span> ngay trên hành lang dài thực tế tại nhà kho/tòa nhà.</li>
+<li><strong>Mode S:</strong> Cài đặt bộ phân tích suy biến Hessian trong <strong>Dự án P04</strong> trên hành lang mô phỏng Gazebo và tập dữ liệu công khai.</li>
+<li><strong>Đóng góp mạch T1–T4:</strong> Phát hiện sớm suy biến hành lang ngăn bản đồ co ngắn và kích hoạt giảm tốc an toàn (<strong>T1</strong>, <strong>T3</strong>).</li>
+</ul>
+</blockquote>
 <h2 id="8-tham-chiếu-mã-nguồn">8. Tham chiếu mã nguồn</h2>
 <p>Ghi repo, nhánh, commit vào ghi chú (mẫu <code>templates/source-analysis-template.md</code>):</p>
 <ul>
@@ -361,6 +370,7 @@ t = q̄ − R p̄
 <li>Olson — <em>Real-Time Correlative Scan Matching</em>; Hess et al. — <em>Real-Time Loop Closure in 2D LIDAR SLAM</em>.</li>
 <li>Zhang, Kaess, Singh — <em>On Degeneracy of Optimization-based State Estimation Problems</em>.</li>
 <li>Vizzo et al. — <em>KISS-ICP</em>; Xu et al. — <em>FAST-LIO2</em>.</li>
+<li><a href="../../../../cheatsheets/truc-quan/16-ban-do-va-lap-ke-hoach-robot-truc-quan.md">16-ban-do-va-lap-ke-hoach-robot-truc-quan.md</a> (trực quan hóa Kabsch, ICP điểm-mặt, GICP, NDT và suy biến hành lang).</li>
 </ul>
 
 </body>
